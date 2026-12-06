@@ -1,4 +1,5 @@
 import "server-only";
+import { readFailed } from "./read-error";
 import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -63,7 +64,10 @@ export const getVendorCategories = cache(async (): Promise<VendorCategory[]> => 
     .select("id, name, slug, groups, description")
     .order("sort_order")
     .order("name");
-  if (error) throw new Error(error.message);
+  if (error) {
+    readFailed("marketplace", error);
+    return DEFAULT_VENDOR_CATEGORIES;
+  }
   return data ?? [];
 });
 
@@ -108,13 +112,19 @@ export async function searchVendors(params: VendorSearch): Promise<Paginated<Ven
     p_limit: pageSize,
     p_offset: (page - 1) * pageSize,
   });
-  if (error) throw new Error(error.message);
+  if (error) {
+    readFailed("marketplace", error);
+    return { items: [], total: 0, page, pageSize, totalPages: 1 };
+  }
   const ids = (hits ?? []).map((h) => h.vendor_id);
   const total = Number(hits?.[0]?.total_count ?? 0);
   if (ids.length === 0) return { items: [], total, page, pageSize, totalPages: Math.max(1, Math.ceil(total / pageSize)) };
 
   const { data, error: e2 } = await supabase.from("vendors").select(VENDOR_SELECT).in("id", ids);
-  if (e2) throw new Error(e2.message);
+  if (e2) {
+    readFailed("marketplace", e2);
+    return { items: [], total: 0, page, pageSize, totalPages: 1 };
+  }
   const byId = new Map(((data ?? []) as unknown as VendorRow[]).map((r) => [r.id, mapVendor(r)]));
   return {
     items: ids.map((id) => byId.get(id)).filter((v): v is Vendor => Boolean(v)),
@@ -128,7 +138,10 @@ export async function searchVendors(params: VendorSearch): Promise<Paginated<Ven
 export const getVendorBySlug = cache(async (slug: string): Promise<Vendor | null> => {
   if (!isSupabaseConfigured()) return SAMPLE_VENDORS.find((v) => v.slug === slug) ?? null;
   const { data, error } = await createPublicClient().from("vendors").select(VENDOR_SELECT).eq("slug", slug).maybeSingle();
-  if (error) throw new Error(error.message);
+  if (error) {
+    readFailed("marketplace", error);
+    return null;
+  }
   return data ? mapVendor(data as unknown as VendorRow) : null;
 });
 

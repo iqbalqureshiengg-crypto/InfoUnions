@@ -1,4 +1,5 @@
 import "server-only";
+import { readFailed } from "./read-error";
 import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -117,7 +118,10 @@ export async function getEvents(filters: EventFilters = {}): Promise<Paginated<E
   if (q) query = query.or(`title.ilike.%${q}%,summary.ilike.%${q}%,city.ilike.%${q}%,venue.ilike.%${q}%`);
 
   const { data, count, error } = await query;
-  if (error) throw new Error(error.message);
+  if (error) {
+    readFailed("events", error);
+    return { items: [], total: 0, page, pageSize, totalPages: 1 };
+  }
   const total = count ?? 0;
   return {
     items: ((data ?? []) as EventRow[]).map(mapEvent),
@@ -140,7 +144,10 @@ export async function getFeaturedEvents(limit = 3): Promise<EventItem[]> {
 export const getEventBySlug = cache(async (slug: string): Promise<EventItem | null> => {
   if (!isSupabaseConfigured()) return SAMPLE_EVENTS.find((e) => e.slug === slug) ?? null;
   const { data, error } = await createPublicClient().from("events").select(EVENT_SELECT).eq("slug", slug).maybeSingle();
-  if (error) throw new Error(error.message);
+  if (error) {
+    readFailed("events", error);
+    return null;
+  }
   return data ? mapEvent(data as EventRow) : null;
 });
 

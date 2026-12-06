@@ -1,4 +1,5 @@
 import "server-only";
+import { readFailed } from "./read-error";
 import { cache } from "react";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/public";
@@ -56,7 +57,10 @@ export const getArticleCategories = cache(async (): Promise<ArticleCategory[]> =
     .from("article_categories")
     .select("id, name, slug, description")
     .order("sort_order");
-  if (error) throw new Error(error.message);
+  if (error) {
+    readFailed("articles", error);
+    return [];
+  }
   return data ?? [];
 });
 
@@ -97,7 +101,10 @@ export async function getArticles(opts: {
   if (q) query = query.or(`title.ilike.%${q}%,excerpt.ilike.%${q}%,content.ilike.%${q}%`);
 
   const { data, count, error } = await query;
-  if (error) throw new Error(error.message);
+  if (error) {
+    readFailed("articles", error);
+    return { items: [], total: 0, page, pageSize, totalPages: 1 };
+  }
   const total = count ?? 0;
   return {
     items: ((data ?? []) as unknown as ArticleRow[]).map(mapArticle),
@@ -121,7 +128,10 @@ export async function getFeaturedArticle(): Promise<Article | null> {
     .eq("is_featured", true)
     .order("published_at", { ascending: false })
     .limit(1);
-  if (error) throw new Error(error.message);
+  if (error) {
+    readFailed("articles", error);
+    return null;
+  }
   if (data?.[0]) return mapArticle(data[0] as unknown as ArticleRow);
   return (await getLatestArticles(1))[0] ?? null;
 }
@@ -134,7 +144,10 @@ export async function getTrendingArticles(limit = 5): Promise<Article[]> {
     .eq("is_trending", true)
     .order("published_at", { ascending: false })
     .limit(limit);
-  if (error) throw new Error(error.message);
+  if (error) {
+    readFailed("articles", error);
+    return [];
+  }
   return ((data ?? []) as unknown as ArticleRow[]).map(mapArticle);
 }
 
@@ -145,7 +158,10 @@ export const getArticleBySlug = cache(async (slug: string): Promise<Article | nu
     .select(ARTICLE_SELECT)
     .eq("slug", slug)
     .maybeSingle();
-  if (error) throw new Error(error.message);
+  if (error) {
+    readFailed("articles", error);
+    return null;
+  }
   return data ? mapArticle(data as unknown as ArticleRow) : null;
 });
 

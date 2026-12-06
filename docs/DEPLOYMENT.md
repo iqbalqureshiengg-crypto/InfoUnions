@@ -2,6 +2,17 @@
 
 We recommend **Vercel** (made by the creators of Next.js; free tier is enough to start).
 
+## Hosting on Hostinger (current setup)
+
+The live site runs on Hostinger as a Node.js **Web App** (Websites → Create site → "Push your code, we host it" → GitHub → InfoUnions, branch `main`, Node 22.x, framework preset Next.js).
+
+- Add the same environment variables listed in step 2 below in the web app's **Environment variables** section. Variables starting with `NEXT_PUBLIC_` are baked in at build time, so **redeploy** after changing them.
+- Every push to `main` redeploys automatically.
+- The build uses Webpack (`next build --webpack`) because Hostinger's build servers block the loopback connections Turbopack needs.
+- Domain: if the domain is registered at Hostinger, connect it from the web app's dashboard; Hostinger sets up DNS and HTTPS automatically. Then update `NEXT_PUBLIC_SITE_URL` and redeploy.
+
+The Vercel instructions below remain valid as an alternative.
+
 ## 1. Put the code on GitHub
 
 The project needs to be in a GitHub repository (private is fine). Vercel deploys automatically every time code is pushed.
