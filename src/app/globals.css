@@ -1,26 +1,87 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+/* =============================================================================
+   InfoUnions design system
+   Brand colours (official): Red #C61000 · Black #111111 · White #FFFFFF · Light Neutral #F6F3EE
+   Supporting tints/shades below are derived from those colours only.
+   ============================================================================= */
+@theme {
+  --color-brand: #c61000;
+  --color-brand-dark: #9e0d00;
+  --color-brand-tint: #fbeae8;
+  --color-ink: #111111;
+  --color-ink-soft: #2a2826;
+  --color-paper: #f6f3ee;
+  --color-paper-dark: #ece7df;
+  --color-line: #e6e1d8;
+  --color-stone: #55514b;
+  --color-muted: #6b665e;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-montserrat), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  --shadow-card: 0 1px 2px rgb(17 17 17 / 0.04), 0 8px 24px -12px rgb(17 17 17 / 0.12);
+  --shadow-card-hover: 0 2px 4px rgb(17 17 17 / 0.06), 0 18px 40px -16px rgb(17 17 17 / 0.22);
+
+  --animate-fade-up: fade-up 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white font-sans text-ink;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display tracking-tight text-ink;
+  }
+  ::selection {
+    background: var(--color-brand);
+    color: #fff;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-brand);
+    outline-offset: 2px;
+  }
 }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* Subtle technology grid used on dark hero sections */
+.bg-grid-dark {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+.bg-grid-light {
+  background-image:
+    linear-gradient(to right, rgb(17 17 17 / 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(17 17 17 / 0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+/* Long-form article typography */
+.prose-iu { @apply text-[1.0625rem] leading-8 text-ink-soft; }
+.prose-iu > * + * { @apply mt-5; }
+.prose-iu h2 { @apply mt-10 text-2xl font-bold text-ink; }
+.prose-iu h3 { @apply mt-8 text-xl font-semibold text-ink; }
+.prose-iu a { @apply font-medium text-brand underline underline-offset-4 hover:text-brand-dark; }
+.prose-iu ul { @apply list-disc pl-6 space-y-2; }
+.prose-iu ol { @apply list-decimal pl-6 space-y-2; }
+.prose-iu blockquote { @apply border-l-4 border-brand bg-paper px-5 py-3 text-base text-stone; }
+.prose-iu blockquote > * + * { @apply mt-2; }
+.prose-iu strong { @apply font-semibold text-ink; }
+.prose-iu code { @apply rounded bg-paper px-1.5 py-0.5 text-[0.9em]; }
+.prose-iu hr { @apply my-10 border-line; }
+.prose-iu img { @apply rounded-lg; }

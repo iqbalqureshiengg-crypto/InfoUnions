@@ -1,0 +1,145 @@
+import { z } from "zod";
+import { BUDGET_OPTIONS, CONTACT_KINDS, LEADERSHIP_ROLES, TIMELINE_OPTIONS } from "./constants";
+
+/** Personal email providers. Inquiries and vendor applications need an official work email. */
+const FREE_EMAIL_DOMAINS = new Set([
+  "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.in", "yahoo.in", "hotmail.com", "outlook.com",
+  "live.com", "msn.com", "aol.com", "icloud.com", "me.com", "mail.com", "gmx.com", "proton.me",
+  "protonmail.com", "rediffmail.com", "yandex.com", "zoho.com",
+]);
+
+export function isWorkEmail(email: string) {
+  const domain = email.split("@")[1]?.toLowerCase() ?? "";
+  return Boolean(domain) && !FREE_EMAIL_DOMAINS.has(domain);
+}
+
+const text = (label: string, min: number, max: number) =>
+  z
+    .string({ error: `${label} is required.` })
+    .trim()
+    .min(min, min <= 1 ? `${label} is required.` : `${label} must be at least ${min} characters.`)
+    .max(max, `${label} must be at most ${max} characters.`);
+
+const optionalText = (max: number) =>
+  z
+    .string()
+    .trim()
+    .max(max, `Must be at most ${max} characters.`)
+    .optional()
+    .transform((v) => (v ? v : null));
+
+export const email = z
+  .string({ error: "Email is required." })
+  .trim()
+  .toLowerCase()
+  .max(200)
+  .pipe(z.email("Enter a valid email address."));
+
+export const workEmail = email.refine(isWorkEmail, "Please use your official work email (not a personal address).");
+
+export const phone = z
+  .string({ error: "Phone number is required." })
+  .trim()
+  .regex(/^\+?[0-9][0-9\s\-()]{6,19}$/, "Enter a valid phone number, e.g. +91 98765 43210.");
+
+export const url = z
+  .string()
+  .trim()
+  .max(300)
+  .transform((v) => (v && !/^https?:\/\//i.test(v) ? `https://${v}` : v))
+  .pipe(z.url("Enter a valid website address.").refine((v) => /^https?:\/\//i.test(v), "Enter a valid website address."));
+
+export const inquirySchema = z.object({
+  vendorId: text("Vendor", 1, 100),
+  fullName: text("Full name", 2, 120),
+  email: workEmail,
+  phone,
+  company: text("Company name", 2, 160),
+  designation: text("Job designation", 2, 120),
+  solutionRequired: text("Technology solution required", 2, 200),
+  requirement: text("Requirement description", 20, 4000),
+  budget: z.union([z.enum(BUDGET_OPTIONS), z.literal("")]).optional().transform((v) => v || null),
+  timeline: z.union([z.enum(TIMELINE_OPTIONS), z.literal("")]).optional().transform((v) => v || null),
+  categorySlug: optionalText(100),
+  consent: z.literal("on", { error: "Please agree to the privacy terms to continue." }),
+});
+
+export const eventRegistrationSchema = z.object({
+  eventId: text("Event", 1, 100),
+  fullName: text("Full name", 2, 120),
+  email,
+  phone,
+  company: text("Company", 2, 160),
+  designation: text("Designation", 2, 120),
+  consent: z.literal("on", { error: "Please agree to the privacy terms to continue." }),
+});
+
+export const vendorApplicationSchema = z.object({
+  companyName: text("Company name", 2, 160),
+  website: url,
+  businessEmail: workEmail,
+  contactPerson: text("Contact person", 2, 120),
+  designation: text("Designation", 2, 120),
+  phone,
+  description: text("Company description", 40, 3000),
+  categoryIds: z.array(z.string().min(1).max(100)).min(1, "Select at least one technology category.").max(12, "Select up to 12 categories."),
+  solutionsOffered: text("Solutions offered", 5, 2000),
+  headquarters: text("Headquarters", 2, 160),
+  consent: z.literal("on", { error: "Please confirm the information is accurate and agree to the terms." }),
+});
+
+export const communityApplicationSchema = z.object({
+  fullName: text("Full name", 2, 120),
+  email,
+  phone: z.string().trim().max(25).optional().transform((v) => v || null),
+  company: text("Organisation", 2, 160),
+  designation: text("Designation", 2, 120),
+  leadershipRole: z.enum(LEADERSHIP_ROLES, { error: "Select your leadership role." }),
+  linkedinUrl: z
+    .string()
+    .trim()
+    .max(300)
+    .optional()
+    .transform((v) => v || null)
+    .refine((v) => !v || /^https?:\/\/([a-z]+\.)?linkedin\.com\//i.test(v), "Enter a valid LinkedIn profile URL."),
+  city: optionalText(80),
+  interests: z.array(z.string().max(60)).max(10).default([]),
+  message: optionalText(2000),
+  consent: z.literal("on", { error: "Please agree to the privacy terms to continue." }),
+});
+
+export const newsletterSchema = z.object({ email, source: optionalText(60) });
+
+export const contactSchema = z.object({
+  kind: z.enum(CONTACT_KINDS.map((k) => k.value) as [string, ...string[]]).default("general"),
+  fullName: text("Full name", 2, 120),
+  email,
+  phone: z.string().trim().max(25).optional().transform((v) => v || null),
+  company: optionalText(160),
+  designation: optionalText(120),
+  subject: optionalText(200),
+  message: text("Message", 10, 4000),
+  consent: z.literal("on", { error: "Please agree to the privacy terms to continue." }),
+});
+
+/** Turns zod errors into { fieldName: "message" } for showing under each field. */
+export function fieldErrors(error: z.ZodError): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const issue of error.issues) {
+    const key = String(issue.path[0] ?? "form");
+    if (!out[key]) out[key] = issue.message;
+  }
+  return out;
+}
+
+/** Reads a FormData into a plain object; repeated keys (checkbox groups) become arrays. */
+export function formToObject(formData: FormData, arrayKeys: string[] = []) {
+  const obj: Record<string, unknown> = {};
+  for (const key of new Set(formData.keys())) {
+    if (key.startsWith("$ACTION")) continue;
+    const values = formData.getAll(key).filter((v): v is string => typeof v === "string");
+    obj[key] = arrayKeys.includes(key) ? values : values[0];
+  }
+  for (const key of arrayKeys) if (!(key in obj)) obj[key] = [];
+  return obj;
+}

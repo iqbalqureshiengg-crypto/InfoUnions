@@ -1,0 +1,71 @@
+# Architecture
+
+## Folder structure
+
+```
+src/
+  app/
+    (site)/            Public website pages (home, news, events, marketplace, community, about, contact, partner, legal)
+    admin/             Admin dashboard: login + (dash)/ protected pages + actions/ (server-side admin operations)
+    actions/           Server Actions for public forms (inquiry, registration, vendor application, community, newsletter, contact)
+    api/admin/         CSV exports (inquiries, registrations, newsletter) — admin only
+    sitemap.ts robots.ts icon.svg
+  components/
+    brand/             Official logo components (from /public/brand originals)
+    ui/                Buttons, layout, badges, images, pagination, empty states
+    layout/            Header, footer, social icons, legal page shell
+    forms/             FormKit (shared form system) + every public form
+    home/ news/ events/ marketplace/ admin/   Feature components
+  lib/
+    data/              Public data loading (falls back to sample content when the DB isn't connected)
+    admin/             Admin helpers (auth wrapper, uploads, lead queries)
+    email/             Resend sender + branded email templates
+    supabase/          Database clients (public / signed-in user / server-only service role) + generated types
+    auth.ts            Admin authentication & role checks
+    security.ts        Spam protection (honeypot, timing, rate limit)
+    validation.ts      All form validation rules (zod)
+    constants.ts       Navigation, event types, inquiry statuses, roles & permissions
+    reference-data.ts  Default categories & settings     sample-data.ts  Labelled demo content
+  proxy.ts             Keeps admin sessions fresh; blocks /admin for signed-out visitors
+supabase/migrations/   Database schema, security policies, storage buckets, reference data
+supabase/seed.sql      Optional sample content (generated)
+scripts/               create-admin, generate-seed
+```
+
+## Key decisions (plain language)
+
+- **Server-rendered pages with caching.** Public pages are built on the server and cached for 5 minutes, and refreshed instantly whenever someone edits content in the admin dashboard. Fast for visitors, good for Google.
+- **Classic caching mode.** Next.js 16 offers a newer "Cache Components" mode; we use the stable mode (`cacheComponents: false`) because it is simpler to maintain. Switching later is a contained change.
+- **All writes go through the server.** Visitors' browsers never talk to the database directly for writing. Forms post to Server Actions which validate, spam-check, rate-limit, then save.
+- **Content is editable.** Articles, events, vendors, categories, homepage text, About mission/vision, contact details, social links and SEO are all managed in the admin dashboard.
+
+## Security model
+
+| Layer | Protection |
+|---|---|
+| Database (Row Level Security) | Visitors can only read published articles/events, approved vendors, active categories and settings. Leads, registrations, applications, subscribers, messages and vendor private emails are readable only by signed-in team members with the right role. Visitors have no insert/update/delete rights at all. |
+| Server | Every admin page, action and export re-checks the user's role (`src/lib/auth.ts`). Public forms are validated with zod. |
+| Secrets | The Supabase secret key is only used in server-only files (`import "server-only"` makes accidental use in the browser a build error). |
+| Spam | Hidden honeypot field, minimum fill time, per-visitor rate limits stored in the database (IP addresses are hashed). |
+| Files | Uploads limited to PNG/JPG/WebP(/AVIF) by type and file signature, size-capped; SVG uploads refused. Vendor-application logos go to a private bucket until approved. |
+| Content | Markdown is rendered without raw HTML, so pasted scripts never run. CSV exports are protected against spreadsheet formula injection. |
+| Headers | HSTS, X-Frame-Options DENY, nosniff, strict referrer policy; admin pages are `no-store` and `noindex`. |
+
+## Vendor inquiry workflow
+
+1. Buyer clicks **Send Business Inquiry** on a vendor profile → form (validated, consent required, work email required).
+2. Saved to `vendor_inquiries` with a unique reference like `IU-2612-01001`, linked to the vendor and (where it can be matched) a marketplace category. An audit event is recorded.
+3. Buyer confirmation + admin notification emails are sent **if** Resend is configured; the result is stored and shown honestly.
+4. Admin reviews in **Vendor Inquiries / Leads**: search, filter, status (New → Under Review → Qualified → Forwarded to Vendor → In Progress → Closed / Rejected), notes, assignment, CSV export.
+5. **Forward Inquiry to Vendor** emails the buyer's details to the vendor's private business email. Only if the email is accepted does the status change to "Forwarded to Vendor", with time, sender and recipient recorded in the history.
+
+## Data model
+
+`admin_users`, `site_settings`, `article_categories`, `articles`, `events`, `event_registrations`, `vendor_categories`, `vendors`, `vendor_private`, `vendor_category_links`, `vendor_solutions`, `vendor_submissions`, `vendor_inquiries`, `inquiry_notes`, `inquiry_events`, `community_applications`, `newsletter_subscribers`, `contact_messages`, `rate_limit_events`. Users/logins live in Supabase Auth (`auth.users`).
+
+## Future roadmap — how the architecture supports it (not built yet)
+
+- **Phase 2 – Marketplace intelligence:** add `vendor_reviews` (linked to verified buyers from `vendor_inquiries`), `is_verified` on vendors, comparison pages reading `vendor_solutions`. The UI already shows "Not yet rated" where ratings will go.
+- **Phase 3 – AI discovery:** enable `pgvector` in Supabase, store embeddings of vendor profiles/solutions, and swap `search_vendors` for a hybrid keyword + semantic search. Inquiry text can feed requirement-to-vendor matching.
+- **Phase 4 – Community expansion:** member accounts use the same Supabase Auth; add `members` + profiles, with approval flowing from `community_applications`.
+- **Phase 5 – Monetisation:** add `vendor_plans`/`featured_until` to vendors, sponsored flags on articles/events, and lead packages built on the existing lead statuses and forwarding history.

@@ -1,36 +1,40 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# InfoUnions website
 
-## Getting Started
+**UNITE. INNOVATE. INFLUENCE.**
 
-First, run the development server:
+The official InfoUnions platform: technology & cybersecurity media, a technology leadership community, industry events, and a B2B technology solutions marketplace with a full vendor-inquiry (lead management) workflow.
+
+| | |
+|---|---|
+| Framework | Next.js 16 (App Router) + TypeScript |
+| Styling | Tailwind CSS 4, official InfoUnions brand tokens |
+| Database, logins, file storage | Supabase (PostgreSQL + Row Level Security) |
+| Email | Resend |
+| Hosting (recommended) | Vercel |
+
+## Documentation
+
+1. **[docs/SETUP.md](docs/SETUP.md)** — connect Supabase and Resend, create your first admin. Start here.
+2. **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** — put the site live on Vercel and connect your domain.
+3. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — how the code is organised, the security model and the future roadmap.
+4. **[docs/ADMIN-GUIDE.md](docs/ADMIN-GUIDE.md)** — day-to-day use of the admin dashboard.
+
+## Quick start (local)
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+cp .env.example .env.local   # then fill in the values (see docs/SETUP.md)
+npm run dev                  # open http://localhost:3000
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Without any keys, the site runs in **preview mode**: it shows clearly labelled sample content and forms explain that they are not connected yet.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Useful commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Run the site on your computer |
+| `npm run build` | Production build (also checks for errors) |
+| `npm run lint` / `npm run typecheck` | Code quality checks |
+| `npm run create-admin -- email "Name" "password"` | Create an administrator login |
+| `npm run seed:generate` | Rebuild `supabase/seed.sql` from the sample content |

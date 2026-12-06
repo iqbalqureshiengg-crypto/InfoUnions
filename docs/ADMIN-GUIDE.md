@@ -1,0 +1,14 @@
+# Admin dashboard guide
+
+Sign in at **/admin/login**.
+
+- **Dashboard** — key numbers and the latest inquiries. A red banner means something isn't configured yet.
+- **Vendor Inquiries / Leads** — every business inquiry. Click an inquiry ID to see the buyer, requirement and history. Update the status, add internal notes, assign it to a colleague, and use **Forward Inquiry to Vendor** once it's qualified. **Export CSV** downloads the current filtered list.
+- **Vendors** — add or edit marketplace profiles. Only *Approved* vendors are visible. The "Private contact" box (business email for forwarded inquiries) is never shown publicly. Solutions: one per line, `Name | Description | category-slug`.
+- **Vendor Applications** — submissions from "List Your Company". Approve to create a live profile (then polish it), or reject. Nothing is published automatically.
+- **Categories** — marketplace technology categories and the groups they appear in.
+- **News & Articles** — write in simple formatting (`## Heading`, `**bold**`, `- list`). Save as Draft or Published; a future publish date schedules the article. Only one article can be "Featured".
+- **Events & Registrations** — create events (agenda: `Time | Title | Description` per line; speakers: `Name | Designation | Company`). Click the registration count to manage and export attendees.
+- **Community Applications**, **Messages**, **Newsletter** — review and export.
+- **Website Settings** — homepage text, About (mission/vision), contact details, social links, SEO, and **Remove sample content**.
+- **Team & Roles** — add colleagues and choose their role.

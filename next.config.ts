@@ -1,9 +1,50 @@
 import type { NextConfig } from "next";
 
+// Allow images served from the configured Supabase Storage project.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseHost = supabaseUrl ? new URL(supabaseUrl) : null;
+const isLocalSupabase =
+  supabaseHost?.hostname === "127.0.0.1" || supabaseHost?.hostname === "localhost";
+
+const securityHeaders = [
+  { key: "X-Frame-Options", value: "DENY" },
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
+];
+
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // We use the classic (stable) caching model: public pages are rebuilt in the
+  // background every few minutes and immediately after an admin edits content.
+  cacheComponents: false,
+  poweredByHeader: false,
+  experimental: {
+    serverActions: {
+      // Vendor logos and article images are uploaded through Server Actions.
+      bodySizeLimit: "6mb",
+    },
+  },
+  images: {
+    remotePatterns: [
+      { protocol: "https", hostname: "*.supabase.co", pathname: "/storage/v1/object/public/**" },
+      ...(supabaseHost
+        ? [
+            {
+              protocol: supabaseHost.protocol.replace(":", "") as "http" | "https",
+              hostname: supabaseHost.hostname,
+              port: supabaseHost.port || undefined,
+              pathname: "/storage/v1/object/public/**",
+            },
+          ]
+        : []),
+    ],
+    // Only needed when running Supabase on your own computer for development.
+    dangerouslyAllowLocalIP: isLocalSupabase,
+  },
+  async headers() {
+    return [{ source: "/:path*", headers: securityHeaders }];
+  },
   turbopack: {
     rules: {
       "*.css": {
