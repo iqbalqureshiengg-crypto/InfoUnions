@@ -80,6 +80,8 @@ ADMIN_NOTIFICATION_EMAIL=you@infounions.com,leads@infounions.com
 ```
 NEXT_PUBLIC_SITE_URL=https://www.infounions.com   # your live address, no trailing slash
 RATE_LIMIT_SALT=<any long random text>            # e.g. from https://1password.com/password-generator
+NEXT_PUBLIC_GA_MEASUREMENT_ID=                     # optional, Google Analytics 4 ID like G-XXXXXXXXXX
+NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=              # optional, Search Console "HTML tag" code
 ```
 
 ## 5. Check everything

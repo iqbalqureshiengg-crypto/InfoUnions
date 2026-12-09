@@ -1,7 +1,8 @@
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { getSiteSettings } from "@/lib/data/settings";
-import { isSupabaseConfigured } from "@/lib/env";
+import { GoogleAnalytics } from "@next/third-parties/google";
+import { gaMeasurementId, isSupabaseConfigured } from "@/lib/env";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const settings = await getSiteSettings();
@@ -15,6 +16,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteHeader />
       <main id="main">{children}</main>
       <SiteFooter settings={settings} />
+      {gaMeasurementId && <GoogleAnalytics gaId={gaMeasurementId} />}
     </>
   );
 }

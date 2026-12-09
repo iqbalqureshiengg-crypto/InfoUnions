@@ -4,7 +4,40 @@
  * labelled sample content) before Supabase and Resend are connected.
  */
 
-export const siteUrl = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+/** The live address. Used for canonical links, the sitemap, robots.txt and email links. */
+export const PRODUCTION_SITE_URL = "https://www.infounions.com";
+
+/**
+ * Hosting providers hand out temporary preview addresses (for example
+ * `*.hostingersite.com`). If NEXT_PUBLIC_SITE_URL still points at one of
+ * those, Google would be told that the temporary address is the real one, so
+ * we fall back to the live domain instead.
+ */
+const TEMPORARY_HOST = /\.(hostingersite\.com|vercel\.app)$/i;
+
+function resolveSiteUrl(): string {
+  const configured = (process.env.NEXT_PUBLIC_SITE_URL || "").trim().replace(/\/+$/, "");
+  const fallback = process.env.NODE_ENV === "production" ? PRODUCTION_SITE_URL : "http://localhost:3000";
+  if (!configured) return fallback;
+  try {
+    const { hostname } = new URL(configured);
+    if (TEMPORARY_HOST.test(hostname)) return PRODUCTION_SITE_URL;
+  } catch {
+    return fallback;
+  }
+  return configured;
+}
+
+export const siteUrl = resolveSiteUrl();
+
+/** Google Analytics 4 measurement ID, e.g. G-ABC123XYZ. Analytics stays off until it is set. */
+const gaId = (process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID || "").trim().toUpperCase();
+export const gaMeasurementId = /^G-[A-Z0-9]+$/.test(gaId) ? gaId : "";
+
+/** Google Search Console "HTML tag" verification code (only the content="..." value). */
+export const googleSiteVerification = (process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION || "")
+  .trim()
+  .replace(/^[\s\S]*content=["']([^"']+)["'][\s\S]*$/, "$1");
 
 export const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 export const supabasePublishableKey =

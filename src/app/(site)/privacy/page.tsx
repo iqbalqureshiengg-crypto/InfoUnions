@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { LegalPage } from "@/components/layout/LegalPage";
+import { gaMeasurementId } from "@/lib/env";
 
 export const metadata: Metadata = { title: "Privacy Policy", alternates: { canonical: "/privacy" } };
 
@@ -29,7 +30,11 @@ You can ask us to access, correct or delete your personal data, or withdraw cons
 
 ## Cookies
 
-We use only the cookies needed to run the website and to keep our team signed in to the admin dashboard.
+We use only the cookies needed to run the website and to keep our team signed in to the admin dashboard.${
+  gaMeasurementId
+    ? " We also use Google Analytics, which sets cookies to count visits and see which pages are popular. It does not receive the details you type into our forms. You can block these cookies in your browser settings or with Google's opt-out add-on (https://tools.google.com/dlpage/gaoptout)."
+    : ""
+}
 
 ## Contact
 
