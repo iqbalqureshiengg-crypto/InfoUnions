@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight, Award, Briefcase, Building2, Handshake, Lightbulb, Network, Newspaper, Search, Store, Users, Compass, BookOpen,
@@ -18,6 +19,8 @@ import { FEATURED_MARKETPLACE_CATEGORIES } from "@/lib/reference-data";
 import { BRAND } from "@/lib/constants";
 
 export const revalidate = 300;
+
+export const metadata: Metadata = { alternates: { canonical: "/" } };
 
 const pillars = [
   {

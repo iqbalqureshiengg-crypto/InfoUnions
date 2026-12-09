@@ -26,6 +26,7 @@ The project needs to be in a GitHub repository (private is fine). Vercel deploys
    - `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`
    - `RESEND_API_KEY`, `EMAIL_FROM`, `EMAIL_REPLY_TO`, `ADMIN_NOTIFICATION_EMAIL`
    - `RATE_LIMIT_SALT`
+   - Optional: `NEXT_PUBLIC_GA_MEASUREMENT_ID`, `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` (see step 5)
 4. Set **Function Region** (Settings → Functions) to **Mumbai (bom1)** to sit next to your Supabase database.
 5. Click **Deploy**. You'll get a `*.vercel.app` address to test.
 
@@ -44,8 +45,16 @@ Supabase → **Authentication → URL Configuration**: set **Site URL** to your 
 
 ## 5. Tell Google about the site
 
-1. <https://search.google.com/search-console> → add your domain → verify via DNS.
-2. Submit the sitemap: `https://www.infounions.com/sitemap.xml`.
+Canonical links, the sitemap and robots.txt use `NEXT_PUBLIC_SITE_URL`. If it is empty, or still points at a temporary hosting address (`*.hostingersite.com`, `*.vercel.app`), the site uses `https://www.infounions.com` instead.
+
+**Google Search Console**
+1. <https://search.google.com/search-console> → **Add property** → **URL prefix** → `https://www.infounions.com`.
+2. Choose **HTML tag**, copy the code inside `content="..."` and set it as `NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION` (pasting the whole `<meta>` tag also works). Redeploy, then click **Verify**.
+3. **Sitemaps** → submit `sitemap.xml`.
+
+**Google Analytics 4**
+1. <https://analytics.google.com> → **Admin → Create → Property** → add a **Web** data stream for `https://www.infounions.com`.
+2. Copy the **Measurement ID** (`G-XXXXXXXXXX`) into `NEXT_PUBLIC_GA_MEASUREMENT_ID` and redeploy. Analytics loads on public pages only (not the admin dashboard), and the Privacy Policy then mentions it automatically.
 
 ## Launch checklist
 
