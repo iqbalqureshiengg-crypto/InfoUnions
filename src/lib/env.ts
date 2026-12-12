@@ -22,6 +22,8 @@ function resolveSiteUrl(): string {
   try {
     const { hostname } = new URL(configured);
     if (TEMPORARY_HOST.test(hostname)) return PRODUCTION_SITE_URL;
+    // The site is served on www; the bare domain only redirects there.
+    if (hostname.toLowerCase() === "infounions.com") return PRODUCTION_SITE_URL;
   } catch {
     return fallback;
   }
