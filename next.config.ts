@@ -42,6 +42,18 @@ const nextConfig: NextConfig = {
     // Only needed when running Supabase on your own computer for development.
     dangerouslyAllowLocalIP: isLocalSupabase,
   },
+  // The site lives on www. Send the bare domain there permanently (308) so
+  // Google doesn't index two copies of every page.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "infounions.com" }],
+        destination: "https://www.infounions.com/:path*",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
