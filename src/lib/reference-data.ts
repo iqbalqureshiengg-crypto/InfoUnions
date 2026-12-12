@@ -94,7 +94,13 @@ export const DEFAULT_SETTINGS: SiteSettings = {
       "We publish technology and cybersecurity insight, convene leaders through roundtables, summits and awards, and help enterprises discover the right technology solutions through the InfoUnions Marketplace.",
   },
   contact: { email: "", phone: "", address: "", partnerships_email: "", business_hours: "" },
-  social: { linkedin: "", x: "", youtube: "", instagram: "", facebook: "" },
+  social: {
+    linkedin: "https://www.linkedin.com/company/infounions/",
+    x: "",
+    youtube: "",
+    instagram: "https://www.instagram.com/infounions/",
+    facebook: "https://www.facebook.com/people/InfoUnions/61597439942395/",
+  },
   seo: {
     site_title: "InfoUnions — Unite. Innovate. Influence.",
     site_description:
