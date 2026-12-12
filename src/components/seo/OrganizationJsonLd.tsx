@@ -16,7 +16,12 @@ export function OrganizationJsonLd({ settings }: { settings: SiteSettings }) {
         "@id": `${siteUrl}/#organization`,
         name: "InfoUnions",
         url: siteUrl,
-        logo: `${siteUrl}/brand/infounions-iu-symbol.svg`,
+        logo: {
+          "@type": "ImageObject",
+          url: `${siteUrl}/brand/infounions-logo-512.png`,
+          width: 512,
+          height: 512,
+        },
         description: settings.seo.site_description,
         ...(sameAs.length ? { sameAs } : {}),
       },
