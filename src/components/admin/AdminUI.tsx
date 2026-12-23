@@ -59,6 +59,8 @@ const pill: Record<string, string> = {
   pending: "bg-brand text-white",
   under_review: "bg-brand-tint text-brand-dark",
   reviewing: "bg-brand-tint text-brand-dark",
+  shortlisted: "bg-ink text-white",
+  hired: "bg-ink text-white",
   qualified: "bg-ink text-white",
   forwarded: "bg-ink text-white",
   in_progress: "bg-paper-dark text-ink",

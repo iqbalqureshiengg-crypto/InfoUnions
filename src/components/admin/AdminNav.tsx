@@ -4,12 +4,12 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  Award, BadgeCheck, CalendarDays, FileText, Gift, Handshake, HelpCircle, History, SlidersHorizontal, Wallet, Inbox, LayoutDashboard, Mail, Menu, MessageSquare, Settings, Store, UserCog, Users, X, ClipboardList, Tags,
+  Award, BadgeCheck, Briefcase, CalendarDays, FileText, Gift, Handshake, HelpCircle, History, SlidersHorizontal, Wallet, Inbox, LayoutDashboard, Mail, Menu, MessageSquare, Settings, Store, UserCog, Users, X, ClipboardList, Tags,
 } from "lucide-react";
 import { LogoSymbol } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils";
 
-const ICONS = { Award, BadgeCheck, Gift, Handshake, HelpCircle, History, SlidersHorizontal, Wallet, LayoutDashboard, FileText, CalendarDays, Store, Inbox, Users, Mail, MessageSquare, Settings, UserCog, ClipboardList, Tags };
+const ICONS = { Award, BadgeCheck, Briefcase, Gift, Handshake, HelpCircle, History, SlidersHorizontal, Wallet, LayoutDashboard, FileText, CalendarDays, Store, Inbox, Users, Mail, MessageSquare, Settings, UserCog, ClipboardList, Tags };
 export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number; exact?: boolean };
 export type NavGroup = { title: string; items: NavItem[] };
 

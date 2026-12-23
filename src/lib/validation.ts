@@ -199,6 +199,17 @@ export const memberProfileSchema = z.object({
   leaderboardVisibility: z.enum(["named", "anonymous", "hidden"], { error: "Choose an option." }),
 });
 
+export const jobApplicationSchema = z.object({
+  role: text("Role", 1, 100),
+  fullName: text("Full name", 2, 120),
+  email,
+  phone,
+  city: optionalText(80),
+  linkedinUrl: linkedin,
+  message: text("About you", 20, 4000),
+  consent: z.literal("on", { error: "Please agree to the privacy terms to continue." }),
+});
+
 export const meetingRequestSchema = z.object({
   vendorId: z.uuid("Choose a vendor."),
   topic: text("Topic", 5, 160),

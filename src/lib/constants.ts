@@ -95,6 +95,11 @@ export const COMMUNITY_INTERESTS = [
   "Industry Awards",
 ] as const;
 
+/** Where someone can ask to work when no open role fits. */
+export const JOB_AREAS = ["Events & community", "News & content", "Marketplace & partnerships", "Marketing & design", "Technology", "Operations", "Something else"] as const;
+export const JOB_STATUSES = ["new", "reviewing", "shortlisted", "hired", "declined"] as const;
+export const CV_ACCEPT = ".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+
 export const CONTACT_KINDS = [
   { value: "general", label: "General enquiry" },
   { value: "partnership", label: "Partnership" },
@@ -122,6 +127,8 @@ export const ROLE_ACCESS = {
   community: ["admin", "sales"],
   messages: ["admin", "sales"],
   newsletter: ["admin", "editor"],
+  /** Open roles, job applications and CVs. */
+  careers: ["admin"],
   /** Points, members, redemptions, gifts, sponsors, rules and reports. */
   rewards: ["admin"],
   /** Enquiry and meeting disputes. */

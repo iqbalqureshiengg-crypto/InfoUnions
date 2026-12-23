@@ -10,6 +10,7 @@ Sign in at **/admin/login**.
 - **News & Articles** — write in simple formatting (`## Heading`, `**bold**`, `- list`). Save as Draft or Published; a future publish date schedules the article. Only one article can be "Featured".
 - **Events & Registrations** — create events (agenda: `Time | Title | Description` per line; speakers: `Name | Designation | Company`). Click the registration count to manage and export attendees.
 - **Community Applications**, **Messages**, **Newsletter** — review and export.
+- **Join Our Team** (administrators only) — job applications from `/careers`, with CV download, status and notes. Add a role here to show it on the website; untick *Show on the website* to hide it. With no roles, the page invites general applications.
 - **Website Settings** — homepage text, About (mission/vision), contact details, social links, SEO, and **Remove sample content**.
 - **Team & Roles** — add colleagues and choose their role.
 

@@ -16,7 +16,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     isProgrammeOn(),
   ]);
   const isSample = (slug: string) => slug.startsWith("sample-");
-  const staticPages = ["", "/news", "/events", "/marketplace", "/marketplace/search", "/marketplace/list-your-company", "/community", "/about", "/contact", "/partner", "/privacy", "/terms", ...(rewards ? ["/rewards", "/rewards/terms"] : [])];
+  const staticPages = ["", "/news", "/events", "/marketplace", "/marketplace/search", "/marketplace/list-your-company", "/community", "/about", "/careers", "/contact", "/partner", "/privacy", "/terms", ...(rewards ? ["/rewards", "/rewards/terms"] : [])];
   return [
     ...staticPages.map((p) => ({ url: `${siteUrl}${p}`, changeFrequency: "weekly" as const, priority: p === "" ? 1 : 0.7 })),
     ...categories.map((c) => ({ url: `${siteUrl}/marketplace/search?category=${c.slug}`, changeFrequency: "weekly" as const, priority: 0.6 })),

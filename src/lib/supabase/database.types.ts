@@ -371,6 +371,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"job_applications": {
+                  Row: {
+                    "applying_for": string,"city": string | null,"created_at": string,"cv_path": string | null,"email": string,"full_name": string,"id": string,"linkedin_url": string | null,"message": string,"opening_id": string | null,"phone": string,"review_notes": string | null,"reviewed_at": string | null,"reviewed_by": string | null,"status": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "applying_for": string,"city"?: string | null,"created_at"?: string,"cv_path"?: string | null,"email": string,"full_name": string,"id"?: string,"linkedin_url"?: string | null,"message": string,"opening_id"?: string | null,"phone": string,"review_notes"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                  }
+                  Update: {
+                    "applying_for"?: string,"city"?: string | null,"created_at"?: string,"cv_path"?: string | null,"email"?: string,"full_name"?: string,"id"?: string,"linkedin_url"?: string | null,"message"?: string,"opening_id"?: string | null,"phone"?: string,"review_notes"?: string | null,"reviewed_at"?: string | null,"reviewed_by"?: string | null,"status"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "job_applications_opening_id_fkey"
+      columns: ["opening_id"]
+isOneToOne: false
+      referencedRelation: "job_openings"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "job_applications_reviewed_by_fkey"
+      columns: ["reviewed_by"]
+isOneToOne: false
+      referencedRelation: "admin_users"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"job_openings": {
+                  Row: {
+                    "created_at": string,"description": string,"employment_type": string | null,"id": string,"is_open": boolean,"location": string | null,"title": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description": string,"employment_type"?: string | null,"id"?: string,"is_open"?: boolean,"location"?: string | null,"title": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"employment_type"?: string | null,"id"?: string,"is_open"?: boolean,"location"?: string | null,"title"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"member_badges": {
                   Row: {
                     "awarded_at": string,"badge_key": string,"member_id": string
@@ -1160,6 +1200,9 @@ isOneToOne: false
         isOneToOne: false
         isSetofReturn: true
       } },
+"member_job_files":
+{ Args: { "p_member": string }; Returns: string[]
+                           },
 "member_owns_email":
 { Args: { "p_at": string,"p_email": string,"p_member": string }; Returns: boolean
                            },

@@ -310,10 +310,16 @@ export async function deleteAccount(_: FormState, fd: FormData): Promise<FormSta
     const check = await session.auth.signInWithPassword({ email: member.email, password: String(fd.get("password") ?? "") });
     if (check.error || check.data.user?.id !== member.id) return { ...VALIDATION, fieldErrors: { password: "That password isn't right." } };
 
+    // Listed first, because the applications they belong to are deleted with the account.
+    const { data: cvs } = await createServiceClient().rpc("member_job_files", { p_member: member.id });
     const res = await callRewards("rewards_delete_member", {
       p_member: member.id, p_email_hash: deletedEmailHash(member.email), ...(member.personal_email && { p_other_hashes: [deletedEmailHash(member.personal_email)] }),
     });
     if (!res.ok) return failed(res);
+    if (cvs?.length) {
+      const { error } = await createServiceClient().storage.from("applications").remove(cvs);
+      if (error) console.error("[account] CV files of a deleted account not removed", cvs.join(", "), error.message);
+    }
     // The profile is gone at this point. "true" keeps an empty login entry, which the points ledger is attached to.
     const { error } = await createServiceClient().auth.admin.deleteUser(member.id, true);
     if (error) console.error("[account] login of a deleted account not removed", error.message); // finished at the next sign-in attempt

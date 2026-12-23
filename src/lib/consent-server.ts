@@ -3,7 +3,7 @@ import { createHmac } from "node:crypto";
 import { createServiceClient } from "@/lib/supabase/service";
 import { marketingNotice } from "./consent";
 
-type Purpose = "account" | "enquiry" | "meeting" | "event" | "vendor_listing" | "community" | "contact" | "newsletter";
+type Purpose = "account" | "enquiry" | "meeting" | "event" | "vendor_listing" | "community" | "contact" | "newsletter" | "job";
 
 /** Saves the evidence that someone agreed. The form itself is already saved, so a problem here is logged and never loses it. */
 export async function recordConsent(c: { purpose: Purpose; email: string; notice: string; source: string; memberId?: string; reference?: string }) {

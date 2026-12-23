@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { AdminNav, type NavGroup } from "@/components/admin/AdminNav";
 import { requireAdminPage, canAccess } from "@/lib/auth";
+import { isMissingTable } from "@/lib/data/careers";
 import { createSessionClient } from "@/lib/supabase/server";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
 import { signOut } from "../actions/auth";
@@ -12,7 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const supabase = await createSessionClient();
   const can = (m: Parameters<typeof canAccess>[1]) => canAccess(admin.role, m);
 
-  const [newInquiries, pendingVendors, newApplications, newMessages, openRedemptions, disputedEnquiries, disputedMeetings, accessRequests, companyMoves, schema] = await Promise.all([
+  const [newInquiries, pendingVendors, newApplications, newMessages, openRedemptions, disputedEnquiries, disputedMeetings, accessRequests, companyMoves, schema, newJobApplications] = await Promise.all([
     can("inquiries") ? supabase.from("vendor_inquiries").select("id", { count: "exact", head: true }).eq("status", "new") : null,
     can("marketplace") ? supabase.from("vendor_submissions").select("id", { count: "exact", head: true }).eq("status", "pending") : null,
     can("community") ? supabase.from("community_applications").select("id", { count: "exact", head: true }).eq("status", "new") : null,
@@ -23,9 +24,13 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     can("rewards") ? supabase.from("members").select("id", { count: "exact", head: true }).eq("status", "pending").not("email_verified_at", "is", null) : null,
     can("rewards") && isServiceRoleConfigured() ? createServiceClient().from("member_change_requests").select("id", { count: "exact", head: true }).eq("status", "review") : null,
     supabase.from("reward_settings").select("company_check_months").maybeSingle(),
+    can("careers") ? supabase.from("job_applications").select("id").eq("status", "new").limit(100) : null,
   ]);
-  // 42703 = the column isn't there: the new version is live but its database file hasn't been run.
-  const databaseBehind = schema.error?.code === "42703";
+  // The new version is live but its database file hasn't been run. 42703 = the column isn't there.
+  const missingFiles = [
+    schema.error?.code === "42703" && { file: "20261225000001_keep_members_through_job_changes.sql", hidden: "personal email, job changes and access requests" },
+    isMissingTable(newJobApplications?.error) && { file: "20261226000001_join_our_team.sql", hidden: "\"Join our team\" and job applications" },
+  ].filter((f) => f !== false);
 
   const rawGroups: NavGroup[] = [
     { title: "Overview", items: [{ href: "/admin", label: "Dashboard", icon: "LayoutDashboard" as const }] },
@@ -50,6 +55,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       items: [
         can("community") && { href: "/admin/community", label: "Community Applications", icon: "Users", badge: newApplications?.count ?? 0 },
         can("messages") && { href: "/admin/messages", label: "Messages", icon: "MessageSquare", badge: newMessages?.count ?? 0 },
+        can("careers") && { href: "/admin/careers", label: "Join Our Team", icon: "Briefcase", badge: newJobApplications?.data?.length ?? 0 },
         can("newsletter") && { href: "/admin/newsletter", label: "Newsletter", icon: "Mail" },
       ].filter(Boolean) as NavGroup["items"],
     },
@@ -82,12 +88,12 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       <AdminNav groups={groups} user={{ name: admin.fullName || admin.email, role: admin.role }} signOutAction={signOut} />
       <div className="lg:pl-64">
         <main className="mx-auto max-w-7xl px-4 py-8 sm:px-8">
-          {databaseBehind && (
-            <div role="alert" className="mb-6 rounded-lg bg-brand px-5 py-4 text-sm text-white">
+          {missingFiles.map(({ file, hidden }) => (
+            <div key={file} role="alert" className="mb-6 rounded-lg bg-brand px-5 py-4 text-sm text-white">
               <p className="font-bold">One step is left: run the database file.</p>
-              <p className="mt-1">Open Supabase → SQL Editor, paste all of <strong>supabase/migrations/20261225000001_keep_members_through_job_changes.sql</strong> and press Run. Until then, personal email, job changes and access requests stay hidden. The rest of the website works normally.</p>
+              <p className="mt-1">Open Supabase → SQL Editor, paste all of <strong>supabase/migrations/{file}</strong> and press Run. Until then, {hidden} stay hidden. The rest of the website works normally.</p>
             </div>
-          )}
+          ))}
           {children}
         </main>
       </div>
