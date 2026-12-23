@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat } from "next/font/google";
 import "./globals.css";
 import { googleSiteVerification, siteUrl } from "@/lib/env";
+import { BRAND } from "@/lib/brand";
 import { getSiteSettings } from "@/lib/data/settings";
 import { OrganizationJsonLd } from "@/components/seo/OrganizationJsonLd";
 
@@ -13,13 +14,13 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     metadataBase: new URL(siteUrl),
     ...(googleSiteVerification ? { verification: { google: googleSiteVerification } } : {}),
-    title: { default: seo.site_title, template: "%s | InfoUnions" },
+    title: { default: seo.site_title, template: `%s | ${BRAND.name}` },
     description: seo.site_description,
     keywords: seo.keywords.split(",").map((k) => k.trim()).filter(Boolean),
-    applicationName: "InfoUnions",
+    applicationName: BRAND.name,
     openGraph: {
       type: "website",
-      siteName: "InfoUnions",
+      siteName: BRAND.name,
       title: seo.site_title,
       description: seo.site_description,
       locale: "en_IN",

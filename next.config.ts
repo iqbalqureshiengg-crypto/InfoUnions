@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { BRAND } from "./src/lib/brand";
 
 // Allow images served from the configured Supabase Storage project.
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -48,14 +49,18 @@ const nextConfig: NextConfig = {
     return [
       {
         source: "/:path*",
-        has: [{ type: "host", value: "infounions.com" }],
-        destination: "https://www.infounions.com/:path*",
+        has: [{ type: "host", value: BRAND.domain }],
+        destination: `https://www.${BRAND.domain}/:path*`,
         permanent: true,
       },
     ];
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // Pictures for the homepage. Rename a file when its picture changes.
+      { source: "/scene/:file", headers: [{ key: "Cache-Control", value: "public, max-age=2592000" }] },
+    ];
   },
 };
 

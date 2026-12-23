@@ -18,6 +18,10 @@ function isActive(pathname: string, href: string) {
 /** showRewards adds the member account links once the rewards programme is switched on. */
 export function SiteHeader({ showRewards = false }: { showRewards?: boolean }) {
   const pathname = usePathname();
+  // The homepage opens with a dark moving picture. The header floats on top of it until the visitor has scrolled past.
+  const home = pathname === "/";
+  const [pastPicture, setPastPicture] = useState(false);
+  const floating = home && !pastPicture;
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -28,7 +32,11 @@ export function SiteHeader({ showRewards = false }: { showRewards?: boolean }) {
     setOpen(false);
   }
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 8);
+      const picture = document.getElementById("home-scene");
+      setPastPicture(Boolean(picture && picture.getBoundingClientRect().bottom < 72));
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -44,20 +52,22 @@ export function SiteHeader({ showRewards = false }: { showRewards?: boolean }) {
     <>
     <header
       className={cn(
-        "sticky top-0 z-50 border-b bg-white/95 backdrop-blur transition-shadow",
-        scrolled ? "border-line shadow-[0_6px_24px_-18px_rgba(17,17,17,0.5)]" : "border-transparent",
+        "sticky top-0 z-50",
+        home && "-mb-[72px]",
+        floating ? "pointer-events-none" : "border-b bg-white/95 backdrop-blur transition-shadow",
+        !floating && (scrolled ? "border-line shadow-[0_6px_24px_-18px_rgba(17,17,17,0.5)]" : "border-transparent"),
       )}
     >
-      <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-white">
+      <a href="#main" className="pointer-events-auto sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:rounded focus:bg-ink focus:px-3 focus:py-2 focus:text-white">
         Skip to content
       </a>
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-6 px-5 sm:px-8">
-        <Link href="/" className="shrink-0" aria-label="InfoUnions home">
+      <div className={cn("mx-auto flex h-[72px] items-center justify-between gap-6 px-5 sm:px-8", floating ? "*:pointer-events-auto 2xl:px-12" : "max-w-7xl")}>
+        <Link href="/" className={cn("shrink-0", floating && "rounded-lg bg-white px-3 py-1")} aria-label={`${BRAND.name} home`}>
           <LogoHorizontal className="h-10 w-auto sm:h-11" />
         </Link>
 
         <nav aria-label="Main" className="hidden xl:block">
-          <ul className="flex items-center gap-0.5">
+          <ul className={cn("flex items-center gap-0.5", floating && "rounded-full border border-white/20 bg-[#180907]/85 px-2 py-1")}>
             {MAIN_NAV.map((item) => (
               <li key={item.href}>
                 <Link
@@ -65,11 +75,13 @@ export function SiteHeader({ showRewards = false }: { showRewards?: boolean }) {
                   aria-current={isActive(pathname, item.href) ? "page" : undefined}
                   className={cn(
                     "relative whitespace-nowrap rounded-md px-2.5 py-2 text-sm font-medium transition-colors",
-                    isActive(pathname, item.href) ? "text-ink" : "text-stone hover:text-ink",
+                    floating
+                      ? cn("rounded-full text-white hover:bg-white/15", isActive(pathname, item.href) && "bg-white/15")
+                      : isActive(pathname, item.href) ? "text-ink" : "text-stone hover:text-ink",
                   )}
                 >
                   {item.label}
-                  {isActive(pathname, item.href) && (
+                  {!floating && isActive(pathname, item.href) && (
                     <span className="absolute inset-x-3 -bottom-[17px] h-0.5 bg-brand" aria-hidden />
                   )}
                 </Link>
@@ -79,14 +91,14 @@ export function SiteHeader({ showRewards = false }: { showRewards?: boolean }) {
         </nav>
 
         <div className="hidden items-center gap-2 xl:flex">
-          <ButtonLink href="/partner" variant="outline" size="sm">
+          <ButtonLink href="/partner" variant={floating ? "outline-light" : "outline"} size="sm" className={floating ? "bg-[#180907]/85" : undefined}>
             Partner With Us
           </ButtonLink>
           <ButtonLink href="/marketplace" size="sm">
             Explore Solutions
           </ButtonLink>
           {showRewards && (
-            <Link href="/account" aria-label={`My account and ${REWARDS.currency}`} title={`My account and ${REWARDS.currency}`} className="relative ml-1 inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition hover:border-ink">
+            <Link href="/account" aria-label={`My account and ${REWARDS.currency}`} title={`My account and ${REWARDS.currency}`} className="relative ml-1 inline-flex h-10 w-10 items-center justify-center rounded-full border border-line bg-white text-ink transition hover:border-ink">
               <UserRound className="h-5 w-5" aria-hidden />
               <span className="absolute -bottom-1 -right-1 flex rounded-full ring-2 ring-white"><PointsCoin className="h-5 w-5" /></span>
             </Link>
@@ -95,7 +107,7 @@ export function SiteHeader({ showRewards = false }: { showRewards?: boolean }) {
 
         <button
           type="button"
-          className="inline-flex h-11 w-11 items-center justify-center rounded-md text-ink hover:bg-paper xl:hidden"
+          className={cn("inline-flex h-11 w-11 items-center justify-center rounded-md xl:hidden", floating ? "border border-white/25 bg-[#180907]/85 text-white" : "text-ink hover:bg-paper")}
           aria-expanded={open}
           aria-controls="mobile-menu"
           aria-label={open ? "Close menu" : "Open menu"}

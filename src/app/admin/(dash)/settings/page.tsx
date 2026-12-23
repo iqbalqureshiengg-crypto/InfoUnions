@@ -8,11 +8,11 @@ import type { SiteSettings } from "@/lib/types";
 export const metadata = { title: "Website settings" };
 
 const LABELS: Record<string, { label: string; long?: boolean; hint?: string }> = {
-  hero_eyebrow: { label: "Hero small heading" },
-  hero_title: { label: "Hero headline" },
-  hero_description: { label: "Hero description", long: true },
-  marketplace_title: { label: "Marketplace preview headline" },
-  marketplace_description: { label: "Marketplace preview description", long: true },
+  hero_eyebrow: { label: "Join section small heading" },
+  hero_title: { label: "Join section headline", hint: "Shown near the end of the moving homepage." },
+  hero_description: { label: "Join section description", long: true },
+  marketplace_title: { label: "Main headline", hint: "The first words visitors see. Short works best." },
+  marketplace_description: { label: "Text beside the main headline", long: true },
   newsletter_title: { label: "Newsletter headline" },
   newsletter_description: { label: "Newsletter description", long: true },
   who_we_are: { label: "Who we are", long: true },

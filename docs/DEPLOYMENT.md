@@ -64,3 +64,12 @@ Canonical links, the sitemap and robots.txt use `NEXT_PUBLIC_SITE_URL`. If it is
 - [ ] Privacy Policy and Terms reviewed by a legal adviser (they are templates)
 - [ ] At least two administrators, each with their own login
 - [ ] Supabase: public sign-ups disabled; consider the Pro plan for daily backups
+
+## Changing the name or domain
+
+1. **Code:** change `src/lib/brand.ts`. The logo, header, homepage, page titles, addresses and rewards name follow. Then search the code for the old name: legal pages, email templates, consent wording, default texts and some page descriptions still mention it in sentences.
+2. **Logo files:** replace the files in `/public/brand` and `src/app/icon.svg` with approved ones.
+3. **Database:** update the texts in Admin → Settings, and any article, event or vendor that uses the old name.
+4. **Hosting:** connect the new domain, set `NEXT_PUBLIC_SITE_URL`, and keep the old domain redirecting to the new one.
+5. **Supabase:** add the new address to the sign-in URLs. **Resend:** verify the new domain and change the sender address.
+6. **Google:** add the new address in Search Console (use "Change of address") and in Analytics.
