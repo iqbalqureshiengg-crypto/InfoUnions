@@ -22,12 +22,14 @@ import {
   fieldErrors,
   formToObject,
   inquirySchema,
+  jobApplicationSchema,
   isWorkEmail,
   newsletterSchema,
   vendorApplicationSchema,
 } from "@/lib/validation";
 import { adminRecipients, sendEmail } from "@/lib/email/send";
 import {
+  accountNotice,
   adminGenericAlert,
   adminNewInquiry,
   adminNewVendorSubmission,
@@ -35,7 +37,7 @@ import {
   eventRegistrationConfirmation,
   vendorSubmissionConfirmation,
 } from "@/lib/email/templates";
-import { eventFormatLabel } from "@/lib/constants";
+import { BRAND, eventFormatLabel, JOB_AREAS } from "@/lib/constants";
 import type { FormState } from "@/lib/types";
 
 const NOT_CONNECTED: FormState = {
@@ -391,6 +393,84 @@ export async function submitCommunityApplication(_: FormState, formData: FormDat
     }),
   });
   return { status: "success", message: "Application received." };
+}
+
+// ---------------------------------------------------------------------------
+// "Join our team" job application
+// ---------------------------------------------------------------------------
+const CV_TYPES = { pdf: "application/pdf", docx: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" } as const;
+
+export async function submitJobApplication(_: FormState, formData: FormData): Promise<FormState> {
+  const blocked = await guard(formData, "job-application", 5, 60 * 60 * 24);
+  if (blocked) return blocked;
+
+  const parsed = jobApplicationSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return { ...VALIDATION, fieldErrors: fieldErrors(parsed.error) };
+  const input = parsed.data;
+  const db = createServiceClient();
+
+  // Either an open role, or one of the general areas.
+  const { data: opening } = isUuid(input.role) ? await db.from("job_openings").select("id, title").eq("id", input.role).eq("is_open", true).maybeSingle() : { data: null };
+  const applyingFor = opening?.title ?? JOB_AREAS.find((a) => a === input.role);
+  if (!applyingFor) return { ...VALIDATION, fieldErrors: { role: "This role has closed. Please choose another option." } };
+
+  // The type is worked out from the name and contents, because some computers don't report one for Word files.
+  const cv = formData.get("cv");
+  let cvPath: string | null = null;
+  if (cv instanceof File && cv.size > 0) {
+    const ext = cv.name.toLowerCase().match(/\.(pdf|docx)$/)?.[1] as keyof typeof CV_TYPES | undefined;
+    if (!ext) return { ...VALIDATION, fieldErrors: { cv: "Your CV must be a PDF or Word (.docx) file." } };
+    if (cv.size > 5 * 1024 * 1024) return { ...VALIDATION, fieldErrors: { cv: "Your CV must be 5 MB or smaller." } };
+    const bytes = Buffer.from(await cv.arrayBuffer());
+    const genuine = ext === "pdf" ? bytes.subarray(0, 1024).includes("%PDF-") : bytes.subarray(0, 4).equals(Buffer.from("PK\x03\x04", "latin1"));
+    if (!genuine) return { ...VALIDATION, fieldErrors: { cv: "We couldn't read this file. Please save your CV as a PDF and try again." } };
+    cvPath = `${new Date().toISOString().slice(0, 7)}/${randomUUID()}.${ext}`;
+    const { error: upErr } = await db.storage.from("applications").upload(cvPath, bytes, { contentType: CV_TYPES[ext], upsert: false });
+    if (upErr) {
+      console.error("[job-application] CV upload failed", upErr.message);
+      return SERVER_ERROR;
+    }
+  }
+  if (!cvPath && !input.linkedinUrl) return { ...VALIDATION, fieldErrors: { cv: "Add your CV or your LinkedIn profile." } };
+
+  const { data: application, error } = await db
+    .from("job_applications")
+    .insert({
+      opening_id: opening?.id ?? null, applying_for: applyingFor, full_name: input.fullName, email: input.email, phone: input.phone,
+      city: input.city, linkedin_url: input.linkedinUrl, message: input.message, cv_path: cvPath,
+    })
+    .select("id")
+    .single();
+  if (error || !application) {
+    console.error("[job-application] insert failed", error?.message);
+    if (cvPath) await db.storage.from("applications").remove([cvPath]);
+    return SERVER_ERROR;
+  }
+
+  await recordConsent({ purpose: "job", email: input.email, notice: CONSENT.job, source: "job_form", reference: application.id });
+  const [confirmation] = await Promise.all([
+    sendEmail({
+      to: input.email,
+      ...accountNotice({
+        subject: `Your application to ${BRAND.name}`,
+        heading: "We've received your application",
+        intro: `Hello ${input.fullName}, thank you for your interest in joining ${BRAND.name}. Our team will read your application and contact you if there is a suitable role.`,
+        rows: [["Applied for", applyingFor]],
+        footnote: "To have your application deleted, reply to this email or contact us through the website.",
+      }),
+    }),
+    sendEmail({
+      to: adminRecipients(),
+      replyTo: input.email,
+      ...adminGenericAlert({
+        title: `New job application: ${input.fullName}`,
+        intro: "Someone has applied to join the team. Sign in to read it and download the CV.",
+        rows: [["Name", input.fullName], ["Applied for", applyingFor], ["City", input.city], ["CV attached", cvPath ? "Yes" : "No, LinkedIn only"]],
+        adminUrl: `${siteUrl}/admin/careers`,
+      }),
+    }),
+  ]);
+  return { status: "success", message: "Application received.", data: { emailSent: confirmation.ok } };
 }
 
 // ---------------------------------------------------------------------------

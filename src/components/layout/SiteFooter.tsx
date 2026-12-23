@@ -9,7 +9,7 @@ import { SOCIAL_LABELS, SocialIcon } from "./SocialIcons";
 
 const footerCategories = FEATURED_MARKETPLACE_CATEGORIES.map((slug) => DEFAULT_VENDOR_CATEGORIES.find((c) => c.slug === slug)!).filter(Boolean);
 
-export function SiteFooter({ settings, showRewards = false }: { settings: SiteSettings; showRewards?: boolean }) {
+export function SiteFooter({ settings, showRewards = false, showCareers = false }: { settings: SiteSettings; showRewards?: boolean; showCareers?: boolean }) {
   const { contact, social } = settings;
   const socials = Object.entries(social).filter(([, url]) => Boolean(url));
   const year = new Date().getFullYear();
@@ -65,6 +65,7 @@ export function SiteFooter({ settings, showRewards = false }: { settings: SiteSe
               <FooterColumn title="Get in touch">
                 <FooterLink href="/partner">Partner With Us</FooterLink>
                 <FooterLink href="/community#apply">Join the Community</FooterLink>
+                {showCareers && <FooterLink href="/careers">Join Our Team</FooterLink>}
                 <FooterLink href="/contact">Contact Us</FooterLink>
                 {showRewards && <FooterLink href="/rewards">{REWARDS.currency}</FooterLink>}
                 {showRewards && <FooterLink href="/vendor-portal">Vendor Portal</FooterLink>}

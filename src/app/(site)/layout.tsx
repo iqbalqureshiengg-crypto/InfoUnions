@@ -3,11 +3,12 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { LiveQuizPopup } from "@/components/rewards/LiveQuizPopup";
 import { getSiteSettings } from "@/lib/data/settings";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { getJobOpenings } from "@/lib/data/careers";
 import { isProgrammeOn } from "@/lib/rewards/server";
 import { gaMeasurementId, isSupabaseConfigured } from "@/lib/env";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const [settings, rewards] = await Promise.all([getSiteSettings(), isProgrammeOn()]);
+  const [settings, rewards, openings] = await Promise.all([getSiteSettings(), isProgrammeOn(), getJobOpenings()]);
   return (
     <>
       {!isSupabaseConfigured() && (
@@ -17,7 +18,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       )}
       <SiteHeader showRewards={rewards} />
       <main id="main">{children}</main>
-      <SiteFooter settings={settings} showRewards={rewards} />
+      <SiteFooter settings={settings} showRewards={rewards} showCareers={openings !== null} />
       {rewards && <LiveQuizPopup />}
       {gaMeasurementId && <GoogleAnalytics gaId={gaMeasurementId} />}
     </>

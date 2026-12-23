@@ -6,6 +6,7 @@ import {
 import { ButtonLink } from "@/components/ui/Button";
 import { Container, Eyebrow, Section, SectionHeading } from "@/components/ui/Layout";
 import { MemberCardVisual, PointsWordmark } from "@/components/rewards/InfoPoints";
+import { JoinTeamSection } from "@/components/careers/JoinTeamSection";
 import { NetworkVisual } from "@/components/home/NetworkVisual";
 import { ArticleCard } from "@/components/news/ArticleCard";
 import { EventCard } from "@/components/events/EventCard";
@@ -269,6 +270,8 @@ export default async function HomePage() {
           ))}
         </div>
       </Section>
+
+      <JoinTeamSection />
 
       {/* Newsletter */}
       <section className="bg-brand py-16 text-white">

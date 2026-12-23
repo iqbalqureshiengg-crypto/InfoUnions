@@ -17,6 +17,7 @@ We collect only what you give us, plus a record of what you do in your member ac
 - **Earn or redeem points.** We collect: activity in your account; bank or delivery details if you redeem. We use it to verify points and deliver rewards.
 - **Ask for a vendor meeting.** We collect: the details in your profile and what you want to discuss. We use it to pass your request to that vendor.
 - **Apply to list a company or join the community.** We collect: the details in the form. We use it to review your application and contact you about it.
+- **Apply to join our team.** We collect: name, email, phone, city, what you tell us about yourself, and your CV or LinkedIn profile link. We use it to consider you for a job, now or when a suitable role opens, and to contact you about it. Only our administrators can open it.
 - **Subscribe to the newsletter.** We collect: email address. We use it to send you ${BRAND.name} news and event updates.
 - **Send us a message.** We collect: the details in the form. We use it to reply to you.
 
@@ -59,7 +60,9 @@ We keep information only for as long as needed for the purposes above or as requ
 
 If we don't approve a request to join, we keep the details you gave so that we can answer questions about it, until you delete them in your account or ask us to.
 
-When you delete your account we remove your profile and contact details, the list of your earlier addresses and companies, your event registrations, your messages to us and the personal details in your inquiries. We keep the points history and activity log without your name, the payee's name on rewards already paid, a record of the permissions you gave without your email address, and a scrambled code that lets us recognise a repeat sign-up. Vendors keep what they have already received, so please contact them directly. A company listing you applied for is separate: contact us to remove it.
+We keep job applications while we may have a suitable role for you, and delete yours when you ask us to.
+
+When you delete your account we remove your profile and contact details, the list of your earlier addresses and companies, your event registrations, your messages to us, your job applications and CV, and the personal details in your inquiries. We keep the points history and activity log without your name, the payee's name on rewards already paid, a record of the permissions you gave without your email address, and a scrambled code that lets us recognise a repeat sign-up. Vendors keep what they have already received, so please contact them directly. A company listing you applied for is separate: contact us to remove it.
 
 ## Complaints
 

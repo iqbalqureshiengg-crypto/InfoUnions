@@ -20,6 +20,10 @@ Run `supabase/migrations/20261224000001_consent_and_account_deletion.sql` in Sup
 - A member's personal email is used for sign-in, password links, account notices and the "do you still work there?" question. The contact list export has only the main address. For people approved without an official email, the main address is their personal one.
 - People who ask to join, or change company, without an official email agree that the team may look at their LinkedIn profile. Look only. Don't copy it into notes.
 
+## Job applications
+
+CVs are stored privately, and only the administrator role can open applications. If an applicant asks to be forgotten, open **Admin → Join Our Team**, choose the application and delete it. That removes the CV too. Applications are not deleted automatically, so clear old ones regularly.
+
 ## Records
 
 `consent_records` keeps who agreed or withdrew, when, where, and the exact words shown, for every form. Rows can't be edited or deleted. The wording is in `src/lib/consent.ts`; when it changes, older records keep the older words.
@@ -38,13 +42,13 @@ Members do this themselves under **My account → Privacy**, with their password
 | Profile, login, email address, phone | Points ledger and activity log, with no name |
 | Event registrations (the headcount stays, future places are released) | Payee's name on rewards already paid |
 | Personal details, free text and team notes in inquiries (vendor, solution and company stay) | Consent history, without the email address |
-| Messages, community applications, newsletter entry, searches, badges | A keyed code of the email, so a person who returns doesn't count as a new referral |
+| Messages, community applications, job applications with their CV files, newsletter entry, searches, badges | A keyed code of the email, so a person who returns doesn't count as a new referral |
 
 It is refused while an approved reward is still being paid, and for logins that are also used for the team or vendor area.
 
 ## For your privacy lawyer
 
 - the wording in `src/lib/consent.ts` and on `/privacy`
-- how long to keep the consent history, the activity log (it can contain reasons typed by staff or members) and payee names
+- how long to keep job applications, the consent history, the activity log (it can contain reasons typed by staff or members) and payee names
 - whether vendors need a written agreement about the details they receive
 - your calling process: this website doesn't handle telemarketer registration, 140-series numbers or do-not-disturb checks

@@ -53,7 +53,7 @@ export default async function Privacy() {
 
       <Card title="Delete your account" id="delete">
         <div className="space-y-3 text-sm leading-6 text-ink-soft">
-          <p>This removes your profile, contact details, event registrations, messages to us and the personal details in your enquiries. Places at future events are released and open meetings are cancelled.</p>
+          <p>This removes your profile, contact details, event registrations, messages to us, job applications and the personal details in your enquiries. Places at future events are released and open meetings are cancelled.</p>
           <p>{wallet.available > 0 ? <>You&apos;ll lose your <strong className="text-ink">{points(wallet.available)} {REWARDS.currency}</strong>, and any reward request that hasn&apos;t been approved is cancelled.</> : "Any reward request that hasn't been approved is cancelled."}</p>
           <p>We keep your points history without your name, and the payee&apos;s name on rewards already paid, for our accounts. Vendors keep what they have already received.</p>
         </div>

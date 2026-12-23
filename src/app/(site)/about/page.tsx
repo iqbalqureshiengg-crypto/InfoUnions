@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Building2, Newspaper, Store, Target, Telescope, Users } from "lucide-react";
 import { PageHero, Section, SectionHeading } from "@/components/ui/Layout";
 import { ButtonLink } from "@/components/ui/Button";
+import { JoinTeamSection } from "@/components/careers/JoinTeamSection";
 import { LogoSymbol } from "@/components/brand/Logo";
 import { getSiteSettings } from "@/lib/data/settings";
 import { BRAND } from "@/lib/constants";
@@ -90,6 +91,8 @@ export default async function AboutPage() {
           </div>
         </div>
       </Section>
+
+      <JoinTeamSection tone="paper" />
     </>
   );
 }
