@@ -3,17 +3,20 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
-import { Menu, X, ArrowRight } from "lucide-react";
+import { ArrowRight, Menu, UserRound, X } from "lucide-react";
 import { LogoHorizontal, LogoSymbol } from "@/components/brand/Logo";
+import { PointsCoin, PointsWordmark } from "@/components/rewards/InfoPoints";
 import { ButtonLink } from "@/components/ui/Button";
 import { MAIN_NAV, BRAND } from "@/lib/constants";
+import { REWARDS } from "@/lib/rewards/config";
 import { cn } from "@/lib/utils";
 
 function isActive(pathname: string, href: string) {
   return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
 }
 
-export function SiteHeader() {
+/** showRewards adds the member account links once the rewards programme is switched on. */
+export function SiteHeader({ showRewards = false }: { showRewards?: boolean }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
@@ -82,6 +85,12 @@ export function SiteHeader() {
           <ButtonLink href="/marketplace" size="sm">
             Explore Solutions
           </ButtonLink>
+          {showRewards && (
+            <Link href="/account" aria-label={`My account and ${REWARDS.currency}`} title={`My account and ${REWARDS.currency}`} className="relative ml-1 inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-ink transition hover:border-ink">
+              <UserRound className="h-5 w-5" aria-hidden />
+              <span className="absolute -bottom-1 -right-1 flex rounded-full ring-2 ring-white"><PointsCoin className="h-5 w-5" /></span>
+            </Link>
+          )}
         </div>
 
         <button
@@ -131,6 +140,12 @@ export function SiteHeader() {
               Partner With Us
             </ButtonLink>
           </div>
+          {showRewards && (
+            <div className="mt-6 grid gap-1 border-t border-white/10 pt-6 sm:grid-cols-2">
+              <Link href="/account" className="flex min-h-11 items-center gap-3 rounded-lg px-3 font-semibold text-white hover:bg-white/5"><UserRound className="h-5 w-5 text-brand" aria-hidden /> My account</Link>
+              <Link href="/rewards" className="flex min-h-11 items-center gap-3 rounded-lg px-3 font-semibold text-white hover:bg-white/5"><PointsCoin className="h-6 w-6" /> <PointsWordmark dark /></Link>
+            </div>
+          )}
         </nav>
         <div className="relative flex items-center gap-3 border-t border-white/10 px-5 py-5 sm:px-8">
           <LogoSymbol reversed className="h-8 w-auto" />

@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { Mail, Phone, Building2, Send } from "lucide-react";
 import { AdminHeader, ConfigWarning, Panel, StatusPill } from "@/components/admin/AdminUI";
+import { InquiryRewards } from "@/components/admin/InquiryRewards";
 import { ActionForm, SelectField, SubmitButton, TextAreaField } from "@/components/forms/FormKit";
 import { requireAdminPage } from "@/lib/auth";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -132,6 +133,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
         </div>
 
         <div className="space-y-6">
+          <InquiryRewards inquiryId={id} />
           <Panel title="Forward Inquiry to Vendor">
             {!emailReady && <ConfigWarning>Email isn&apos;t configured, so forwarding is disabled. Nothing will be sent.</ConfigWarning>}
             {!vendorEmail && <ConfigWarning>This vendor has no registered business email. Add it on the vendor&apos;s page.</ConfigWarning>}

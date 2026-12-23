@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { X } from "lucide-react";
 import { Container } from "@/components/ui/Layout";
+import { SearchReward } from "@/components/account/SearchReward";
 import { MarketplaceSearchBar } from "@/components/marketplace/SearchBar";
 import { VendorCard } from "@/components/marketplace/VendorCard";
 import { Pagination } from "@/components/ui/Pagination";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { buttonClasses } from "@/components/ui/Button";
 import { getVendorCategories, getVendorLocations, searchVendors } from "@/lib/data/marketplace";
+import { isProgrammeOn } from "@/lib/rewards/server";
 import { VENDOR_CATEGORY_GROUPS } from "@/lib/reference-data";
 import { firstParam, toInt } from "@/lib/utils";
 
@@ -36,10 +38,11 @@ export default async function SearchPage({ searchParams }: Props) {
   const sort = firstParam(sp.sort) === "recent" ? "recent" : "alphabetical";
   const page = toInt(firstParam(sp.page), 1);
 
-  const [categories, locations, results] = await Promise.all([
+  const [categories, locations, results, rewards] = await Promise.all([
     getVendorCategories(),
     getVendorLocations(),
     searchVendors({ q, category, location, sort, page, pageSize: 12 }),
+    isProgrammeOn(),
   ]);
   const activeCategory = categories.find((c) => c.slug === category);
   const selectCls = "w-full rounded-md border border-line bg-white px-3 py-2.5 text-sm focus:border-ink focus:outline-none";
@@ -106,6 +109,7 @@ export default async function SearchPage({ searchParams }: Props) {
           <p className="mb-6 text-sm text-muted" aria-live="polite">
             {results.total === 1 ? "1 provider found" : `${results.total} providers found`}
             {location ? ` in ${location}` : ""}
+            {rewards && (q || category) && results.total > 0 && <SearchReward key={`${q}|${category ?? ""}`} query={q} category={category ?? ""} />}
           </p>
           {results.items.length ? (
             <div className="grid gap-6 md:grid-cols-2">

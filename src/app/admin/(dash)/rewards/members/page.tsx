@@ -1,0 +1,43 @@
+import Link from "next/link";
+import { AdminHeader, FilterBar, filterInput, StatusPill, Table, Td } from "@/components/admin/AdminUI";
+import { Pagination } from "@/components/ui/Pagination";
+import { queryMembers } from "@/lib/admin/rewards";
+import { requireAdminPage } from "@/lib/auth";
+import { points } from "@/lib/rewards/config";
+import { firstParam, formatDate, toInt } from "@/lib/utils";
+
+export const metadata = { title: "Members" };
+
+export default async function MembersAdmin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  await requireAdminPage("rewards");
+  const sp = await searchParams;
+  const f = { q: firstParam(sp.q), status: firstParam(sp.status) };
+  const r = await queryMembers({ ...f, page: toInt(firstParam(sp.page), 1) });
+  return (
+    <>
+      <AdminHeader title="Members" description={`${points(r.total)} ${r.total === 1 ? "member matches" : "members match"} your filters.`} />
+      <FilterBar action="/admin/rewards/members">
+        <label className="text-xs font-semibold text-muted">Search<br /><input name="q" defaultValue={f.q} placeholder="Name, email, company" className={`${filterInput} w-64`} /></label>
+        <label className="text-xs font-semibold text-muted">Status<br />
+          <select name="status" defaultValue={f.status ?? ""} className={filterInput}><option value="">All</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="unverified">Email not confirmed</option></select>
+        </label>
+      </FilterBar>
+      <Table head={["Member", "Company", "Joined", "Available", "Earned", "Status"]} empty={!r.rows.length}>
+        {r.rows.map((m) => {
+          const flags = m.flags.filter((x) => x.status === "open").length;
+          return (
+            <tr key={m.id} className="hover:bg-paper/50">
+              <Td><Link href={`/admin/rewards/members/${m.id}`} className="font-semibold text-brand hover:underline">{m.full_name}</Link><br /><span className="text-xs text-muted">{m.email}</span></Td>
+              <Td className="text-xs">{m.designation}<br />{m.company}</Td>
+              <Td className="whitespace-nowrap text-xs">{formatDate(m.created_at)}</Td>
+              <Td className="font-semibold tabular-nums">{points(m.wallet?.available)}</Td>
+              <Td className="tabular-nums">{points(m.wallet?.earned)}</Td>
+              <Td><div className="flex flex-wrap gap-1.5">{m.status === "suspended" ? <StatusPill status="suspended" /> : m.email_verified_at ? <StatusPill status="approved" label="Active" /> : <StatusPill status="draft" label="Not confirmed" />}{flags > 0 && <StatusPill status="new" label={`${flags} to review`} />}</div></Td>
+            </tr>
+          );
+        })}
+      </Table>
+      <Pagination page={r.page} totalPages={r.totalPages} basePath="/admin/rewards/members" params={f} />
+    </>
+  );
+}

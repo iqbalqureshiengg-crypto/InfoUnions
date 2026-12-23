@@ -85,3 +85,20 @@
 .prose-iu code { @apply rounded bg-paper px-1.5 py-0.5 text-[0.9em]; }
 .prose-iu hr { @apply my-10 border-line; }
 .prose-iu img { @apply rounded-lg; }
+
+/* InfoPoints card: concentric rings, a slow band of light and a filling goal bar */
+.points-rings {
+  background: repeating-radial-gradient(circle at 92% 8%, transparent 0 38px, rgb(255 255 255 / 0.045) 38px 39px);
+}
+.points-sheen {
+  background: linear-gradient(100deg, transparent, rgb(255 255 255 / 0.09), transparent);
+  animation: points-sheen 9s ease-in-out infinite;
+}
+@keyframes points-sheen {
+  0%, 55% { transform: translateX(0) skewX(-14deg); }
+  100% { transform: translateX(620%) skewX(-14deg); }
+}
+.points-fill { animation: points-fill 1s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes points-fill {
+  from { width: 0; }
+}

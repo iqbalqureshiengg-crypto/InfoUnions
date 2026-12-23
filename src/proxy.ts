@@ -2,11 +2,14 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Runs before every /admin request. It refreshes the team member's login
- * session cookie so they stay signed in. The real permission checks happen on
- * the server in each admin page and action (see src/lib/auth.ts) and in the
- * database itself (Row Level Security).
+ * Runs before every admin, member-account and vendor-portal request. It
+ * refreshes the login session cookie so people stay signed in, and sends
+ * signed-out visitors to the right sign-in page. The real permission checks
+ * happen on the server in each page and action (see src/lib/auth.ts and
+ * src/lib/member-auth.ts) and in the database itself (Row Level Security).
  */
+const PUBLIC_PATHS = ["/admin/login", "/account/login", "/account/register", "/account/forgot-password", "/account/set-password", "/vendor-portal/login"];
+
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
@@ -30,20 +33,22 @@ export async function proxy(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const isLogin = request.nextUrl.pathname.startsWith("/admin/login");
-  if (!user && !isLogin) {
+  const { pathname, search } = request.nextUrl;
+  if (!user && !PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(`${p}/`))) {
     const loginUrl = request.nextUrl.clone();
-    loginUrl.pathname = "/admin/login";
+    const isMember = pathname === "/account" || pathname.startsWith("/account/");
+    loginUrl.pathname = isMember ? "/account/login" : pathname.startsWith("/vendor-portal") ? "/vendor-portal/login" : "/admin/login";
     loginUrl.search = "";
+    if (isMember && pathname !== "/account") loginUrl.searchParams.set("next", `${pathname}${search}`);
     return NextResponse.redirect(loginUrl);
   }
 
-  // Admin pages are private: never cache them or let search engines index them.
+  // These pages are private: never cache them or let search engines index them.
   response.headers.set("Cache-Control", "private, no-store");
   response.headers.set("X-Robots-Tag", "noindex, nofollow");
   return response;
 }
 
 export const config = {
-  matcher: ["/admin/:path*", "/api/admin/:path*"],
+  matcher: ["/admin/:path*", "/api/admin/:path*", "/account/:path*", "/vendor-portal/:path*"],
 };

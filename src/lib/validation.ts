@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { BUDGET_OPTIONS, CONTACT_KINDS, LEADERSHIP_ROLES, TIMELINE_OPTIONS } from "./constants";
+import { INDUSTRIES, MEMBER_ROLES } from "./rewards/config";
 
 /** Personal email providers. Inquiries and vendor applications need an official work email. */
 const FREE_EMAIL_DOMAINS = new Set([
@@ -143,3 +144,64 @@ export function formToObject(formData: FormData, arrayKeys: string[] = []) {
   for (const key of arrayKeys) if (!(key in obj)) obj[key] = [];
   return obj;
 }
+
+// ---------------------------------------------------------------------------
+// Member accounts
+// ---------------------------------------------------------------------------
+/** Long rather than complicated, following current NIST guidance. */
+export const newPassword = z.string().min(10, "Use at least 10 characters.").max(72, "Use at most 72 characters.");
+
+const linkedin = z
+  .string()
+  .trim()
+  .max(300)
+  .optional()
+  .transform((v) => (v ? (/^https?:\/\//i.test(v) ? v : `https://${v}`) : null))
+  .refine((v) => !v || /^https:\/\/([a-z]+\.)?linkedin\.com\/in\/[^/\s]+/i.test(v), "Enter your LinkedIn profile link, e.g. https://linkedin.com/in/your-name.");
+
+export const memberRegistrationSchema = z.object({
+  fullName: text("Full name", 2, 120),
+  email,
+  phone,
+  company: text("Company", 2, 160),
+  designation: text("Designation", 2, 120),
+  referralCode: z.string().trim().toUpperCase().max(12).optional().transform((v) => v || null),
+  consent: z.literal("on", { error: "Please agree to continue." }),
+});
+
+export const memberProfileSchema = z.object({
+  fullName: text("Full name", 2, 120),
+  phone: z.union([z.literal(""), phone]).optional().transform((v) => v || null),
+  company: optionalText(160),
+  designation: optionalText(120),
+  leadershipRole: z.union([z.literal(""), z.enum(MEMBER_ROLES)]).optional().transform((v) => v || null),
+  industry: z.union([z.literal(""), z.enum(INDUSTRIES)]).optional().transform((v) => v || null),
+  city: optionalText(80),
+  linkedinUrl: linkedin,
+  leaderboardVisibility: z.enum(["named", "anonymous", "hidden"], { error: "Choose an option." }),
+});
+
+export const meetingRequestSchema = z.object({
+  vendorId: z.uuid("Choose a vendor."),
+  topic: text("Topic", 5, 160),
+  agenda: text("What you'd like to discuss", 20, 2000),
+  mode: z.enum(["in_person", "virtual"], { error: "Choose a format." }),
+  preferredTimes: optionalText(300),
+  consent: z.literal("on", { error: "Please agree to continue." }),
+});
+
+export const bankDetailsSchema = z
+  .object({
+    accountName: text("Account holder name", 2, 120),
+    accountNumber: z.string().trim().regex(/^\d{9,18}$/, "Enter the account number (9 to 18 digits)."),
+    accountNumberConfirm: z.string().trim(),
+    ifsc: z.string().trim().toUpperCase().regex(/^[A-Z]{4}0[A-Z0-9]{6}$/, "Enter a valid IFSC, e.g. HDFC0001234."),
+    bankName: text("Bank name", 2, 120),
+  })
+  .refine((v) => v.accountNumber === v.accountNumberConfirm, { path: ["accountNumberConfirm"], error: "The account numbers don't match." });
+
+export const deliverySchema = z.object({
+  recipientName: text("Recipient name", 2, 120),
+  phone,
+  address: text("Delivery address", 15, 500),
+});

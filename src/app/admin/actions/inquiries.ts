@@ -6,6 +6,7 @@ import { AuthorizationError, requireAdminAction } from "@/lib/auth";
 import { createSessionClient } from "@/lib/supabase/server";
 import { describeEmailResult, isEmailConfigured, sendEmail } from "@/lib/email/send";
 import { vendorInquiryForward } from "@/lib/email/templates";
+import { callRewards, isProgrammeOn } from "@/lib/rewards/server";
 import { INQUIRY_STATUSES, inquiryStatusLabel } from "@/lib/constants";
 import type { FormState } from "@/lib/types";
 
@@ -158,6 +159,8 @@ export async function forwardInquiry(inquiryId: string, _: FormState, formData: 
     event_type: "forwarded",
     details: { to, from_status: inq.status, email_id: result.id, note: note.success ? note.data || null : null },
   });
+  // If a rewards member sent this, the vendor can now confirm it in the vendor portal.
+  if (await isProgrammeOn()) await callRewards("rewards_release_enquiry", { p_inquiry: inquiryId, p_actor: g.admin.id });
   revalidatePath(`/admin/inquiries/${inquiryId}`);
   revalidatePath("/admin/inquiries");
   return { status: "success", message: `Inquiry forwarded to ${inq.vendor_name_snapshot} (${to}). Status set to “Forwarded to Vendor”.` };

@@ -8,6 +8,8 @@
  *   4. sends emails only if the email service is configured, and reports honestly.
  */
 import { randomUUID } from "node:crypto";
+import { getCurrentMember } from "@/lib/member-auth";
+import { callRewards, isProgrammeOn } from "@/lib/rewards/server";
 import { siteUrl } from "@/lib/env";
 import { looksLikeSpam, rateLimit } from "@/lib/security";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
@@ -162,8 +164,24 @@ export async function submitInquiry(_: FormState, formData: FormData): Promise<F
   return {
     status: "success",
     message: "Inquiry submitted.",
-    data: { reference: inquiry.reference, emailSent: buyerResult.ok, vendorName: vendor.name },
+    data: { reference: inquiry.reference, emailSent: buyerResult.ok, vendorName: vendor.name, reward: await linkToMember(inquiry.id) },
   };
+}
+
+/** Adds the enquiry to the signed-in member's rewards. The enquiry itself is already saved, so problems here never affect it. */
+async function linkToMember(inquiryId: string): Promise<string | null> {
+  try {
+    if (!(await isProgrammeOn())) return null;
+    const member = await getCurrentMember();
+    if (!member) return null;
+    const res = await callRewards("rewards_register_enquiry", { p_inquiry: inquiryId, p_member: member.id });
+    if (!res.ok) return null;
+    const { eligible, reason } = res.data as { eligible: boolean; reason: string | null };
+    return eligible ? "eligible" : reason;
+  } catch (e) {
+    console.error("[rewards] enquiry not linked", e);
+    return null;
+  }
 }
 
 // ---------------------------------------------------------------------------

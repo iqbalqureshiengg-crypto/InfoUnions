@@ -1,0 +1,20 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { SignInForm } from "@/components/account/AuthForms";
+import { getCurrentMember, safeNext } from "@/lib/member-auth";
+import { firstParam } from "@/lib/utils";
+
+export const metadata = { title: "Member sign in" };
+
+export default async function MemberLogin({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const next = safeNext(firstParam((await searchParams).next));
+  if (await getCurrentMember()) redirect(next);
+  return (
+    <>
+      <h1 className="text-xl font-bold">Member sign in</h1>
+      <p className="mb-6 mt-1 text-sm text-muted">New here? <Link href="/account/register" className="font-semibold text-brand">Create a free account</Link></p>
+      <SignInForm area="member" next={next} />
+      <p className="mt-6 border-t border-line pt-5 text-center text-xs text-muted">Solution provider? <Link href="/vendor-portal/login" className="font-semibold text-ink hover:text-brand">Vendor portal</Link></p>
+    </>
+  );
+}

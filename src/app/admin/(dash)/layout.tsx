@@ -11,11 +11,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const supabase = await createSessionClient();
   const can = (m: Parameters<typeof canAccess>[1]) => canAccess(admin.role, m);
 
-  const [newInquiries, pendingVendors, newApplications, newMessages] = await Promise.all([
+  const [newInquiries, pendingVendors, newApplications, newMessages, openRedemptions, disputedEnquiries, disputedMeetings] = await Promise.all([
     can("inquiries") ? supabase.from("vendor_inquiries").select("id", { count: "exact", head: true }).eq("status", "new") : null,
     can("marketplace") ? supabase.from("vendor_submissions").select("id", { count: "exact", head: true }).eq("status", "pending") : null,
     can("community") ? supabase.from("community_applications").select("id", { count: "exact", head: true }).eq("status", "new") : null,
     can("messages") ? supabase.from("contact_messages").select("id", { count: "exact", head: true }).eq("status", "new") : null,
+    can("rewards") ? supabase.from("redemption_requests").select("id", { count: "exact", head: true }).in("status", ["requested", "under_review", "approved", "processing"]) : null,
+    can("rewards_review") ? supabase.from("enquiry_rewards").select("inquiry_id", { count: "exact", head: true }).eq("status", "disputed") : null,
+    can("rewards_review") ? supabase.from("vendor_meetings").select("id", { count: "exact", head: true }).eq("status", "disputed") : null,
   ]);
 
   const rawGroups: NavGroup[] = [
@@ -42,6 +45,20 @@ export default async function AdminLayout({ children }: { children: React.ReactN
         can("community") && { href: "/admin/community", label: "Community Applications", icon: "Users", badge: newApplications?.count ?? 0 },
         can("messages") && { href: "/admin/messages", label: "Messages", icon: "MessageSquare", badge: newMessages?.count ?? 0 },
         can("newsletter") && { href: "/admin/newsletter", label: "Newsletter", icon: "Mail" },
+      ].filter(Boolean) as NavGroup["items"],
+    },
+    {
+      title: "Rewards",
+      items: [
+        can("rewards") && { href: "/admin/rewards", label: "Overview & Reports", icon: "Award", exact: true },
+        can("rewards_review") && { href: "/admin/rewards/review", label: "Reviews & Disputes", icon: "BadgeCheck", badge: (disputedEnquiries?.count ?? 0) + (disputedMeetings?.count ?? 0) },
+        can("rewards_quizzes") && { href: "/admin/rewards/quizzes", label: "Quizzes", icon: "HelpCircle" },
+        can("rewards") && { href: "/admin/rewards/redemptions", label: "Redemptions", icon: "Wallet", badge: openRedemptions?.count ?? 0 },
+        can("rewards") && { href: "/admin/rewards/gifts", label: "Gifts & Delivery", icon: "Gift" },
+        can("rewards") && { href: "/admin/rewards/members", label: "Members", icon: "Users" },
+        can("rewards") && { href: "/admin/rewards/sponsors", label: "Sponsors", icon: "Handshake" },
+        can("rewards") && { href: "/admin/rewards/settings", label: "Rules & Settings", icon: "SlidersHorizontal" },
+        can("rewards") && { href: "/admin/rewards/audit", label: "Activity Log", icon: "History" },
       ].filter(Boolean) as NavGroup["items"],
     },
     {

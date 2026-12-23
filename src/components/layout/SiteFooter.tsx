@@ -3,12 +3,13 @@ import { Mail, MapPin, Phone } from "lucide-react";
 import { LogoHorizontal, LogoSymbol } from "@/components/brand/Logo";
 import { BRAND, MAIN_NAV } from "@/lib/constants";
 import { DEFAULT_VENDOR_CATEGORIES, FEATURED_MARKETPLACE_CATEGORIES } from "@/lib/reference-data";
+import { REWARDS } from "@/lib/rewards/config";
 import type { SiteSettings } from "@/lib/types";
 import { SOCIAL_LABELS, SocialIcon } from "./SocialIcons";
 
 const footerCategories = FEATURED_MARKETPLACE_CATEGORIES.map((slug) => DEFAULT_VENDOR_CATEGORIES.find((c) => c.slug === slug)!).filter(Boolean);
 
-export function SiteFooter({ settings }: { settings: SiteSettings }) {
+export function SiteFooter({ settings, showRewards = false }: { settings: SiteSettings; showRewards?: boolean }) {
   const { contact, social } = settings;
   const socials = Object.entries(social).filter(([, url]) => Boolean(url));
   const year = new Date().getFullYear();
@@ -65,6 +66,8 @@ export function SiteFooter({ settings }: { settings: SiteSettings }) {
                 <FooterLink href="/partner">Partner With Us</FooterLink>
                 <FooterLink href="/community#apply">Join the Community</FooterLink>
                 <FooterLink href="/contact">Contact Us</FooterLink>
+                {showRewards && <FooterLink href="/rewards">{REWARDS.currency}</FooterLink>}
+                {showRewards && <FooterLink href="/vendor-portal">Vendor Portal</FooterLink>}
               </FooterColumn>
               <ul className="mt-6 space-y-3 text-sm text-muted">
                 {contact.email && (

@@ -36,7 +36,7 @@ const IMAGE_TYPES: Record<string, string> = { "image/png": "png", "image/jpeg": 
 export async function uploadImage(
   db: Awaited<ReturnType<typeof createSessionClient>>,
   file: FormDataEntryValue | null,
-  folder: "articles" | "events" | "vendors",
+  folder: "articles" | "events" | "vendors" | "rewards",
 ): Promise<string | undefined> {
   if (!(file instanceof File) || file.size === 0) return undefined;
   const ext = IMAGE_TYPES[file.type];
