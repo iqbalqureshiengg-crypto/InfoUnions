@@ -13,7 +13,7 @@ export async function recordConsent(c: { purpose: Purpose; email: string; notice
   if (error) console.error("[consent] not recorded", c.purpose, error.message);
 }
 
-/** Saves a member's yes or no about events, offers and vendor services. Returns false if it couldn't be saved. */
+/** Saves a member's yes or no about events, community activities, offers and vendor services. Returns false if it couldn't be saved. */
 export async function setMarketingConsent(memberId: string, granted: boolean, source: "sign_up" | "account") {
   const { error } = await createServiceClient().rpc("consent_set_marketing", { p_member: memberId, p_granted: granted, p_source: source, p_notice: marketingNotice(granted) });
   if (error) console.error("[consent] answer not saved", error.message);

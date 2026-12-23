@@ -8,7 +8,7 @@ Run `supabase/migrations/20261224000001_consent_and_account_deletion.sql` in Sup
 
 ## Permission to contact members
 
-- Sign-up asks one question: may we contact you about events, offers and vendor services? The person must choose yes or no. Nothing is preselected, and people who say no can still join.
+- Sign-up asks one question: may we invite you to exclusive CXO events, and tell you about community activities, offers and vendor services? The person must choose yes or no. Nothing is preselected, and people who say no can still join.
 - Members who joined earlier count as "not asked". They see the question on their account overview. Until they answer yes, don't contact them about events or offers.
 - Members change their answer in **My account → Privacy**. Anyone can stop contact at `/unsubscribe`, without signing in. Put that link in every newsletter and campaign email.
 - If someone asks by phone, open the member in **Admin → Members** and use *They asked us to stop*. The team can't record a yes for anyone.
