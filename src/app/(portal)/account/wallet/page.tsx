@@ -1,4 +1,5 @@
-import { Card, Empty, PageTitle, Progress, Stat } from "@/components/account/AccountUI";
+import { Card, Empty, PageTitle, Stat } from "@/components/account/AccountUI";
+import { BalanceCard } from "@/components/account/BalanceCard";
 import { TransactionList } from "@/components/account/TransactionList";
 import { Pagination } from "@/components/ui/Pagination";
 import { requireMember } from "@/lib/member-auth";
@@ -19,20 +20,14 @@ export default async function WalletPage({ searchParams }: { searchParams: Promi
   return (
     <div className="space-y-6">
       <PageTitle title={`${REWARDS.currency} wallet`} description={months ? `Points expire ${months} months after they are credited. The oldest points are used first.` : "Points don't currently expire. If that changes, it will be announced here and in the terms."} />
+      <BalanceCard name={member.full_name} available={w.available} goal={goal} redemptionsOpen={Boolean(config?.settings.redemptions_open)} />
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-        <Stat label="Available" value={points(w.available)} />
         <Stat label="Pending" value={points(w.pending)} hint="Waiting for confirmation" />
         <Stat label="Total earned" value={points(w.earned)} />
         <Stat label="Redeemed" value={points(w.redeemed)} />
         <Stat label="On hold" value={points(w.held)} hint="Open redemption requests" />
         <Stat label="Reversed or expired" value={points(w.reversed + w.expired)} />
       </div>
-      {goal > 0 && (
-        <Card>
-          <div className="mb-2 flex justify-between text-sm"><span className="font-semibold">Redemption goal: {points(goal)}</span><span className="tabular-nums text-muted">{points(Math.max(0, w.available))} of {points(goal)}</span></div>
-          <Progress percent={(w.available / goal) * 100} label="Progress to redemption" />
-        </Card>
-      )}
       {w.pendingItems.length > 0 && (
         <Card title="Pending">
           <ul className="divide-y divide-line">

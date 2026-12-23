@@ -66,7 +66,7 @@ export function SiteFooter({ settings, showRewards = false }: { settings: SiteSe
                 <FooterLink href="/partner">Partner With Us</FooterLink>
                 <FooterLink href="/community#apply">Join the Community</FooterLink>
                 <FooterLink href="/contact">Contact Us</FooterLink>
-                {showRewards && <FooterLink href="/rewards">{REWARDS.programme}</FooterLink>}
+                {showRewards && <FooterLink href="/rewards">{REWARDS.currency}</FooterLink>}
                 {showRewards && <FooterLink href="/vendor-portal">Vendor Portal</FooterLink>}
               </FooterColumn>
               <ul className="mt-6 space-y-3 text-sm text-muted">

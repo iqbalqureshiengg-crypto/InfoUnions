@@ -1,5 +1,6 @@
 import { CancelRedemptionForm, RedeemForm } from "@/components/account/RedeemForms";
 import { Card, Empty, PageTitle, Progress, Status } from "@/components/account/AccountUI";
+import { PointsAmount } from "@/components/rewards/InfoPoints";
 import { requireMember } from "@/lib/member-auth";
 import { FULFILMENT_STATUS, points, REDEMPTION_STATUS, rupees } from "@/lib/rewards/config";
 import { isEncryptionConfigured } from "@/lib/rewards/crypto";
@@ -32,7 +33,7 @@ export default async function Redeem() {
       <PageTitle title="Redeem" description={s?.processing_note} />
       <Card>
         <div className="flex flex-wrap items-start justify-between gap-3">
-          <div><p className="text-sm text-muted">Available</p><p className="font-display text-3xl font-bold tabular-nums">{points(wallet.available)}</p></div>
+          <div><p className="text-sm text-muted">Available</p><PointsAmount className="mt-1 text-4xl" coin="h-10 w-10">{points(wallet.available)}</PointsAmount></div>
           <Status value={eligible ? "approved" : "under_review"} label={eligible ? "Eligible" : "Not eligible yet"} />
         </div>
         <div className="mt-4"><Progress percent={goal ? (wallet.available / goal) * 100 : 0} label="Progress to redemption" /></div>

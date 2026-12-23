@@ -4,9 +4,10 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowRight, BadgeCheck, Gift, Landmark, ShieldCheck, TicketCheck } from "lucide-react";
 import { EarnCards } from "@/components/account/EarnCards";
+import { MemberCardVisual, PointsAmount, PointsWordmark } from "@/components/rewards/InfoPoints";
 import { buttonClasses, ButtonLink } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/EmptyState";
-import { PageHero, Section, SectionHeading } from "@/components/ui/Layout";
+import { Container, Section, SectionHeading } from "@/components/ui/Layout";
 import { AUDIENCE_LEVELS, CAMPAIGN_CATEGORIES, points, REWARDS } from "@/lib/rewards/config";
 import { getRewardsConfig } from "@/lib/rewards/server";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
@@ -16,7 +17,7 @@ export const revalidate = 300;
 export async function generateMetadata(): Promise<Metadata> {
   const on = (await getRewardsConfig())?.settings.programme_enabled;
   return {
-    title: REWARDS.programme,
+    title: `${REWARDS.currency}: ${REWARDS.programme}`,
     description: "Recognition for IT and cybersecurity professionals who take part: events, technology discovery, vendor conversations and learning.",
     alternates: { canonical: "/rewards" },
     robots: on ? undefined : { index: false },
@@ -43,16 +44,26 @@ export default async function RewardsPage() {
   };
   return (
     <>
-      <PageHero eyebrow={REWARDS.programme} title="Your time in the community counts" description={`Earn ${REWARDS.currency} for verified participation: attending events, exploring technology, meeting providers and sharing what you know.`}>
-        <div className="flex flex-wrap gap-3">
-          <ButtonLink href="/account/register" size="lg">Create your account</ButtonLink>
-          <ButtonLink href="/account/login" variant="outline-light" size="lg">Sign in</ButtonLink>
-        </div>
-      </PageHero>
+      <section className="relative overflow-hidden bg-ink text-white">
+        <div className="bg-grid-dark absolute inset-0" aria-hidden />
+        <div className="absolute -right-40 bottom-0 h-80 w-80 lg:top-0 lg:h-[36rem] lg:w-[36rem] rounded-full bg-brand/25 blur-3xl" aria-hidden />
+        <Container className="relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-[1.1fr_1fr] lg:gap-14">
+          <div className="animate-fade-up">
+            <PointsWordmark dark className="text-2xl sm:text-3xl" />
+            <h1 className="mt-5 text-4xl font-bold leading-[1.08] text-white sm:text-5xl lg:text-6xl">Your time in the community counts</h1>
+            <p className="mt-6 max-w-xl text-lg leading-8 text-white/75">{`${REWARDS.currency} is the ${REWARDS.programme} system. Earn points for attending events, exploring technology, meeting providers and testing what you know.`}</p>
+            <div className="mt-9 flex flex-wrap gap-3">
+              <ButtonLink href="/account/register" size="lg">Start earning <ArrowRight className="h-4 w-4" aria-hidden /></ButtonLink>
+              <ButtonLink href="/account/login" variant="outline-light" size="lg">Sign in</ButtonLink>
+            </div>
+          </div>
+          <MemberCardVisual activities={activities} />
+        </Container>
+      </section>
       {!s.programme_enabled && <div className="mx-auto max-w-7xl px-5 pt-8 sm:px-8"><Notice>{REWARDS.programme} hasn&apos;t launched yet. You can create an account now; earning starts at launch.</Notice></div>}
 
       <Section tone="paper">
-        <SectionHeading title="How you earn" description="Points are added once an activity has been verified. Buying something or closing a deal never earns points." />
+        <SectionHeading title={`How you earn ${REWARDS.currency}`} description="Points are added once an activity has been verified. Buying something or closing a deal never earns points." />
         <EarnCards activities={activities} links={false} />
         <div className="mt-10 overflow-hidden rounded-2xl border border-line bg-white">
           <table className="w-full text-left text-sm">
@@ -68,11 +79,12 @@ export default async function RewardsPage() {
       </Section>
 
       <Section>
-        <SectionHeading title="How you redeem" description={`Once you have ${points(s.redemption_threshold)} points you can ask to redeem them. Our team reviews every request.`} />
+        <SectionHeading title="What you can redeem them for" description="Ask to redeem once you reach the goal. Our team reviews every request."
+          action={<div className="rounded-2xl bg-paper px-6 py-4"><p className="text-sm text-muted">Redemption goal</p><PointsAmount className="mt-1 text-3xl" coin="h-9 w-9">{points(s.redemption_threshold)}</PointsAmount></div>} />
         <ul className="grid gap-4 md:grid-cols-3">
           {options.filter((o) => o.enabled).map((o) => {
             const Icon = OPTION_ICONS[o.key] ?? Gift;
-            return <li key={o.key} className="rounded-2xl border border-line p-6"><Icon className="h-6 w-6 text-brand" aria-hidden /><h3 className="mt-4 font-bold">{o.label}</h3><p className="mt-2 text-sm leading-6 text-muted">{o.description}</p></li>;
+            return <li key={o.key} className="rounded-2xl border border-line p-6 transition duration-300 hover:-translate-y-0.5 hover:shadow-card-hover sm:p-8"><span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-ink text-white"><Icon className="h-6 w-6" aria-hidden /></span><h3 className="mt-6 text-lg font-bold">{o.label}</h3><p className="mt-2 text-sm leading-6 text-muted">{o.description}</p></li>;
           })}
         </ul>
         <p className="mt-6 max-w-3xl text-sm leading-6 text-muted">{s.conversion_note}{!s.redemptions_open && " Redemptions aren't open yet."}</p>

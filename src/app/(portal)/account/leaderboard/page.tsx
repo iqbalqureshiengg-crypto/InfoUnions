@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Card, Empty, PageTitle } from "@/components/account/AccountUI";
+import { PointsAmount } from "@/components/rewards/InfoPoints";
 import { requireMember } from "@/lib/member-auth";
 import { points } from "@/lib/rewards/config";
 import { callRewards, getRewardsConfig } from "@/lib/rewards/server";
@@ -35,7 +36,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
                 <li key={r.member_id} className={cn("flex items-center gap-4 rounded-lg px-3 py-3", me && "bg-paper")}>
                   <span className={cn("w-8 shrink-0 text-center font-display text-lg font-bold tabular-nums", r.rank <= 3 ? "text-brand" : "text-muted")}>{r.rank}</span>
                   <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold">{r.name ?? "Community member"}{me && " (you)"}</span>{(r.designation || r.company) && <span className="block truncate text-xs text-muted">{[r.designation, r.company].filter(Boolean).join(", ")}</span>}</span>
-                  <span className="font-display font-bold tabular-nums">{points(r.points)}</span>
+                  <PointsAmount coin="h-5 w-5">{points(r.points)}</PointsAmount>
                 </li>
               );
             })}

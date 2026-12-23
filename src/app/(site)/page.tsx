@@ -5,6 +5,7 @@ import {
 } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container, Eyebrow, Section, SectionHeading } from "@/components/ui/Layout";
+import { MemberCardVisual, PointsWordmark } from "@/components/rewards/InfoPoints";
 import { NetworkVisual } from "@/components/home/NetworkVisual";
 import { ArticleCard } from "@/components/news/ArticleCard";
 import { EventCard } from "@/components/events/EventCard";
@@ -17,6 +18,8 @@ import { getUpcomingEvents } from "@/lib/data/events";
 import { getVendorCategories } from "@/lib/data/marketplace";
 import { FEATURED_MARKETPLACE_CATEGORIES } from "@/lib/reference-data";
 import { BRAND } from "@/lib/constants";
+import { REWARDS } from "@/lib/rewards/config";
+import { getRewardsConfig } from "@/lib/rewards/server";
 
 export const revalidate = 300;
 
@@ -80,11 +83,12 @@ const audiences = [
 ];
 
 export default async function HomePage() {
-  const [settings, articles, events, categories] = await Promise.all([
+  const [settings, articles, events, categories, rewards] = await Promise.all([
     getSiteSettings(),
     getLatestArticles(3),
     getUpcomingEvents(3),
     getVendorCategories(),
+    getRewardsConfig(),
   ]);
   const home = settings.homepage;
   const featuredCategories = FEATURED_MARKETPLACE_CATEGORIES.map((slug) => categories.find((c) => c.slug === slug)).filter(
@@ -216,6 +220,24 @@ export default async function HomePage() {
           </div>
         </Container>
       </section>
+
+      {/* InfoPoints: only once the rewards programme is switched on */}
+      {rewards?.settings.programme_enabled && (
+        <Section tone="paper">
+          <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
+            <div>
+              <PointsWordmark className="text-2xl sm:text-3xl" />
+              <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-4xl">Get recognised for taking part</h2>
+              <p className="mt-4 max-w-xl text-lg leading-8 text-muted">{`Earn ${REWARDS.currency} when you attend events, explore technology companies and meet solution providers, then ask to redeem them.`}</p>
+              <div className="mt-8 flex flex-wrap gap-3">
+                <ButtonLink href="/account/register" size="lg">Start earning <ArrowRight className="h-4 w-4" /></ButtonLink>
+                <ButtonLink href="/rewards" variant="outline" size="lg">See how it works</ButtonLink>
+              </div>
+            </div>
+            <MemberCardVisual activities={rewards.activities} />
+          </div>
+        </Section>
+      )}
 
       {/* Why InfoUnions */}
       <Section>

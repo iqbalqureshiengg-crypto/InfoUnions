@@ -65,7 +65,7 @@ Online, paste the email and minutes columns from your webinar tool.
 ## 5. Changing the name
 
 - Company name: `BRAND.name` in `src/lib/constants.ts`. The programme name follows it.
-- Programme and currency names: `REWARDS` in `src/lib/rewards/config.ts`.
+- Programme and currency names: `REWARDS` in `src/lib/rewards/config.ts`. Keep `currency` and its two-part `wordmark` the same. The coin and name style are in `src/components/rewards/InfoPoints.tsx`; the coin uses the logo symbol, so it follows a logo change.
 - Older pages, emails, legal text and the logo contain the company name separately. Search the code for the current name when you rebrand.
 
 ## 6. For developers

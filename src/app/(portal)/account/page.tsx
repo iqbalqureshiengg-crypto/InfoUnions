@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { ArrowRight, CalendarDays, Check, Clock, Coins, Gift, HelpCircle } from "lucide-react";
-import { Card, Empty, Progress, Stat, Status } from "@/components/account/AccountUI";
+import { Card, Empty, Stat, Status } from "@/components/account/AccountUI";
+import { BalanceCard } from "@/components/account/BalanceCard";
 import { EarnCards } from "@/components/account/EarnCards";
 import { TransactionList } from "@/components/account/TransactionList";
-import { buttonClasses } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/EmptyState";
 import { getUpcomingEvents } from "@/lib/data/events";
 import { requireMember } from "@/lib/member-auth";
@@ -28,34 +28,12 @@ export default async function Overview({ searchParams }: { searchParams: Promise
     db.from("vendor_meetings").select("id, status, scheduled_at, topic, vendor:vendors(name)").eq("member_id", member.id).order("created_at", { ascending: false }).limit(3),
   ]);
   const goal = config?.settings.redemption_threshold ?? 0;
-  const progress = goal ? Math.max(0, Math.min(100, Math.floor((wallet.available / goal) * 100))) : 0;
-  const eligible = goal > 0 && wallet.available >= goal;
 
   return (
     <div className="space-y-8">
       {welcome && <Notice tone="success"><strong>Welcome to {REWARDS.programme}.</strong> Your account is ready.{percent < 100 && <> Next, <Link href="/account/profile" className="font-semibold text-brand">complete your profile</Link>.</>}</Notice>}
 
-      <section className="relative overflow-hidden rounded-2xl bg-ink p-6 text-white sm:p-8" aria-labelledby="balance">
-        <div className="bg-grid-dark absolute inset-0" aria-hidden />
-        <div className="relative grid gap-8 md:grid-cols-[1fr_1fr] md:items-end">
-          <div>
-            <h1 id="balance" className="text-sm font-medium text-white/70">Your balance</h1>
-            <p className="mt-2 font-display text-5xl font-bold tabular-nums tracking-tight sm:text-6xl">{points(wallet.available)}</p>
-            <p className="mt-1 text-white/70">{REWARDS.currency}</p>
-          </div>
-          <div>
-            <div className="mb-2 flex items-baseline justify-between text-sm">
-              <span className="text-white/70">Redemption goal: {points(goal)}</span>
-              <span className="font-semibold tabular-nums">{progress}%</span>
-            </div>
-            <Progress percent={progress} label="Progress to redemption" dark />
-            <p className="mt-3 text-sm text-white/70">
-              {eligible ? (config?.settings.redemptions_open ? "You can redeem your points." : "You've reached the goal. Redemptions will open soon.") : `${points(goal - wallet.available)} more to become eligible.`}
-            </p>
-            {eligible && config?.settings.redemptions_open && <Link href="/account/redeem" className={buttonClasses("primary", "md", "mt-4")}>Redeem points</Link>}
-          </div>
-        </div>
-      </section>
+      <BalanceCard as="h1" name={member.full_name} available={wallet.available} goal={goal} redemptionsOpen={Boolean(config?.settings.redemptions_open)} />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat icon={Coins} label="Total earned" value={points(wallet.earned)} />
@@ -78,7 +56,7 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       ))}
 
       <section>
-        <h2 className="mb-4 text-xl font-bold">Earn more points</h2>
+        <h2 className="mb-4 text-xl font-bold">Earn more {REWARDS.currency}</h2>
         <EarnCards activities={config?.activities ?? []} />
       </section>
 

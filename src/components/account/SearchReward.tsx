@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { claimSearch } from "@/app/actions/member";
+import { PointsCoin } from "@/components/rewards/InfoPoints";
 import { REWARDS } from "@/lib/rewards/config";
 
 /**
@@ -20,7 +21,7 @@ export function SearchReward({ query, category }: { query: string; category: str
   }, [query, category]);
   return (
     <span role="status">
-      {earned > 0 && <span className="ml-2 inline-flex rounded-full bg-ink px-2.5 py-0.5 text-xs font-semibold text-white">+{earned} {REWARDS.currency}</span>}
+      {earned > 0 && <span className="ml-2 inline-flex items-center gap-1.5 rounded-full bg-ink py-1 pl-1 pr-3 text-xs font-semibold text-white"><PointsCoin className="h-5 w-5" />+{earned} {REWARDS.currency}</span>}
     </span>
   );
 }

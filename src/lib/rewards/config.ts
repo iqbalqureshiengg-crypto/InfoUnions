@@ -11,6 +11,8 @@ import type { Database } from "@/lib/supabase/database.types";
 export const REWARDS = {
   programme: `${BRAND.name} Rewards`,
   currency: "InfoPoints",
+  /** The currency name in two parts, so it can be styled like the website's wordmark. */
+  wordmark: ["Info", "Points"],
 } as const;
 
 type Tables = Database["public"]["Tables"];
