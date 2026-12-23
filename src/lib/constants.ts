@@ -1,8 +1,4 @@
-export const BRAND = {
-  name: "InfoUnions",
-  tagline: "UNITE. INNOVATE. INFLUENCE.",
-  secondary: "ONE NETWORK. INFINITE POSSIBILITIES.",
-} as const;
+export { BRAND } from "./brand";
 
 export const MAIN_NAV = [
   { label: "Home", href: "/" },

@@ -4,8 +4,10 @@
  * labelled sample content) before Supabase and Resend are connected.
  */
 
+import { BRAND } from "./brand";
+
 /** The live address. Used for canonical links, the sitemap, robots.txt and email links. */
-export const PRODUCTION_SITE_URL = "https://www.infounions.com";
+export const PRODUCTION_SITE_URL = `https://www.${BRAND.domain}`;
 
 /**
  * Hosting providers hand out temporary preview addresses (for example
@@ -23,7 +25,7 @@ function resolveSiteUrl(): string {
     const { hostname } = new URL(configured);
     if (TEMPORARY_HOST.test(hostname)) return PRODUCTION_SITE_URL;
     // The site is served on www; the bare domain only redirects there.
-    if (hostname.toLowerCase() === "infounions.com") return PRODUCTION_SITE_URL;
+    if (hostname.toLowerCase() === BRAND.domain) return PRODUCTION_SITE_URL;
   } catch {
     return fallback;
   }

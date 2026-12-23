@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { LogoSymbol } from "@/components/brand/Logo";
 import { BRAND } from "@/lib/constants";
 import { EARN_GROUPS, points, REWARDS, type RewardActivity } from "@/lib/rewards/config";
@@ -47,9 +47,9 @@ export function PointsAmount({ children, className, coin = "h-6 w-6" }: { childr
 }
 
 /** Dark surface shared by the balance card and the member card. */
-export function PointsSurface({ children, className }: { children: ReactNode; className?: string }) {
+export function PointsSurface({ children, className, ...rest }: ComponentProps<"div">) {
   return (
-    <div className={cn("relative isolate overflow-hidden rounded-3xl bg-ink text-white", className)}>
+    <div {...rest} className={cn("relative isolate overflow-hidden rounded-3xl bg-ink text-white", className)}>
       <div className="absolute inset-0 -z-10 bg-linear-to-br from-ink-soft via-ink to-ink" aria-hidden />
       <div className="absolute -right-[12%] -top-[45%] -z-10 aspect-square w-[62%] max-w-[26rem] rounded-full bg-brand/45 blur-3xl" aria-hidden />
       <div className="points-rings absolute inset-0 -z-10" aria-hidden />
@@ -59,7 +59,10 @@ export function PointsSurface({ children, className }: { children: ReactNode; cl
   );
 }
 
-/** Illustration for public pages: the member card with what a few activities earn. Values come from the live settings. */
+/**
+ * Illustration for public pages: the member card with what a few activities earn. Values come from the live settings.
+ * The homepage finds the card and its labels by their data attributes and forms them from points of light.
+ */
 export function MemberCardVisual({ activities }: { activities: RewardActivity[] }) {
   const chips = [
     { id: "physical", label: "Attend an event", place: "left-0 top-0 sm:-left-2" },
@@ -72,7 +75,7 @@ export function MemberCardVisual({ activities }: { activities: RewardActivity[] 
   });
   return (
     <div className="relative mx-auto w-full max-w-[30rem] py-14">
-      <PointsSurface className="aspect-[1.586] -rotate-3 border border-white/15 p-6 shadow-2xl sm:p-8">
+      <PointsSurface data-member-card className="aspect-[1.586] -rotate-3 border border-white/15 p-6 shadow-2xl sm:p-8">
         <div className="flex h-full flex-col justify-between" aria-hidden>
           <PointsWordmark dark className="text-2xl sm:text-3xl" />
           <div className="flex items-end justify-between">
@@ -86,7 +89,7 @@ export function MemberCardVisual({ activities }: { activities: RewardActivity[] 
       </PointsSurface>
       <ul>
         {chips.map((c, i) => (
-          <li key={c.id} className={cn("animate-fade-up absolute flex items-center gap-3 rounded-2xl bg-white py-2.5 pl-3 pr-4 text-ink shadow-card-hover", c.place)} style={{ animationDelay: `${200 + i * 150}ms` }}>
+          <li key={c.id} data-card-label className={cn("animate-fade-up absolute flex items-center gap-3 rounded-2xl bg-white py-2.5 pl-3 pr-4 text-ink shadow-card-hover", c.place)} style={{ animationDelay: `${200 + i * 150}ms` }}>
             <PointsCoin className="h-9 w-9" />
             <span><span className="block font-display font-bold leading-tight tabular-nums">{c.upTo && "Up to "}{points(c.value)}</span><span className="block text-xs text-muted">{c.label}</span></span>
           </li>
