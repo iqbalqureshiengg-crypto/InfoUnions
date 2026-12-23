@@ -150,6 +150,25 @@ export function vendorInquiryForward(d: InquiryEmailData & { note?: string | nul
   };
 }
 
+/** Buyer: your details have now gone to the vendor */
+export function inquirySharedNotice(d: Pick<InquiryEmailData, "reference" | "vendorName" | "buyerName" | "buyerEmail" | "buyerPhone" | "buyerCompany" | "buyerDesignation">): Email {
+  const heading = `Your details have been shared with ${d.vendorName}`;
+  const intro = `Hello ${d.buyerName}, our team has reviewed your inquiry ${d.reference} and, as you agreed when you sent it, passed it to ${d.vendorName}. They may contact you about it. They received your requirement and the details below.`;
+  const rows: Row[] = [
+    ["Name", d.buyerName],
+    ["Designation", d.buyerDesignation],
+    ["Company", d.buyerCompany],
+    ["Work email", d.buyerEmail],
+    ["Phone", d.buyerPhone],
+  ];
+  const footnote = "They may use these details only to respond to this inquiry. If they contact you about anything else, please tell us.";
+  return {
+    subject: `Shared with ${d.vendorName}: your inquiry ${d.reference}`,
+    html: layout({ preheader: heading, heading, intro, rows, footnote }),
+    text: plain(heading, intro, rows, footnote),
+  };
+}
+
 /** 4. Vendor submission confirmation */
 export function vendorSubmissionConfirmation(d: { companyName: string; contactPerson: string }): Email {
   const heading = "We've received your marketplace application";

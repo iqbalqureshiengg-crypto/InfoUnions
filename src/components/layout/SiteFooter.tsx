@@ -104,6 +104,7 @@ export function SiteFooter({ settings, showRewards = false }: { settings: SiteSe
           <nav aria-label="Legal" className="flex gap-5">
             <Link href="/privacy" className="hover:text-white">Privacy Policy</Link>
             <Link href="/terms" className="hover:text-white">Terms of Use</Link>
+            <Link href="/unsubscribe" className="hover:text-white">Unsubscribe</Link>
           </nav>
         </div>
       </div>

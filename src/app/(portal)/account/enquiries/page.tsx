@@ -16,7 +16,7 @@ export default async function Enquiries() {
   const [config, { data }] = await Promise.all([
     getRewardsConfig(),
     createServiceClient().from("enquiry_rewards")
-      .select("inquiry_id, status, eligible, outcome, created_at, rejection_reason, dispute_reason, resolved_at, resolution_note, inquiry:vendor_inquiries(reference, vendor_name_snapshot, solution_required), transaction:reward_transactions(points)")
+      .select("inquiry_id, status, eligible, outcome, created_at, released_at, rejection_reason, dispute_reason, resolved_at, resolution_note, inquiry:vendor_inquiries(reference, vendor_name_snapshot, solution_required, forwarded_at), transaction:reward_transactions(points)")
       .eq("member_id", member.id).order("created_at", { ascending: false }).limit(100),
   ]);
   const activity = config?.activities.find((a) => a.key === "vendor_enquiry");
@@ -37,6 +37,7 @@ export default async function Enquiries() {
             </div>
             <div className="text-right"><Status value={e.status} label={ENQUIRY_STATUS[e.status]} />{e.transaction && <p className="mt-1 font-display text-sm font-bold">+{points(e.transaction.points)}</p>}</div>
           </div>
+          <p className="mt-3 text-sm text-ink-soft">{(e.inquiry?.forwarded_at ?? e.released_at) ? `Your contact details were shared with ${e.inquiry?.vendor_name_snapshot} on ${formatDate(e.inquiry?.forwarded_at ?? e.released_at)}.` : "Your contact details haven't been shared with the vendor."}</p>
           {!e.transaction && e.outcome && e.outcome !== "awarded" && <p className="mt-3 text-sm text-muted">No points for this one: {outcomeText(e.outcome).replace(/^\w/, (c) => c.toLowerCase())}.</p>}
           {e.rejection_reason && e.status !== "validated" && <p className="mt-3 rounded-lg bg-paper px-4 py-3 text-sm"><strong>Reason given:</strong> {e.rejection_reason}</p>}
           {e.status === "disputed" && <p className="mt-3 text-sm text-muted">Our team is reviewing your dispute.</p>}

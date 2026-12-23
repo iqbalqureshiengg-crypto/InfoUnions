@@ -4,7 +4,7 @@ import { AdminHeader, Panel, StatusPill, Table, Td } from "@/components/admin/Ad
 import { DecisionForm, Facts, Figure } from "@/components/admin/RewardsUI";
 import { ActionForm, SubmitButton, TextAreaField, TextField } from "@/components/forms/FormKit";
 import { Pagination } from "@/components/ui/Pagination";
-import { adjustPoints, reverseTransaction, reviewFlag, setMemberStatus } from "@/app/admin/actions/rewards";
+import { adjustPoints, reverseTransaction, reviewFlag, setMemberStatus, stopContactingMember } from "@/app/admin/actions/rewards";
 import { actorNames } from "@/lib/admin/rewards";
 import { requireAdminPage } from "@/lib/auth";
 import { FLAG_KIND, points, signedPoints, TRANSACTION_KIND } from "@/lib/rewards/config";
@@ -13,6 +13,7 @@ import { formatDate, formatDateTime, toInt } from "@/lib/utils";
 
 export const metadata = { title: "Member" };
 const SIZE = 25;
+const CONSENT_SOURCE: Record<string, string> = { sign_up: "at sign-up", account: "in their account", unsubscribe_page: "on the unsubscribe page" };
 
 export default async function MemberAdmin({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string }> }) {
   await requireAdminPage("rewards");
@@ -20,7 +21,7 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const page = Math.max(1, toInt((await searchParams).page, 1));
   const db = await createSessionClient();
-  const [{ data: m }, { data: w }, tx, { data: flags }, { data: log }, { data: referredBy }, { count: referrals }] = await Promise.all([
+  const [{ data: m }, { data: w }, tx, { data: flags }, { data: log }, { data: referredBy }, { count: referrals }, { data: consents }] = await Promise.all([
     db.from("members").select("*").eq("id", id).maybeSingle(),
     db.from("member_wallets").select("*").eq("member_id", id).maybeSingle(),
     db.from("reward_transactions").select("*", { count: "exact" }).eq("member_id", id).order("created_at", { ascending: false }).order("reference", { ascending: false }).range((page - 1) * SIZE, page * SIZE - 1),
@@ -28,16 +29,18 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
     db.from("reward_audit_logs").select("*").eq("member_id", id).order("id", { ascending: false }).limit(20),
     db.from("referrals").select("status, referrer:members!referrals_referrer_id_fkey(id, full_name)").eq("referred_id", id).maybeSingle(),
     db.from("referrals").select("id", { count: "exact", head: true }).eq("referrer_id", id),
+    db.from("consent_records").select("id, granted, source, notice, created_at, recorded_by").eq("member_id", id).eq("purpose", "marketing").order("created_at", { ascending: false }).limit(10),
   ]);
   if (!m) notFound();
   const rows = tx.data ?? [];
   const { data: reversals } = rows.length ? await db.from("reward_transactions").select("related_transaction_id").eq("kind", "reversal").in("related_transaction_id", rows.map((r) => r.id)) : { data: [] };
   const reversed = new Set((reversals ?? []).map((r) => r.related_transaction_id));
-  const names = await actorNames([...(log ?? []).map((l) => l.actor_id), ...rows.map((r) => r.created_by)]);
+  const names = await actorNames([...(log ?? []).map((l) => l.actor_id), ...rows.map((r) => r.created_by), ...(consents ?? []).map((c) => c.recorded_by)]);
   const suspended = m.status === "suspended";
+  const deleted = m.status === "deleted";
   return (
     <>
-      <AdminHeader back={{ href: "/admin/rewards/members", label: "Members" }} title={m.full_name} description={m.email} actions={suspended ? <StatusPill status="suspended" /> : <StatusPill status={m.email_verified_at ? "approved" : "draft"} label={m.email_verified_at ? "Active" : "Email not confirmed"} />} />
+      <AdminHeader back={{ href: "/admin/rewards/members", label: "Members" }} title={m.full_name} description={deleted ? `Deleted by the member on ${formatDate(m.deleted_at)}. Only the points history is kept.` : m.email} actions={deleted ? <StatusPill status="archived" label="Deleted" /> : suspended ? <StatusPill status="suspended" /> : <StatusPill status={m.email_verified_at ? "approved" : "draft"} label={m.email_verified_at ? "Active" : "Email not confirmed"} />} />
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Figure label="Available" value={points(w?.available)} />
         <Figure label="Earned" value={points(w?.earned)} />
@@ -60,7 +63,7 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
                 <Td className="text-sm">{t.description}{t.created_by && <span className="block text-xs text-muted">by {names.get(t.created_by) ?? "team member"}</span>}</Td>
                 <Td className="font-semibold tabular-nums">{signedPoints(t.points)}</Td>
                 <Td className="w-44">
-                  {reversed.has(t.id) ? <span className="text-xs text-muted">Reversed</span> : t.points > 0 && ["earn", "adjustment"].includes(t.kind) && (
+                  {reversed.has(t.id) ? <span className="text-xs text-muted">Reversed</span> : !deleted && t.points > 0 && ["earn", "adjustment"].includes(t.kind) && (
                     <details><summary className="cursor-pointer text-xs font-semibold text-brand">Reverse</summary>
                       <ActionForm action={reverseTransaction.bind(null, t.id)} spamProtection={false} className="mt-2 space-y-2"><TextAreaField name="reason" label="Reason" required rows={2} /><SubmitButton variant="dark" className="px-3! py-1.5!">Reverse points</SubmitButton></ActionForm>
                     </details>
@@ -72,20 +75,33 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
           <Pagination page={page} totalPages={Math.max(1, Math.ceil((tx.count ?? 0) / SIZE))} basePath={`/admin/rewards/members/${id}`} params={{}} />
         </div>
         <div className="space-y-6">
-          <Panel title="Profile">
+          {!deleted && <Panel title="Profile">
             <Facts rows={[["Phone", m.phone], ["Company", m.company], ["Designation", m.designation], ["Role", m.leadership_role], ["Industry", m.industry], ["City", m.city], ["LinkedIn", m.linkedin_url && <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-brand">Open</a>], ["Joined", formatDate(m.created_at)], ["Referred by", referredBy?.referrer ? `${referredBy.referrer.full_name} (${referredBy.status})` : null], ["People referred", referrals ? String(referrals) : null]]} />
+          </Panel>}
+          <Panel title="Permission to contact">
+            {!deleted && <p className="text-sm">{m.marketing_consent === null ? <><strong>Not asked yet.</strong> They see the question when they next sign in. Don&apos;t contact them about events or offers until they say yes.</> : m.marketing_consent ? <><strong>Yes.</strong> You may contact them about events, offers and vendor services.{!m.email_verified_at && " Wait until they confirm their email address."}</> : <><strong>No.</strong> Only send messages they need, such as about an event they registered for.</>}</p>}
+            {Boolean(consents?.length) && (
+              <ul className="mt-3 space-y-2 border-t border-line pt-3 text-xs text-muted">
+                {consents!.map((c) => <li key={c.id}><details><summary className="cursor-pointer">{c.granted ? "Yes" : "No"} · {formatDateTime(c.created_at)} · {c.recorded_by ? `recorded by ${names.get(c.recorded_by) ?? "team member"}` : (CONSENT_SOURCE[c.source] ?? c.source)}</summary><p className="mt-1">{c.notice}</p></details></li>)}
+              </ul>
+            )}
+            {!deleted && m.marketing_consent && (
+              <details className="mt-3 border-t border-line pt-3"><summary className="cursor-pointer text-xs font-semibold text-brand">They asked us to stop</summary>
+                <ActionForm action={stopContactingMember.bind(null, id)} spamProtection={false} className="mt-3 space-y-3"><TextAreaField name="reason" label="How and when they asked" required rows={2} /><SubmitButton variant="dark">Stop contacting</SubmitButton></ActionForm>
+              </details>
+            )}
           </Panel>
-          <Panel title="Adjust points">
+          {!deleted && <Panel title="Adjust points">
             <ActionForm action={adjustPoints.bind(null, id, randomUUID())} spamProtection={false} className="space-y-3">
               <TextField name="points" label="Points" required placeholder="500 or -500" inputMode="text" />
               <TextAreaField name="reason" label="Reason" required rows={2} hint="The member sees this in their history." />
               <SubmitButton variant="dark">Adjust balance</SubmitButton>
             </ActionForm>
-          </Panel>
-          <Panel title={suspended ? "Reactivate account" : "Suspend account"}>
+          </Panel>}
+          {!deleted && <Panel title={suspended ? "Reactivate account" : "Suspend account"}>
             <p className="mb-3 text-sm text-muted">{suspended ? "The member can earn and redeem again." : "The member can sign in and see their history, but can't earn or redeem."}</p>
             <ActionForm key={m.status} action={setMemberStatus.bind(null, id, suspended ? "active" : "suspended")} spamProtection={false} className="space-y-3"><TextAreaField name="reason" label="Reason" required rows={2} /><SubmitButton variant="dark">{suspended ? "Reactivate" : "Suspend"}</SubmitButton></ActionForm>
-          </Panel>
+          </Panel>}
           <Panel title="Recent log">
             <ul className="space-y-3 text-sm">
               {(log ?? []).map((l) => <li key={l.id}><p>{l.action.replace(/_/g, " ").replace(/^\w/, (c) => c.toUpperCase())}{l.reason && <span className="text-muted">: {l.reason}</span>}</p><p className="text-xs text-muted">{names.get(l.actor_id ?? "") ?? l.actor_type} · {formatDateTime(l.created_at)}</p></li>)}

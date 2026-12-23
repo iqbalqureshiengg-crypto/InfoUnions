@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { AuthorizationError, requireAdminAction } from "@/lib/auth";
+import { tellBuyerDetailsShared } from "@/lib/admin/sharing";
 import { createSessionClient } from "@/lib/supabase/server";
 import { describeEmailResult, isEmailConfigured, sendEmail } from "@/lib/email/send";
 import { vendorInquiryForward } from "@/lib/email/templates";
@@ -161,7 +162,8 @@ export async function forwardInquiry(inquiryId: string, _: FormState, formData: 
   });
   // If a rewards member sent this, the vendor can now confirm it in the vendor portal.
   if (await isProgrammeOn()) await callRewards("rewards_release_enquiry", { p_inquiry: inquiryId, p_actor: g.admin.id });
+  const told = await tellBuyerDetailsShared(inquiryId);
   revalidatePath(`/admin/inquiries/${inquiryId}`);
   revalidatePath("/admin/inquiries");
-  return { status: "success", message: `Inquiry forwarded to ${inq.vendor_name_snapshot} (${to}). Status set to “Forwarded to Vendor”.` };
+  return { status: "success", message: `Inquiry forwarded to ${inq.vendor_name_snapshot} (${to}). Status set to “Forwarded to Vendor”.${told}` };
 }

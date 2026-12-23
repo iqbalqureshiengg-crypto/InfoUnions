@@ -2,7 +2,9 @@
 
 import Link from "next/link";
 import { registerMember, requestPasswordReset, setPassword, signInAccount } from "@/app/actions/account";
-import { ActionForm, CheckboxField, SubmitButton, SuccessPanel, TextField } from "@/components/forms/FormKit";
+import { ConsentField, MarketingChoice } from "@/components/forms/ConsentFields";
+import { CONSENT } from "@/lib/consent";
+import { ActionForm, SubmitButton, SuccessPanel, TextField } from "@/components/forms/FormKit";
 
 export function SignInForm({ area, next }: { area: "member" | "vendor"; next?: string }) {
   return (
@@ -36,10 +38,8 @@ export function RegisterForm({ referralCode, programme, next }: { referralCode?:
         <TextField name="designation" label="Designation" required autoComplete="organization-title" />
       </div>
       <TextField name="referralCode" label="Referral code" defaultValue={referralCode} maxLength={12} autoComplete="off" />
-      <CheckboxField
-        name="consent"
-        label={<>I agree to the <a href="/rewards/terms" target="_blank" className="font-medium text-brand underline">{programme} terms</a> and the <a href="/privacy" target="_blank" className="font-medium text-brand underline">Privacy Policy</a>, and will follow my employer&apos;s policy on gifts and rewards.</>}
-      />
+      <MarketingChoice />
+      <ConsentField text={CONSENT.account(programme)} />
       <SubmitButton pendingLabel="Creating your account…" className="w-full">Create account</SubmitButton>
     </ActionForm>
   );

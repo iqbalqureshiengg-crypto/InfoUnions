@@ -159,6 +159,9 @@ const linkedin = z
   .transform((v) => (v ? (/^https?:\/\//i.test(v) ? v : `https://${v}`) : null))
   .refine((v) => !v || /^https:\/\/([a-z]+\.)?linkedin\.com\/in\/[^/\s]+/i.test(v), "Enter your LinkedIn profile link, e.g. https://linkedin.com/in/your-name.");
 
+/** Asked, never assumed: leaving it blank is an error, and either answer is fine. */
+export const marketingAnswer = z.enum(["yes", "no"], { error: "Please choose yes or no." }).transform((v) => v === "yes");
+
 export const memberRegistrationSchema = z.object({
   fullName: text("Full name", 2, 120),
   email,
@@ -166,6 +169,7 @@ export const memberRegistrationSchema = z.object({
   company: text("Company", 2, 160),
   designation: text("Designation", 2, 120),
   referralCode: z.string().trim().toUpperCase().max(12).optional().transform((v) => v || null),
+  marketing: marketingAnswer,
   consent: z.literal("on", { error: "Please agree to continue." }),
 });
 

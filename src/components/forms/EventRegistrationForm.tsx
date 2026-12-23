@@ -3,7 +3,9 @@
 import { MemberPrefill } from "@/components/account/MemberPrefill";
 import { registerForEvent } from "@/app/actions/public-forms";
 import { formatDate } from "@/lib/utils";
-import { ActionForm, CheckboxField, SelectField, SubmitButton, SuccessPanel, TextField } from "./FormKit";
+import { ConsentField } from "@/components/forms/ConsentFields";
+import { CONSENT } from "@/lib/consent";
+import { ActionForm, SelectField, SubmitButton, SuccessPanel, TextField } from "./FormKit";
 
 export function EventRegistrationForm({
   events,
@@ -46,15 +48,7 @@ export function EventRegistrationForm({
         <TextField name="company" label="Company" required autoComplete="organization" />
         <TextField name="designation" label="Designation" required autoComplete="organization-title" className="sm:col-span-2" />
       </div>
-      <CheckboxField
-        name="consent"
-        label={
-          <>
-            I agree that InfoUnions may store my details to manage this registration and contact me about the event. See our{" "}
-            <a href="/privacy" target="_blank" className="font-medium text-brand underline">Privacy Policy</a>.
-          </>
-        }
-      />
+      <ConsentField text={CONSENT.event} />
       <SubmitButton pendingLabel="Registering…" className="w-full sm:w-auto">
         Complete Registration
       </SubmitButton>

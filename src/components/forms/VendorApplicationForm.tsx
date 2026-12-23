@@ -2,7 +2,9 @@
 
 import { submitVendorApplication } from "@/app/actions/public-forms";
 import type { VendorCategory } from "@/lib/types";
-import { ActionForm, CheckboxField, CheckboxGroupField, FileField, SubmitButton, SuccessPanel, TextAreaField, TextField } from "./FormKit";
+import { ConsentField } from "@/components/forms/ConsentFields";
+import { CONSENT } from "@/lib/consent";
+import { ActionForm, CheckboxGroupField, FileField, SubmitButton, SuccessPanel, TextAreaField, TextField } from "./FormKit";
 
 export function VendorApplicationForm({ categories, groups }: { categories: VendorCategory[]; groups: readonly string[] }) {
   return (
@@ -57,16 +59,7 @@ export function VendorApplicationForm({ categories, groups }: { categories: Vend
         </div>
       </fieldset>
 
-      <CheckboxField
-        name="consent"
-        label={
-          <>
-            I confirm the information is accurate and I&apos;m authorised to represent this company. I understand the listing will only be
-            published after InfoUnions approves it. See our <a href="/terms" target="_blank" className="font-medium text-brand underline">Terms</a> and{" "}
-            <a href="/privacy" target="_blank" className="font-medium text-brand underline">Privacy Policy</a>.
-          </>
-        }
-      />
+      <ConsentField text={CONSENT.vendorListing} />
       <SubmitButton pendingLabel="Submitting application…">Submit Application</SubmitButton>
     </ActionForm>
   );

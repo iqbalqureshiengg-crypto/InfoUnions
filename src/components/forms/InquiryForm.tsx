@@ -6,7 +6,9 @@ import { MemberPrefill } from "@/components/account/MemberPrefill";
 import { submitInquiry } from "@/app/actions/public-forms";
 import { BUDGET_OPTIONS, TIMELINE_OPTIONS } from "@/lib/constants";
 import { outcomeText, REWARDS } from "@/lib/rewards/config";
-import { ActionForm, CheckboxField, SelectField, SubmitButton, SuccessPanel, TextAreaField, TextField } from "./FormKit";
+import { ConsentField } from "@/components/forms/ConsentFields";
+import { CONSENT } from "@/lib/consent";
+import { ActionForm, SelectField, SubmitButton, SuccessPanel, TextAreaField, TextField } from "./FormKit";
 
 type Props = {
   vendorId: string;
@@ -68,15 +70,7 @@ export function InquiryForm({ vendorId, vendorName, suggestions }: Props) {
         <SelectField name="budget" label="Estimated budget" options={BUDGET_OPTIONS.map((v) => ({ value: v, label: v }))} />
         <SelectField name="timeline" label="Expected implementation timeline" options={TIMELINE_OPTIONS.map((v) => ({ value: v, label: v }))} />
       </div>
-      <CheckboxField
-        name="consent"
-        label={
-          <>
-            I agree that InfoUnions may store this inquiry and, after review, share my contact details and requirement with {vendorName} so
-            they can respond. See our <a href="/privacy" target="_blank" className="font-medium text-brand underline">Privacy Policy</a>.
-          </>
-        }
-      />
+      <ConsentField text={CONSENT.enquiry(vendorName)} />
       <div className="flex flex-col-reverse items-start justify-between gap-4 border-t border-line pt-5 sm:flex-row sm:items-center">
         <p className="flex items-center gap-2 text-xs text-muted">
           <ShieldCheck className="h-4 w-4 text-brand" /> Your details stay private until our team reviews the inquiry.

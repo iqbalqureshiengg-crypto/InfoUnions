@@ -3,7 +3,7 @@ import { AdminHeader, StatusPill, Table, Td } from "@/components/admin/AdminUI";
 import { requireAdminPage } from "@/lib/auth";
 import { createSessionClient } from "@/lib/supabase/server";
 import { formatDateTime } from "@/lib/utils";
-import { setSubscriberStatus } from "@/app/admin/actions/audience";
+import { unsubscribeSubscriber } from "@/app/admin/actions/audience";
 
 export const metadata = { title: "Newsletter" };
 
@@ -29,9 +29,11 @@ export default async function NewsletterAdmin() {
             <Td className="text-xs">{formatDateTime(s.created_at)}</Td>
             <Td><StatusPill status={s.status} /></Td>
             <Td>
-              <form action={setSubscriberStatus.bind(null, s.id, s.status !== "subscribed")}>
-                <button className="text-xs font-semibold text-muted hover:text-brand">{s.status === "subscribed" ? "Mark unsubscribed" : "Resubscribe"}</button>
-              </form>
+              {s.status === "subscribed" && (
+                <form action={unsubscribeSubscriber.bind(null, s.id)}>
+                  <button className="text-xs font-semibold text-muted hover:text-brand">Mark unsubscribed</button>
+                </form>
+              )}
             </Td>
           </tr>
         ))}

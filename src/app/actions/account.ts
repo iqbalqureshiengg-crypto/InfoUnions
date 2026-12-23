@@ -12,6 +12,8 @@ import { createHash, randomBytes } from "node:crypto";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
+import { CONSENT } from "@/lib/consent";
+import { deletedEmailHash, recordConsent, setMarketingConsent } from "@/lib/consent-server";
 import { siteUrl } from "@/lib/env";
 import { isEmailConfigured, sendEmail } from "@/lib/email/send";
 import { accountNotice } from "@/lib/email/templates";
@@ -97,7 +99,14 @@ export async function registerMember(_: FormState, formData: FormData): Promise<
     console.error("[register] could not save member", error.message);
     return err("Something went wrong on our side. Please try again in a few minutes.");
   }
-  if (input.referralCode) {
+  await recordConsent({ purpose: "account", email: input.email, notice: CONSENT.account(REWARDS.programme), source: "sign_up", memberId: userId });
+  // If this can't be saved the member counts as "not asked" and sees the question in their account.
+  await setMarketingConsent(userId, input.marketing, "sign_up");
+  // Someone who deleted an account and came back isn't a new referral.
+  const { count: returning } = input.referralCode
+    ? await db.from("members").select("id", { count: "exact", head: true }).eq("deleted_email_hash", deletedEmailHash(input.email))
+    : { count: 0 };
+  if (input.referralCode && !returning) {
     const { data: referrer } = await db.from("members").select("id").eq("referral_code", input.referralCode).eq("status", "active").not("email_verified_at", "is", null).maybeSingle();
     if (referrer && referrer.id !== userId) {
       await db.from("referrals").upsert({ referrer_id: referrer.id, referred_id: userId }, { onConflict: "referred_id", ignoreDuplicates: true });
@@ -152,11 +161,17 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
 async function openAccount(user: User, wanted: "member" | "vendor"): Promise<"member" | "vendor" | null> {
   const db = createServiceClient();
   const [{ data: member }, { data: vendor }] = await Promise.all([
-    db.from("members").select("id, email_verified_at").eq("id", user.id).maybeSingle(),
+    db.from("members").select("id, email_verified_at, status").eq("id", user.id).maybeSingle(),
     db.from("vendor_users").select("is_active").eq("user_id", user.id).maybeSingle(),
   ]);
   if (wanted === "vendor") return vendor?.is_active ? "vendor" : null;
   if (!user.email || !user.email_confirmed_at) return null;
+  if (member?.status === "deleted") {
+    // The account was deleted but removing the login failed at the time, so finish it now.
+    const { error } = await db.auth.admin.deleteUser(user.id, true);
+    if (error) console.error("[account] login of a deleted account not removed", error.message);
+    return null;
+  }
   if (!member) {
     const { error } = await db.from("members").insert({
       id: user.id,

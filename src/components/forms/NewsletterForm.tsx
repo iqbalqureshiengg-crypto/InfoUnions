@@ -1,6 +1,8 @@
 "use client";
 
 import { subscribeToNewsletter } from "@/app/actions/public-forms";
+import { CONSENT } from "@/lib/consent";
+import { ConsentText } from "./ConsentFields";
 import { ActionForm, SubmitButton, useFieldError } from "./FormKit";
 
 function EmailInput({ dark }: { dark?: boolean }) {
@@ -40,7 +42,7 @@ export function NewsletterForm({ source = "website", dark }: { source?: string; 
         </SubmitButton>
       </div>
       <p className={dark ? "mt-3 text-xs text-white/50" : "mt-3 text-xs text-muted"}>
-        By subscribing you agree to our <a href="/privacy" className="underline">Privacy Policy</a>.
+        <ConsentText linkClassName="underline">{CONSENT.newsletter}</ConsentText>
       </p>
     </ActionForm>
   );

@@ -30,6 +30,7 @@ export default async function AccountLayout({ children }: { children: React.Reac
           ...(config?.settings.leaderboard_enabled ? [{ href: "/account/leaderboard", label: "Leaderboard", icon: "Trophy" as const }] : []),
           { href: "/account/redeem", label: "Redeem", icon: "Gift" },
           { href: "/account/profile", label: "Profile", icon: "User" },
+          { href: "/account/privacy", label: "Privacy", icon: "ShieldCheck" },
         ]}
       />
       <div className="min-w-0">

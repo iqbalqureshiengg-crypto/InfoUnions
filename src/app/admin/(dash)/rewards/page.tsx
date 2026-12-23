@@ -9,7 +9,7 @@ import { getRewardsConfig } from "@/lib/rewards/server";
 import { firstParam } from "@/lib/utils";
 
 export const metadata = { title: "Rewards" };
-const EXPORTS = [["transactions", "Points ledger"], ["activities", "By activity"], ["months", "By month"], ["redemptions", "Redemptions"], ["enquiries", "Enquiries"], ["meetings", "Meetings"], ["attendance", "Attendance"], ["campaigns", "Sponsorship"], ["members", "Members"]] as const;
+const EXPORTS = [["transactions", "Points ledger"], ["activities", "By activity"], ["months", "By month"], ["redemptions", "Redemptions"], ["enquiries", "Enquiries"], ["meetings", "Meetings"], ["attendance", "Attendance"], ["campaigns", "Sponsorship"], ["members", "Members"], ["contact-list", "People who agreed to be contacted"]] as const;
 const monthName = (m: string) => new Date(`${m}-01T00:00:00Z`).toLocaleDateString("en-IN", { month: "short", year: "numeric", timeZone: "UTC" });
 
 export default async function RewardsOverview({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {

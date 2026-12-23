@@ -97,6 +97,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"consent_records": {
+                  Row: {
+                    "created_at": string,"email": string | null,"granted": boolean,"id": string,"member_id": string | null,"notice": string,"purpose": string,"recorded_by": string | null,"reference": string | null,"source": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"email"?: string | null,"granted": boolean,"id"?: string,"member_id"?: string | null,"notice": string,"purpose": string,"recorded_by"?: string | null,"reference"?: string | null,"source": string
+                  }
+                  Update: {
+                    "created_at"?: string,"email"?: string | null,"granted"?: boolean,"id"?: string,"member_id"?: string | null,"notice"?: string,"purpose"?: string,"recorded_by"?: string | null,"reference"?: string | null,"source"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"contact_messages": {
                   Row: {
                     "company": string | null,"created_at": string,"designation": string | null,"email": string,"full_name": string,"id": string,"kind": string,"message": string,"phone": string | null,"status": string,"subject": string | null
@@ -405,14 +419,14 @@ isOneToOne: true
                   ]
                 },"members": {
                   Row: {
-                    "city": string | null,"company": string | null,"created_at": string,"designation": string | null,"email": string,"email_verified_at": string | null,"full_name": string,"id": string,"industry": string | null,"leaderboard_visibility": string,"leadership_role": string | null,"linkedin_url": string | null,"phone": string | null,"referral_code": string,"signup_ip_hash": string | null,"status": string,"terms_accepted_at": string,"updated_at": string
+                    "city": string | null,"company": string | null,"created_at": string,"deleted_at": string | null,"deleted_email_hash": string | null,"designation": string | null,"email": string,"email_verified_at": string | null,"full_name": string,"id": string,"industry": string | null,"leaderboard_visibility": string,"leadership_role": string | null,"linkedin_url": string | null,"marketing_consent": boolean | null,"marketing_consent_at": string | null,"phone": string | null,"referral_code": string,"signup_ip_hash": string | null,"status": string,"terms_accepted_at": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "city"?: string | null,"company"?: string | null,"created_at"?: string,"designation"?: string | null,"email": string,"email_verified_at"?: string | null,"full_name": string,"id": string,"industry"?: string | null,"leaderboard_visibility"?: string,"leadership_role"?: string | null,"linkedin_url"?: string | null,"phone"?: string | null,"referral_code"?: string,"signup_ip_hash"?: string | null,"status"?: string,"terms_accepted_at"?: string,"updated_at"?: string
+                    "city"?: string | null,"company"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_email_hash"?: string | null,"designation"?: string | null,"email": string,"email_verified_at"?: string | null,"full_name": string,"id": string,"industry"?: string | null,"leaderboard_visibility"?: string,"leadership_role"?: string | null,"linkedin_url"?: string | null,"marketing_consent"?: boolean | null,"marketing_consent_at"?: string | null,"phone"?: string | null,"referral_code"?: string,"signup_ip_hash"?: string | null,"status"?: string,"terms_accepted_at"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "city"?: string | null,"company"?: string | null,"created_at"?: string,"designation"?: string | null,"email"?: string,"email_verified_at"?: string | null,"full_name"?: string,"id"?: string,"industry"?: string | null,"leaderboard_visibility"?: string,"leadership_role"?: string | null,"linkedin_url"?: string | null,"phone"?: string | null,"referral_code"?: string,"signup_ip_hash"?: string | null,"status"?: string,"terms_accepted_at"?: string,"updated_at"?: string
+                    "city"?: string | null,"company"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_email_hash"?: string | null,"designation"?: string | null,"email"?: string,"email_verified_at"?: string | null,"full_name"?: string,"id"?: string,"industry"?: string | null,"leaderboard_visibility"?: string,"leadership_role"?: string | null,"linkedin_url"?: string | null,"marketing_consent"?: boolean | null,"marketing_consent_at"?: string | null,"phone"?: string | null,"referral_code"?: string,"signup_ip_hash"?: string | null,"status"?: string,"terms_accepted_at"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -585,14 +599,14 @@ isOneToOne: true
                   ]
                 },"redemption_requests": {
                   Row: {
-                    "completed_at": string | null,"created_at": string,"gift_card_provider": string | null,"gift_item_id": string | null,"id": string,"member_id": string,"member_note": string | null,"option_key": string,"payout_reference": string | null,"points": number,"rate_was_final": boolean,"reference": string,"rejection_reason": string | null,"rupees_per_point": number,"staff_note": string | null,"status": string,"updated_at": string,"value_inr": number,"rewards_refund_redemption": undefined | null
+                    "completed_at": string | null,"created_at": string,"gift_card_provider": string | null,"gift_item_id": string | null,"id": string,"member_id": string,"member_note": string | null,"option_key": string,"payee_name": string | null,"payout_reference": string | null,"points": number,"rate_was_final": boolean,"reference": string,"rejection_reason": string | null,"rupees_per_point": number,"staff_note": string | null,"status": string,"updated_at": string,"value_inr": number,"rewards_refund_redemption": undefined | null
                   }
                   ComputedFields: "rewards_refund_redemption"
                   Insert: {
-                    "completed_at"?: string | null,"created_at"?: string,"gift_card_provider"?: string | null,"gift_item_id"?: string | null,"id"?: string,"member_id": string,"member_note"?: string | null,"option_key": string,"payout_reference"?: string | null,"points": number,"rate_was_final": boolean,"reference"?: string,"rejection_reason"?: string | null,"rupees_per_point": number,"staff_note"?: string | null,"status"?: string,"updated_at"?: string,"value_inr": number
+                    "completed_at"?: string | null,"created_at"?: string,"gift_card_provider"?: string | null,"gift_item_id"?: string | null,"id"?: string,"member_id": string,"member_note"?: string | null,"option_key": string,"payee_name"?: string | null,"payout_reference"?: string | null,"points": number,"rate_was_final": boolean,"reference"?: string,"rejection_reason"?: string | null,"rupees_per_point": number,"staff_note"?: string | null,"status"?: string,"updated_at"?: string,"value_inr": number
                   }
                   Update: {
-                    "completed_at"?: string | null,"created_at"?: string,"gift_card_provider"?: string | null,"gift_item_id"?: string | null,"id"?: string,"member_id"?: string,"member_note"?: string | null,"option_key"?: string,"payout_reference"?: string | null,"points"?: number,"rate_was_final"?: boolean,"reference"?: string,"rejection_reason"?: string | null,"rupees_per_point"?: number,"staff_note"?: string | null,"status"?: string,"updated_at"?: string,"value_inr"?: number
+                    "completed_at"?: string | null,"created_at"?: string,"gift_card_provider"?: string | null,"gift_item_id"?: string | null,"id"?: string,"member_id"?: string,"member_note"?: string | null,"option_key"?: string,"payee_name"?: string | null,"payout_reference"?: string | null,"points"?: number,"rate_was_final"?: boolean,"reference"?: string,"rejection_reason"?: string | null,"rupees_per_point"?: number,"staff_note"?: string | null,"status"?: string,"updated_at"?: string,"value_inr"?: number
                   }
                   Relationships: [
                     {
@@ -1060,6 +1074,12 @@ isOneToOne: false
             "check_rate_limit":
 { Args: { "p_key": string,"p_max": number,"p_window_seconds": number }; Returns: boolean
                            },
+"consent_set_marketing":
+{ Args: { "p_granted": boolean,"p_member": string,"p_notice": string,"p_source": string,"p_staff"?: string }; Returns: undefined
+                           },
+"consent_unsubscribe":
+{ Args: { "p_email": string,"p_notice": string }; Returns: undefined
+                           },
 "current_admin_role":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -1109,6 +1129,9 @@ isOneToOne: false
                            },
 "rewards_decide_attendance":
 { Args: { "p_actor": string,"p_approve": boolean,"p_attendance": string }; Returns: string
+                           },
+"rewards_delete_member":
+{ Args: { "p_email_hash": string,"p_member": string }; Returns: undefined
                            },
 "rewards_dispute_enquiry":
 { Args: { "p_inquiry": string,"p_member": string,"p_reason": string }; Returns: undefined

@@ -8,6 +8,8 @@
  *   4. sends emails only if the email service is configured, and reports honestly.
  */
 import { randomUUID } from "node:crypto";
+import { CONSENT } from "@/lib/consent";
+import { recordConsent } from "@/lib/consent-server";
 import { getCurrentMember } from "@/lib/member-auth";
 import { callRewards, isProgrammeOn } from "@/lib/rewards/server";
 import { siteUrl } from "@/lib/env";
@@ -119,6 +121,8 @@ export async function submitInquiry(_: FormState, formData: FormData): Promise<F
     return SERVER_ERROR;
   }
 
+  await recordConsent({ purpose: "enquiry", email: input.email, notice: CONSENT.enquiry(vendor.name), source: "enquiry_form", reference: inquiry.reference });
+
   const emailData = {
     reference: inquiry.reference,
     vendorName: vendor.name,
@@ -223,6 +227,8 @@ export async function registerForEvent(_: FormState, formData: FormData): Promis
     return SERVER_ERROR;
   }
 
+  await recordConsent({ purpose: "event", email: input.email, notice: CONSENT.event, source: "event_form", reference: event.slug });
+
   const confirmation = await sendEmail({
     to: input.email,
     ...eventRegistrationConfirmation({
@@ -311,6 +317,8 @@ export async function submitVendorApplication(_: FormState, formData: FormData):
     return SERVER_ERROR;
   }
 
+  await recordConsent({ purpose: "vendor_listing", email: input.businessEmail, notice: CONSENT.vendorListing, source: "vendor_application_form", reference: submission.id });
+
   const confirmation = await sendEmail({
     to: input.businessEmail,
     ...vendorSubmissionConfirmation({ companyName: input.companyName, contactPerson: input.contactPerson }),
@@ -364,6 +372,7 @@ export async function submitCommunityApplication(_: FormState, formData: FormDat
     console.error("[community] insert failed", error.message);
     return SERVER_ERROR;
   }
+  await recordConsent({ purpose: "community", email: input.email, notice: CONSENT.community, source: "community_form" });
   await sendEmail({
     to: adminRecipients(),
     ...adminGenericAlert({
@@ -393,8 +402,23 @@ export async function subscribeToNewsletter(_: FormState, formData: FormData): P
     console.error("[newsletter] upsert failed", error.message);
     return SERVER_ERROR;
   }
+  await recordConsent({ purpose: "newsletter", email: parsed.data.email, notice: CONSENT.newsletter, source: parsed.data.source ?? "website" });
   // Same message whether or not the address was already subscribed (avoids revealing who is on the list).
   return { status: "success", message: "Thank you for subscribing. You'll receive InfoUnions updates at this address." };
+}
+
+/** Stops the newsletter and all promotional contact for an address. Anyone can use it, because it can only ever stop contact. */
+export async function unsubscribe(_: FormState, formData: FormData): Promise<FormState> {
+  const blocked = await guard(formData, "unsubscribe", 5, 60 * 60);
+  if (blocked) return blocked;
+  const parsed = newsletterSchema.safeParse(formToObject(formData));
+  if (!parsed.success) return { ...VALIDATION, message: undefined, fieldErrors: fieldErrors(parsed.error) };
+  const { error } = await createServiceClient().rpc("consent_unsubscribe", { p_email: parsed.data.email, p_notice: CONSENT.unsubscribe });
+  if (error) {
+    console.error("[unsubscribe] failed", error.message);
+    return SERVER_ERROR;
+  }
+  return { status: "success", message: "Done." };
 }
 
 // ---------------------------------------------------------------------------
@@ -422,6 +446,7 @@ export async function sendContactMessage(_: FormState, formData: FormData): Prom
     console.error("[contact] insert failed", error.message);
     return SERVER_ERROR;
   }
+  await recordConsent({ purpose: "contact", email: input.email, notice: CONSENT.contact, source: "contact_form" });
   await sendEmail({
     to: adminRecipients(),
     replyTo: input.email,
