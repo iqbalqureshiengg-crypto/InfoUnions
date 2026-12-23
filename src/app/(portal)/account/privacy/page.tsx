@@ -8,13 +8,15 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Privacy" };
+const enquiry = "id, reference, vendor_name_snapshot, forwarded_at, reward:enquiry_rewards(released_at)" as const;
 
 export default async function Privacy() {
-  const member = await requireMember();
+  const member = await requireMember(true);
   const db = createServiceClient();
   const [wallet, { data: enquiries }, { data: meetings }] = await Promise.all([
     getWallet(member.id),
-    db.from("vendor_inquiries").select("id, reference, vendor_name_snapshot, forwarded_at, reward:enquiry_rewards(released_at)").eq("buyer_email", member.email).order("created_at", { ascending: false }).limit(200),
+    // Every address the member has had. Before the job-change migration there is only one.
+    (member.company_confirmed_at ? db.rpc("member_inquiries", { p_member: member.id }).select(enquiry) : db.from("vendor_inquiries").select(enquiry).eq("buyer_email", member.email)).order("created_at", { ascending: false }).limit(200),
     db.from("vendor_meetings").select("id, reference, created_at, vendor:vendors(name)").eq("member_id", member.id).order("created_at", { ascending: false }).limit(200),
   ]);
   const shared = [

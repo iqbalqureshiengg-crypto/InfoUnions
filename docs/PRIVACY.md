@@ -15,6 +15,11 @@ Run `supabase/migrations/20261224000001_consent_and_account_deletion.sql` in Sup
 
 **Who you may contact:** Admin → Overview & Reports → *People who agreed to be contacted*. Export it fresh before each campaign.
 
+## Personal email and LinkedIn
+
+- A member's personal email is used for sign-in, password links, account notices and the "do you still work there?" question. The contact list export has only the main address. For people approved without an official email, the main address is their personal one.
+- People who ask to join, or change company, without an official email agree that the team may look at their LinkedIn profile. Look only. Don't copy it into notes.
+
 ## Records
 
 `consent_records` keeps who agreed or withdrew, when, where, and the exact words shown, for every form. Rows can't be edited or deleted. The wording is in `src/lib/consent.ts`; when it changes, older records keep the older words.

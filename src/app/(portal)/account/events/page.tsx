@@ -12,7 +12,7 @@ export const metadata = { title: "My events" };
 
 export default async function MyEvents() {
   const member = await requireMember();
-  const all = await getMemberEvents(member.email);
+  const all = await getMemberEvents(member);
   const now = new Date().getTime();
   const isOver = (e: { starts_at: string; ends_at: string | null }) => new Date(e.ends_at ?? e.starts_at).getTime() < now;
   const upcoming = all.filter((r) => !isOver(r.event!) && r.status !== "cancelled");
@@ -23,7 +23,7 @@ export default async function MyEvents() {
   );
   return (
     <div className="space-y-6">
-      <PageTitle title="My events" description={`Registrations made with ${member.email}.`} action={<Link href="/events" className={buttonClasses("dark")}>Find an event</Link>} />
+      <PageTitle title="My events" description={`Registrations made with ${member.email}${member.personal_email ? ` or ${member.personal_email}` : ""}.`} action={<Link href="/events" className={buttonClasses("dark")}>Find an event</Link>} />
       <Card title="Upcoming">
         {upcoming.length ? (
           <ul className="space-y-4">

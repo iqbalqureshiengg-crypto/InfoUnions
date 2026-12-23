@@ -18,12 +18,13 @@ import { siteUrl } from "@/lib/env";
 import { isEmailConfigured, sendEmail } from "@/lib/email/send";
 import { accountNotice } from "@/lib/email/templates";
 import { safeNext } from "@/lib/member-auth";
-import { REWARDS } from "@/lib/rewards/config";
+import { findMemberByEmail, loginEmail, securityAddress, sendSignupPersonalLink, tellTeamAboutAccessRequest } from "@/lib/membership";
+import { continuityReady, REWARDS } from "@/lib/rewards/config";
 import { callRewards, getRewardsConfig } from "@/lib/rewards/server";
 import { looksLikeSpam, rateLimit } from "@/lib/security";
 import { createSessionClient } from "@/lib/supabase/server";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
-import { email as emailSchema, fieldErrors, formToObject, isWorkEmail, memberRegistrationSchema, newPassword } from "@/lib/validation";
+import { email as emailSchema, fieldErrors, formToObject, isWorkEmail, accessRequestSchema, memberRegistrationSchema, newPassword } from "@/lib/validation";
 import { BRAND } from "@/lib/constants";
 import type { FormState } from "@/lib/types";
 
@@ -41,17 +42,25 @@ async function ipHash() {
   return ip ? createHash("sha256").update(`${process.env.RATE_LIMIT_SALT || "infounions"}:member:${ip}`).digest("hex").slice(0, 32) : null;
 }
 
-export async function registerMember(_: FormState, formData: FormData): Promise<FormState> {
+/** Sign-up with an official address ("work"), or a request the team has to approve ("access"). */
+export async function registerMember(route: "work" | "access", _: FormState, formData: FormData): Promise<FormState> {
   const config = await getRewardsConfig();
   if (!config || !isServiceRoleConfigured() || !isEmailConfigured()) return NOT_READY;
   if (looksLikeSpam(formData)) return err("We couldn't submit this form. Please wait a moment and try again.");
   if (!(await rateLimit("member-register", 6, 60 * 60))) return TRY_LATER;
 
-  const parsed = memberRegistrationSchema.safeParse(formToObject(formData));
+  const ready = continuityReady(config.settings);
+  const access = route === "access";
+  if (access && !ready) return NOT_READY;
+
+  const form = formToObject(formData);
+  const parsed = access ? accessRequestSchema.safeParse(form) : memberRegistrationSchema.safeParse(form);
   if (!parsed.success) return { status: "error", message: "Please correct the highlighted fields.", fieldErrors: fieldErrors(parsed.error) };
   const input = parsed.data;
-  if (config.settings.require_work_email && !isWorkEmail(input.email)) {
-    return { status: "error", fieldErrors: { email: "Please use your official work email (not a personal address)." } };
+  const linkedinUrl = "linkedinUrl" in input ? input.linkedinUrl : null;
+  const personalEmail = ready && "personalEmail" in input ? input.personalEmail : null;
+  if (!access && config.settings.require_work_email && !isWorkEmail(input.email)) {
+    return { status: "error", fieldErrors: { email: "Please use your official work email. If you can't share it, use “Request access” below." } };
   }
 
   // Where to go once the account is ready, for example the quiz that brought them here.
@@ -60,14 +69,16 @@ export async function registerMember(_: FormState, formData: FormData): Promise<
   // The answer is the same whether or not the address already has an account.
   const done: FormState = { status: "success", message: "Check your inbox.", data: { email: input.email } };
 
-  const link = await db.auth.admin.generateLink({
+  // The address may already be somebody's personal address, which Supabase doesn't know about.
+  const holder = await findMemberByEmail(input.email);
+  const link = holder && holder.email !== input.email ? null : await db.auth.admin.generateLink({
     type: "signup",
     email: input.email,
     password: randomBytes(32).toString("base64url"),
     options: { data: { full_name: input.fullName } },
   });
-  if (link.error || !link.data.user) {
-    if (link.error?.code === "email_exists" || /already/i.test(link.error?.message ?? "")) {
+  if (!link || link.error || !link.data.user) {
+    if (!link || link.error?.code === "email_exists" || /already/i.test(link.error?.message ?? "")) {
       const sent = await sendEmail({
         to: input.email,
         ...accountNotice({
@@ -94,17 +105,23 @@ export async function registerMember(_: FormState, formData: FormData): Promise<
     designation: input.designation,
     signup_ip_hash: await ipHash(),
     terms_accepted_at: new Date().toISOString(),
+    ...(ready && { status: access ? "pending" : "active" }),
+    ...(linkedinUrl && { linkedin_url: linkedinUrl }),
   });
   if (error) {
     console.error("[register] could not save member", error.message);
     return err("Something went wrong on our side. Please try again in a few minutes.");
   }
-  await recordConsent({ purpose: "account", email: input.email, notice: CONSENT.account(REWARDS.programme), source: "sign_up", memberId: userId });
+  await recordConsent({ purpose: "account", email: input.email, notice: (access ? CONSENT.access : CONSENT.account)(REWARDS.programme), source: access ? "request_access" : "sign_up", memberId: userId });
+  // Emailed once the official address is confirmed, so the form can't be used to send mail to strangers.
+  if (personalEmail) {
+    await callRewards("members_request_change", { p_member: userId, p_kind: "personal_email", p_email: personalEmail, p_company: null, p_designation: null, p_linkedin: null, p_note: null, p_token_hash: null, p_expires: null });
+  }
   // If this can't be saved the member counts as "not asked" and sees the question in their account.
   await setMarketingConsent(userId, input.marketing, "sign_up");
   // Someone who deleted an account and came back isn't a new referral.
   const { count: returning } = input.referralCode
-    ? await db.from("members").select("id", { count: "exact", head: true }).eq("deleted_email_hash", deletedEmailHash(input.email))
+    ? await db.from("members").select("id", { count: "exact", head: true }).or(ready ? `deleted_email_hash.eq.${deletedEmailHash(input.email)},deleted_other_hashes.cs.{${deletedEmailHash(input.email)}}` : `deleted_email_hash.eq.${deletedEmailHash(input.email)}`)
     : { count: 0 };
   if (input.referralCode && !returning) {
     const { data: referrer } = await db.from("members").select("id").eq("referral_code", input.referralCode).eq("status", "active").not("email_verified_at", "is", null).maybeSingle();
@@ -118,7 +135,7 @@ export async function registerMember(_: FormState, formData: FormData): Promise<
     ...accountNotice({
       subject: `Confirm your ${BRAND.name} account`,
       heading: "Confirm your email address",
-      intro: `Hello ${input.fullName}, welcome to ${BRAND.name}. Confirm this is your email address and choose a password to finish creating your account.`,
+      intro: `Hello ${input.fullName}, welcome to ${BRAND.name}. Confirm this is your email address and choose a password ${access ? "to send your request to our team. We'll email you when they have looked at it" : "to finish creating your account"}.`,
       cta: { label: "Confirm and choose a password", href: linkTo("signup", link.data.properties.hashed_token, next) },
       footnote: "This link can be used once and expires soon. If you didn't register, you can ignore this email.",
     }),
@@ -136,14 +153,16 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
   const db = createServiceClient();
   // Team logins are managed in Admin → Team, so this only serves members and vendors.
   const [{ data: member }, { data: vendor }] = await Promise.all([
-    db.from("members").select("id").eq("email", parsed.data).maybeSingle(),
+    findMemberByEmail(parsed.data).then((data) => ({ data })),
     db.from("vendor_users").select("user_id").eq("email", parsed.data).limit(1).maybeSingle(),
   ]);
   if (member || vendor) {
-    const link = await db.auth.admin.generateLink({ type: "recovery", email: parsed.data });
-    if (link.data?.properties) {
+    const login = member ? await loginEmail(member.id) : parsed.data;
+    const link = login ? await db.auth.admin.generateLink({ type: "recovery", email: login }) : null;
+    if (link?.data?.properties) {
       await sendEmail({
-        to: parsed.data,
+        // Never to an office inbox when there is a personal address: a former employer could open it.
+        to: member ? securityAddress(member) : parsed.data,
         ...accountNotice({
           subject: `Reset your ${BRAND.name} password`,
           heading: "Choose a new password",
@@ -154,14 +173,14 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
       });
     }
   }
-  return { status: "success", message: "If that address has an account, a link to choose a new password is on its way." };
+  return { status: "success", message: "If that address has an account, a link to choose a new password is on its way. If you added a personal email address, the link goes there." };
 }
 
 /** Where a signed-in person belongs. Creates the member profile when an existing login joins the community. */
 async function openAccount(user: User, wanted: "member" | "vendor"): Promise<"member" | "vendor" | null> {
   const db = createServiceClient();
   const [{ data: member }, { data: vendor }] = await Promise.all([
-    db.from("members").select("id, email_verified_at, status").eq("id", user.id).maybeSingle(),
+    db.from("members").select("*").eq("id", user.id).maybeSingle(),
     db.from("vendor_users").select("is_active").eq("user_id", user.id).maybeSingle(),
   ]);
   if (wanted === "vendor") return vendor?.is_active ? "vendor" : null;
@@ -184,9 +203,12 @@ async function openAccount(user: User, wanted: "member" | "vendor"): Promise<"me
       return null;
     }
   } else if (!member.email_verified_at) {
-    await db.from("members").update({ email_verified_at: new Date().toISOString() }).eq("id", user.id);
+    const { error } = await db.from("members").update({ email_verified_at: new Date().toISOString() }).eq("id", user.id);
+    if (!error && member.status === "pending") await tellTeamAboutAccessRequest(member);
+    if (!error && member.company_confirmed_at) await sendSignupPersonalLink(member);
   }
   await callRewards("rewards_sync_member", { p_member: user.id });
+  if (!member || member.company_confirmed_at) await callRewards("members_flag_duplicates", { p_member: user.id });
   return "member";
 }
 
@@ -225,7 +247,10 @@ export async function signInAccount(area: "member" | "vendor", _: FormState, for
   if (!(await getRewardsConfig())) return NOT_READY;
 
   const supabase = await createSessionClient();
-  const { data, error } = await supabase.auth.signInWithPassword({ email: email.data, password });
+  // Members can use either of their addresses. Supabase only knows the main one.
+  const owner = area === "member" ? await findMemberByEmail(email.data) : null;
+  const login = owner && owner.email !== email.data ? await loginEmail(owner.id) : email.data;
+  const { data, error } = await supabase.auth.signInWithPassword({ email: login ?? email.data, password });
   if (error || !data.user) return err("Incorrect email or password. New here? Confirm your email first using the link we sent you.");
   if (!(await openAccount(data.user, area))) {
     await supabase.auth.signOut();

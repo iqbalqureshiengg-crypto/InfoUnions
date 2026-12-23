@@ -397,6 +397,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"member_change_requests": {
+                  Row: {
+                    "company": string | null,"created_at": string,"decided_at": string | null,"decided_by": string | null,"decision_note": string | null,"designation": string | null,"email": string | null,"expires_at": string | null,"id": string,"kind": string,"linkedin_url": string | null,"member_id": string,"note": string | null,"previous_company": string | null,"status": string,"token_hash": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "company"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"designation"?: string | null,"email"?: string | null,"expires_at"?: string | null,"id"?: string,"kind": string,"linkedin_url"?: string | null,"member_id": string,"note"?: string | null,"previous_company"?: string | null,"status"?: string,"token_hash"?: string | null
+                  }
+                  Update: {
+                    "company"?: string | null,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"decision_note"?: string | null,"designation"?: string | null,"email"?: string | null,"expires_at"?: string | null,"id"?: string,"kind"?: string,"linkedin_url"?: string | null,"member_id"?: string,"note"?: string | null,"previous_company"?: string | null,"status"?: string,"token_hash"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_change_requests_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"member_emails": {
+                  Row: {
+                    "email": string,"id": string,"member_id": string,"owned_from": string | null,"owned_until": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "email": string,"id"?: string,"member_id": string,"owned_from"?: string | null,"owned_until"?: string | null
+                  }
+                  Update: {
+                    "email"?: string,"id"?: string,"member_id"?: string,"owned_from"?: string | null,"owned_until"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "member_emails_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"member_wallets": {
                   Row: {
                     "available": number,"deducted": number,"earned": number,"expired": number,"member_id": string,"redeemed": number,"reversed": number,"updated_at": string
@@ -419,14 +459,14 @@ isOneToOne: true
                   ]
                 },"members": {
                   Row: {
-                    "city": string | null,"company": string | null,"created_at": string,"deleted_at": string | null,"deleted_email_hash": string | null,"designation": string | null,"email": string,"email_verified_at": string | null,"full_name": string,"id": string,"industry": string | null,"leaderboard_visibility": string,"leadership_role": string | null,"linkedin_url": string | null,"marketing_consent": boolean | null,"marketing_consent_at": string | null,"phone": string | null,"referral_code": string,"signup_ip_hash": string | null,"status": string,"terms_accepted_at": string,"updated_at": string
+                    "approved_at": string | null,"approved_by": string | null,"city": string | null,"company": string | null,"company_check_sent_at": string | null,"company_confirmed_at": string,"created_at": string,"deleted_at": string | null,"deleted_email_hash": string | null,"deleted_other_hashes": (string)[] | null,"designation": string | null,"email": string,"email_verified_at": string | null,"full_name": string,"id": string,"industry": string | null,"leaderboard_visibility": string,"leadership_role": string | null,"linkedin_url": string | null,"marketing_consent": boolean | null,"marketing_consent_at": string | null,"personal_email": string | null,"phone": string | null,"referral_code": string,"signup_ip_hash": string | null,"status": string,"terms_accepted_at": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "city"?: string | null,"company"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_email_hash"?: string | null,"designation"?: string | null,"email": string,"email_verified_at"?: string | null,"full_name": string,"id": string,"industry"?: string | null,"leaderboard_visibility"?: string,"leadership_role"?: string | null,"linkedin_url"?: string | null,"marketing_consent"?: boolean | null,"marketing_consent_at"?: string | null,"phone"?: string | null,"referral_code"?: string,"signup_ip_hash"?: string | null,"status"?: string,"terms_accepted_at"?: string,"updated_at"?: string
+                    "approved_at"?: string | null,"approved_by"?: string | null,"city"?: string | null,"company"?: string | null,"company_check_sent_at"?: string | null,"company_confirmed_at"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_email_hash"?: string | null,"deleted_other_hashes"?: (string)[] | null,"designation"?: string | null,"email": string,"email_verified_at"?: string | null,"full_name": string,"id": string,"industry"?: string | null,"leaderboard_visibility"?: string,"leadership_role"?: string | null,"linkedin_url"?: string | null,"marketing_consent"?: boolean | null,"marketing_consent_at"?: string | null,"personal_email"?: string | null,"phone"?: string | null,"referral_code"?: string,"signup_ip_hash"?: string | null,"status"?: string,"terms_accepted_at"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "city"?: string | null,"company"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_email_hash"?: string | null,"designation"?: string | null,"email"?: string,"email_verified_at"?: string | null,"full_name"?: string,"id"?: string,"industry"?: string | null,"leaderboard_visibility"?: string,"leadership_role"?: string | null,"linkedin_url"?: string | null,"marketing_consent"?: boolean | null,"marketing_consent_at"?: string | null,"phone"?: string | null,"referral_code"?: string,"signup_ip_hash"?: string | null,"status"?: string,"terms_accepted_at"?: string,"updated_at"?: string
+                    "approved_at"?: string | null,"approved_by"?: string | null,"city"?: string | null,"company"?: string | null,"company_check_sent_at"?: string | null,"company_confirmed_at"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_email_hash"?: string | null,"deleted_other_hashes"?: (string)[] | null,"designation"?: string | null,"email"?: string,"email_verified_at"?: string | null,"full_name"?: string,"id"?: string,"industry"?: string | null,"leaderboard_visibility"?: string,"leadership_role"?: string | null,"linkedin_url"?: string | null,"marketing_consent"?: boolean | null,"marketing_consent_at"?: string | null,"personal_email"?: string | null,"phone"?: string | null,"referral_code"?: string,"signup_ip_hash"?: string | null,"status"?: string,"terms_accepted_at"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -765,14 +805,14 @@ isOneToOne: false
                   ]
                 },"reward_settings": {
                   Row: {
-                    "conversion_note": string,"enquiry_duplicate_days": number,"enquiry_min_profile_percent": number,"enquiry_review_days": number,"expiry_months": number | null,"id": boolean,"leaderboard_enabled": boolean,"meeting_repeat_days": number,"processing_note": string,"profile_fields": (string)[],"programme_enabled": boolean,"redemption_threshold": number,"redemptions_open": boolean,"referral_requires_profile": boolean,"require_work_email": boolean,"search_min_seconds": number,"search_repeat_hours": number,"terms_markdown": string | null,"updated_at": string,"virtual_min_minutes": number
+                    "company_check_months": number | null,"conversion_note": string,"enquiry_duplicate_days": number,"enquiry_min_profile_percent": number,"enquiry_review_days": number,"expiry_months": number | null,"id": boolean,"leaderboard_enabled": boolean,"meeting_repeat_days": number,"processing_note": string,"profile_fields": (string)[],"programme_enabled": boolean,"redemption_threshold": number,"redemptions_open": boolean,"referral_requires_profile": boolean,"require_work_email": boolean,"search_min_seconds": number,"search_repeat_hours": number,"terms_markdown": string | null,"updated_at": string,"virtual_min_minutes": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "conversion_note"?: string,"enquiry_duplicate_days"?: number,"enquiry_min_profile_percent"?: number,"enquiry_review_days"?: number,"expiry_months"?: number | null,"id"?: boolean,"leaderboard_enabled"?: boolean,"meeting_repeat_days"?: number,"processing_note"?: string,"profile_fields"?: (string)[],"programme_enabled"?: boolean,"redemption_threshold"?: number,"redemptions_open"?: boolean,"referral_requires_profile"?: boolean,"require_work_email"?: boolean,"search_min_seconds"?: number,"search_repeat_hours"?: number,"terms_markdown"?: string | null,"updated_at"?: string,"virtual_min_minutes"?: number
+                    "company_check_months"?: number | null,"conversion_note"?: string,"enquiry_duplicate_days"?: number,"enquiry_min_profile_percent"?: number,"enquiry_review_days"?: number,"expiry_months"?: number | null,"id"?: boolean,"leaderboard_enabled"?: boolean,"meeting_repeat_days"?: number,"processing_note"?: string,"profile_fields"?: (string)[],"programme_enabled"?: boolean,"redemption_threshold"?: number,"redemptions_open"?: boolean,"referral_requires_profile"?: boolean,"require_work_email"?: boolean,"search_min_seconds"?: number,"search_repeat_hours"?: number,"terms_markdown"?: string | null,"updated_at"?: string,"virtual_min_minutes"?: number
                   }
                   Update: {
-                    "conversion_note"?: string,"enquiry_duplicate_days"?: number,"enquiry_min_profile_percent"?: number,"enquiry_review_days"?: number,"expiry_months"?: number | null,"id"?: boolean,"leaderboard_enabled"?: boolean,"meeting_repeat_days"?: number,"processing_note"?: string,"profile_fields"?: (string)[],"programme_enabled"?: boolean,"redemption_threshold"?: number,"redemptions_open"?: boolean,"referral_requires_profile"?: boolean,"require_work_email"?: boolean,"search_min_seconds"?: number,"search_repeat_hours"?: number,"terms_markdown"?: string | null,"updated_at"?: string,"virtual_min_minutes"?: number
+                    "company_check_months"?: number | null,"conversion_note"?: string,"enquiry_duplicate_days"?: number,"enquiry_min_profile_percent"?: number,"enquiry_review_days"?: number,"expiry_months"?: number | null,"id"?: boolean,"leaderboard_enabled"?: boolean,"meeting_repeat_days"?: number,"processing_note"?: string,"profile_fields"?: (string)[],"programme_enabled"?: boolean,"redemption_threshold"?: number,"redemptions_open"?: boolean,"referral_requires_profile"?: boolean,"require_work_email"?: boolean,"search_min_seconds"?: number,"search_repeat_hours"?: number,"terms_markdown"?: string | null,"updated_at"?: string,"virtual_min_minutes"?: number
                   }
                   Relationships: [
                     
@@ -1086,6 +1126,88 @@ isOneToOne: false
 "has_admin_role":
 { Args: { "allowed": (string)[] }; Returns: boolean
                            },
+"member_inquiries":
+{ Args: { "p_member": string }; Returns: {
+              "admin_notification_sent": boolean,
+"assigned_to": string | null,
+"budget": string | null,
+"buyer_company": string,
+"buyer_confirmation_sent": boolean,
+"buyer_designation": string,
+"buyer_email": string,
+"buyer_name": string,
+"buyer_phone": string,
+"category_id": string | null,
+"consent_at": string,
+"consent_given": boolean,
+"created_at": string,
+"forwarded_at": string | null,
+"forwarded_by": string | null,
+"forwarded_to_email": string | null,
+"id": string,
+"reference": string,
+"requirement": string,
+"solution_required": string,
+"status": string,
+"timeline": string | null,
+"updated_at": string,
+"vendor_id": string | null,
+"vendor_name_snapshot": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "vendor_inquiries"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"member_owns_email":
+{ Args: { "p_at": string,"p_email": string,"p_member": string }; Returns: boolean
+                           },
+"member_registrations":
+{ Args: { "p_member": string }; Returns: {
+              "company": string,
+"confirmation_email_sent": boolean,
+"created_at": string,
+"designation": string,
+"email": string,
+"event_id": string,
+"full_name": string,
+"id": string,
+"phone": string,
+"status": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "event_registrations"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
+"members_apply_change":
+{ Args: { "p_actor"?: string,"p_change": string,"p_note"?: string }; Returns: string
+                           },
+"members_claim_company_checks":
+{ Args: { "p_limit"?: number }; Returns: {
+              "company": string,"full_name": string,"id": string,"send_to": string
+            }[]
+                           },
+"members_decide_access":
+{ Args: { "p_actor": string,"p_approve": boolean,"p_member": string,"p_note": string }; Returns: undefined
+                           },
+"members_flag_duplicates":
+{ Args: { "p_member": string }; Returns: undefined
+                           },
+"members_linkedin_key":
+{ Args: { "p_url": string }; Returns: string
+                           },
+"members_phone_key":
+{ Args: { "p_phone": string }; Returns: string
+                           },
+"members_reject_change":
+{ Args: { "p_actor": string,"p_change": string,"p_note": string }; Returns: string
+                           },
+"members_request_change":
+{ Args: { "p_company"?: string,"p_designation"?: string,"p_email"?: string,"p_expires"?: string,"p_kind": string,"p_linkedin"?: string,"p_member": string,"p_note"?: string,"p_token_hash"?: string }; Returns: string
+                           },
 "rewards_adjust":
 { Args: { "p_actor": string,"p_key": string,"p_member": string,"p_points": number,"p_reason": string }; Returns: string
                            },
@@ -1131,7 +1253,7 @@ isOneToOne: false
 { Args: { "p_actor": string,"p_approve": boolean,"p_attendance": string }; Returns: string
                            },
 "rewards_delete_member":
-{ Args: { "p_email_hash": string,"p_member": string }; Returns: undefined
+{ Args: { "p_email_hash": string,"p_member": string,"p_other_hashes"?: (string)[] }; Returns: undefined
                            },
 "rewards_dispute_enquiry":
 { Args: { "p_inquiry": string,"p_member": string,"p_reason": string }; Returns: undefined

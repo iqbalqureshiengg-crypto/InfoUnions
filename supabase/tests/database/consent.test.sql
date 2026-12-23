@@ -76,7 +76,7 @@ select is((select count(*) from (
   union all select email from newsletter_subscribers union all select email from consent_records) x where lower(email) = 'a@acme.test'), 0::bigint, 'the address is gone everywhere');
 select is((select count(*) from contact_messages where email = 'b@beta.test') + (select count(*) from event_registrations where email = 'b@beta.test') + (select count(*) from vendor_inquiries where buyer_email = 'b@beta.test'), 3::bigint, 'other people''s records are untouched');
 select ok((select count(*) from consent_records, ids where member_id = a) >= 3, 'consent history stays, without the address');
-select throws_ok(format('select rewards_set_member_status(%L, %L, ''active'', ''reactivate please'')', a, boss), '23514', null, 'a deleted account can''t be switched on again') from ids;
+select throws_ok(format('select rewards_set_member_status(%L, %L, ''active'', ''reactivate please'')', a, boss), 'P0001', null, 'a deleted account can''t be switched on again') from ids;
 select throws_ok(format('select consent_set_marketing(%L, true, ''account'', ''x'')', a), 'P0001', null, 'or agree to anything') from ids;
 
 -- A reward that is already being paid

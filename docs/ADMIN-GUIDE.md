@@ -18,6 +18,10 @@ Sign in at **/admin/login**.
 
 Only contact people about events and offers if they said yes. Get the list from **Overview & Reports → People who agreed to be contacted**, fresh each time. See [PRIVACY.md](PRIVACY.md).
 
+## Approving members and job changes
+
+People who can't share an official email wait in **Reviews & Disputes**. See [MEMBERSHIP.md](MEMBERSHIP.md).
+
 ## Rewards
 
 See [REWARDS.md](REWARDS.md) for switching on and running the rewards programme.

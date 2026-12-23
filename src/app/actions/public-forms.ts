@@ -22,6 +22,7 @@ import {
   fieldErrors,
   formToObject,
   inquirySchema,
+  isWorkEmail,
   newsletterSchema,
   vendorApplicationSchema,
 } from "@/lib/validation";
@@ -69,6 +70,13 @@ export async function submitInquiry(_: FormState, formData: FormData): Promise<F
   const parsed = inquirySchema.safeParse(formToObject(formData));
   if (!parsed.success) return { ...VALIDATION, fieldErrors: fieldErrors(parsed.error) };
   const input = parsed.data;
+  if (!isWorkEmail(input.email)) {
+    // Members the team approved by hand have no official address to give.
+    const member = await getCurrentMember();
+    if (!(member?.approved_at && member.status === "active" && member.email === input.email)) {
+      return { ...VALIDATION, fieldErrors: { email: "Please use your official work email (not a personal address)." } };
+    }
+  }
   if (!isUuid(input.vendorId)) return { status: "error", message: "This vendor can't receive inquiries yet." };
 
   const db = createServiceClient();

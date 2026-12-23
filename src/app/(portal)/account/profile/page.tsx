@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Card, PageTitle, Progress } from "@/components/account/AccountUI";
 import { ActionForm, SelectField, SubmitButton, TextField } from "@/components/forms/FormKit";
 import { saveProfile } from "@/app/actions/member";
@@ -11,6 +12,7 @@ const opts = (list: readonly string[]) => list.map((v) => ({ value: v, label: v 
 
 export default async function Profile() {
   const member = await requireMember();
+  const movable = Boolean(member.company_confirmed_at); // false until the job-change migration has been run
   const [config, percent] = await Promise.all([getRewardsConfig(), getProfilePercent(member.id)]);
   const required = (config?.settings.profile_fields ?? []) as ProfileField[];
   const missing = PROFILE_FIELDS.filter((f) => required.includes(f.key) && !member[f.key]?.trim());
@@ -27,9 +29,9 @@ export default async function Profile() {
         <Card title="Your details">
           <div className="grid gap-5 sm:grid-cols-2">
             <TextField name="fullName" label="Full name" required defaultValue={member.full_name} autoComplete="name" />
-            <TextField name="email" label="Email" required defaultValue={member.email} disabled hint="Contact us to change your email." />
+            <TextField name="email" label="Email" required defaultValue={member.email} disabled hint={movable ? <>Change it under <Link href="/account/company" className="font-medium text-brand underline">Company &amp; email</Link>.</> : "Contact us to change your email."} />
             <TextField name="phone" type="tel" label="Phone number" defaultValue={member.phone ?? ""} autoComplete="tel" placeholder="+91" />
-            <TextField name="company" label="Company" defaultValue={member.company ?? ""} autoComplete="organization" />
+            <TextField name="company" label="Company" defaultValue={member.company ?? ""} autoComplete="organization" disabled={movable && Boolean(member.company)} hint={movable && member.company ? <>Moved? <Link href="/account/company" className="font-medium text-brand underline">Change your company</Link>.</> : undefined} />
             <TextField name="designation" label="Designation" defaultValue={member.designation ?? ""} autoComplete="organization-title" />
             <SelectField name="leadershipRole" label="Role" defaultValue={member.leadership_role ?? ""} options={opts(MEMBER_ROLES)} />
             <SelectField name="industry" label="Industry" defaultValue={member.industry ?? ""} options={opts(INDUSTRIES)} />

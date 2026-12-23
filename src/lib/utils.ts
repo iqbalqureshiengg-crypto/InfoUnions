@@ -95,3 +95,15 @@ export function firstParam(value: string | string[] | undefined) {
 export function sanitizeSearchTerm(term: string | undefined | null) {
   return (term ?? "").replace(/[\\%_,()"*:.]/g, " ").replace(/\s+/g, " ").trim().slice(0, 100);
 }
+
+/** Personal email providers. Inquiries and vendor applications need an official work email. */
+const FREE_EMAIL_DOMAINS = new Set([
+  "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.in", "yahoo.in", "hotmail.com", "outlook.com",
+  "live.com", "msn.com", "aol.com", "icloud.com", "me.com", "mail.com", "gmx.com", "proton.me",
+  "protonmail.com", "rediffmail.com", "yandex.com", "zoho.com",
+]);
+
+export function isWorkEmail(email: string) {
+  const domain = email.split("@")[1]?.toLowerCase() ?? "";
+  return Boolean(domain) && !FREE_EMAIL_DOMAINS.has(domain);
+}

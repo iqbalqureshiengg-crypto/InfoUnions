@@ -3,7 +3,7 @@ import { AdminHeader, FilterBar, filterInput, StatusPill, Table, Td } from "@/co
 import { Pagination } from "@/components/ui/Pagination";
 import { queryMembers } from "@/lib/admin/rewards";
 import { requireAdminPage } from "@/lib/auth";
-import { points } from "@/lib/rewards/config";
+import { points, verifiedBy } from "@/lib/rewards/config";
 import { firstParam, formatDate, toInt } from "@/lib/utils";
 
 export const metadata = { title: "Members" };
@@ -19,10 +19,10 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
       <FilterBar action="/admin/rewards/members">
         <label className="text-xs font-semibold text-muted">Search<br /><input name="q" defaultValue={f.q} placeholder="Name, email, company" className={`${filterInput} w-64`} /></label>
         <label className="text-xs font-semibold text-muted">Status<br />
-          <select name="status" defaultValue={f.status ?? ""} className={filterInput}><option value="">All</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="contactable">Agreed to be contacted</option><option value="unverified">Email not confirmed</option><option value="deleted">Deleted</option></select>
+          <select name="status" defaultValue={f.status ?? ""} className={filterInput}><option value="">All</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="contactable">Agreed to be contacted</option><option value="unverified">Email not confirmed</option><option value="waiting">Waiting for approval</option><option value="manual">Manually approved</option><option value="check">Asked if they moved, no answer</option><option value="deleted">Deleted</option></select>
         </label>
       </FilterBar>
-      <Table head={["Member", "Company", "Joined", "Available", "Earned", "May contact", "Status"]} empty={!r.rows.length}>
+      <Table head={["Member", "Company", "Joined", "Available", "Earned", "May contact", "Verified by", "Status"]} empty={!r.rows.length}>
         {r.rows.map((m) => {
           const flags = m.flags.filter((x) => x.status === "open").length;
           return (
@@ -33,7 +33,8 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
               <Td className="font-semibold tabular-nums">{points(m.wallet?.available)}</Td>
               <Td className="tabular-nums">{points(m.wallet?.earned)}</Td>
               <Td className="text-xs">{m.marketing_consent === null ? "Not asked" : m.marketing_consent ? "Yes" : "No"}</Td>
-              <Td><div className="flex flex-wrap gap-1.5">{m.status === "deleted" ? <StatusPill status="archived" label="Deleted" /> : m.status === "suspended" ? <StatusPill status="suspended" /> : m.email_verified_at ? <StatusPill status="approved" label="Active" /> : <StatusPill status="draft" label="Not confirmed" />}{flags > 0 && <StatusPill status="new" label={`${flags} to review`} />}</div></Td>
+              <Td className="text-xs">{m.email_verified_at ? verifiedBy(m) : ""}</Td>
+              <Td><div className="flex flex-wrap gap-1.5">{m.status === "pending" && m.email_verified_at ? <StatusPill status="new" label="Waiting" /> : m.status === "rejected" ? <StatusPill status="rejected" label="Declined" /> : m.status === "deleted" ? <StatusPill status="archived" label="Deleted" /> : m.status === "suspended" ? <StatusPill status="suspended" /> : m.email_verified_at ? <StatusPill status="approved" label="Active" /> : <StatusPill status="draft" label="Not confirmed" />}{flags > 0 && <StatusPill status="new" label={`${flags} to review`} />}</div></Td>
             </tr>
           );
         })}

@@ -33,13 +33,13 @@ export async function isProgrammeOn() {
 }
 
 type Functions = Database["public"]["Functions"];
-export type RewardsFunction = Extract<keyof Functions, `rewards_${string}`>;
+export type RewardsFunction = Extract<keyof Functions, `rewards_${string}` | `members_${string}`>;
 /** Generated types don't know that database arguments may be null. */
 type Nullable<T> = { [K in keyof T]: T[K] | null };
 type Result<F extends RewardsFunction> = { ok: true; data: Functions[F]["Returns"] } | { ok: false; message: string };
 
 /**
- * Calls one of the rewards_* database functions, which hold all reward logic.
+ * Calls one of the rewards_* or members_* database functions, which hold all reward and membership logic.
  * Errors raised on purpose (code P0001) are written for people and passed on;
  * anything else is logged and replaced with a general message.
  */
