@@ -20,12 +20,12 @@ export const CONSENT = {
   community: `I agree that ${BRAND.name} may store my details to review this application and contact me. See our ${PRIVACY}.`,
   contact: `I agree that ${BRAND.name} may store my details to respond to this message. See our ${PRIVACY}.`,
   newsletter: `By subscribing you agree to receive ${BRAND.name} news and event updates by email. You can [unsubscribe](/unsubscribe) at any time. See our ${PRIVACY}.`,
-  unsubscribe: `Stop the ${BRAND.name} newsletter, and calls, emails and messages about events, offers and vendor services.`,
+  unsubscribe: `Stop the ${BRAND.name} newsletter, and calls, emails and messages about events, community activities, offers and vendor services.`,
 } as const;
 
 /** The one permission that is optional. Members answer yes or no; nothing is selected for them. */
 export const MARKETING = {
-  question: `May ${BRAND.name} contact you about events, offers and vendor services?`,
+  question: `May ${BRAND.name} invite you to exclusive CXO events, and tell you about community activities, offers and vendor services?`,
   detail: `We would use your name, email address and phone number to email, call or message you. You can have an account either way, and change your answer at any time in your account under Privacy. We'll still send messages you need, such as about your account or an event you've registered for. See our ${PRIVACY}.`,
   yes: "Yes, contact me",
   no: "No, please don't",

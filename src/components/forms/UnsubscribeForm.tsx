@@ -10,7 +10,7 @@ export function UnsubscribeForm() {
       className="space-y-5"
       success={() => (
         <SuccessPanel title="You're unsubscribed">
-          <p>If we had this address, we&apos;ve taken it off our newsletter and stopped contact about events, offers and vendor services.</p>
+          <p>If we had this address, we&apos;ve taken it off our newsletter and stopped contact about events, community activities, offers and vendor services.</p>
           <p className="mt-2 text-muted">You may still get messages about something you asked for, such as an event you registered for.</p>
         </SuccessPanel>
       )}

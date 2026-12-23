@@ -18,7 +18,7 @@ We collect only what you give us, plus a record of what you do in your member ac
 - **Subscribe to the newsletter.** We collect: email address. We use it to send you ${BRAND.name} news and event updates.
 - **Send us a message.** We collect: the details in the form. We use it to reply to you.
 
-## Calls and messages about events, offers and vendor services
+## Calls and messages about events, community activities, offers and vendor services
 
 When you create an account we ask whether we may contact you about these by phone, email or message. You choose yes or no, and you can have an account either way. We contact you about them only if you say yes.
 

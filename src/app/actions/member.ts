@@ -202,7 +202,7 @@ export async function saveMarketingConsent(_: FormState, fd: FormData): Promise<
     if (!answer.success) return { status: "error", fieldErrors: { marketing: answer.error.issues[0].message } };
     if (!(await setMarketingConsent(member.id, answer.data, "account"))) return { status: "error", message: "Your answer couldn't be saved. Please try again." };
     refresh();
-    return { status: "success", message: answer.data ? "Saved. We may contact you about events, offers and vendor services." : "Saved. We won't contact you about events, offers or vendor services, and you're off the newsletter." };
+    return { status: "success", message: answer.data ? "Saved. We may contact you about events, community activities, offers and vendor services." : "Saved. We won't contact you about events, offers or vendor services, and you're off the newsletter." };
   }, true);
 }
 
