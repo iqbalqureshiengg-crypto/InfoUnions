@@ -1,12 +1,15 @@
 import * as THREE from "three";
 import { SYMBOL_U_PATH } from "@/components/brand/symbol";
+import { REWARDS } from "@/lib/rewards/config";
 import { clamp, createRandom } from "./math";
 
 /**
- * Points of light that form the brand symbol, a globe, a number or a wave, and
+ * Points of light that form the brand symbol, a globe, a number, the member card or a wave, and
  * flow from one shape to the next. The movement runs on the graphics chip.
  */
 type Shape = { positions: Float32Array; colours: Float32Array };
+/** Where a shape stands: moved by x and y, then sized. */
+type Place = { x: number; y: number; scale: number };
 type Dot = [position: [number, number, number], colour: number[]];
 
 const RED = [1, 0.085, 0.03];
@@ -17,7 +20,7 @@ const times = (a: number[], k: number) => a.map((x) => x * k);
 
 export type Particles = ReturnType<typeof createParticles>;
 
-export function createParticles({ small, headingFont }: { small: boolean; headingFont: string }) {
+export function createParticles({ small, headingFont, displayFont }: { small: boolean; headingFont: string; displayFont: string }) {
   const count = small ? 13000 : 44000;
   const random = createRandom();
   const scene = new THREE.Scene();
@@ -148,8 +151,93 @@ export function createParticles({ small, headingFont }: { small: boolean; headin
     });
   };
 
+  /** The member card from the page, one unit wide, so the dots can land exactly on the real card. */
+  const card = () => {
+    const [width, height] = [960, 605];
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    const context = canvas.getContext("2d", { willReadFrequently: true })!;
+    /** The places covered by one part of the drawing. */
+    const part = (draw: () => void) => {
+      context.clearRect(0, 0, width, height);
+      context.save();
+      draw();
+      context.restore();
+      const { data } = context.getImageData(0, 0, width, height);
+      const list: number[] = [];
+      for (let y = 0; y < height; y += 2) for (let x = 0; x < width; x += 2) if (data[(y * width + x) * 4 + 3] > 128) list.push(x, y);
+      return list;
+    };
+    const coin = [768, 413] as const;
+    const symbolAt = () => context.setTransform(1.02, 0, 0, 1.02, coin[0] - 41, coin[1] - 55);
+    const parts: Array<{ share: number; list: number[]; colour: () => number[] }> = [
+      {
+        share: 0.26,
+        list: part(() => {
+          context.lineWidth = 5;
+          context.beginPath();
+          context.moveTo(480, 3);
+          context.arcTo(957, 3, 957, 302, 46);
+          context.arcTo(957, 602, 480, 602, 46);
+          context.arcTo(3, 602, 3, 302, 46);
+          context.arcTo(3, 3, 480, 3, 46);
+          context.closePath();
+          context.stroke();
+        }),
+        colour: () => blend(WHITE, HOT, random() * 0.7),
+      },
+      {
+        share: 0.2,
+        list: part(() => {
+          context.lineWidth = 27;
+          context.beginPath();
+          context.arc(...coin, 113, 0, 7);
+          context.stroke();
+        }),
+        colour: () => times(blend(RED, HOT, random() * 0.6), 0.8),
+      },
+      { share: 0.13, list: part(() => (symbolAt(), context.fill(new Path2D(SYMBOL_U_PATH)))), colour: () => times(WHITE, 0.7) },
+      { share: 0.03, list: part(() => (symbolAt(), context.fillRect(0, 0, 20, 20))), colour: () => RED },
+      {
+        share: 0.15,
+        list: part(() => {
+          const [first, second] = REWARDS.wordmark;
+          context.font = `400 60px ${displayFont}, sans-serif`;
+          context.fillText(first, 64, 118);
+          const start = 64 + context.measureText(first).width;
+          context.font = `700 60px ${displayFont}, sans-serif`;
+          context.fillText(second, start, 118);
+        }),
+        colour: () => times(WHITE, 0.75),
+      },
+      { share: 0.13, list: part(() => context.fillRect(6, 6, 948, 593)), colour: () => times(blend(RED, HOT, random()), 0.4) },
+    ].filter((p) => p.list.length);
+    const [cos, sin] = [Math.cos(Math.PI / 60), Math.sin(Math.PI / 60)]; // The card leans by 3 degrees.
+    return make((i) => {
+      let left = ((i * 7919) % count) / count;
+      const found = parts.find((p) => (left -= p.share) < 0);
+      let [x, y, z] = [0, 0, 0];
+      let colour: number[];
+      if (found) {
+        const j = Math.floor((random() * found.list.length) / 2) * 2;
+        x = (found.list[j] + random() * 2) / width - 0.5;
+        y = (height / 2 - found.list[j + 1] - random() * 2) / width;
+        z = (random() - 0.5) * 0.02;
+        colour = found.colour();
+      } else {
+        // The rest keeps glittering around the card.
+        const a = random() * 6.283;
+        const r = 1 + random() * random() * 0.5;
+        [x, y, z] = [Math.cos(a) * 0.6 * r, Math.sin(a) * 0.42 * r, (random() - 0.5) * 0.3];
+        colour = times(blend(HOT, WHITE, random()), 0.8);
+      }
+      return [[x * cos - y * sin, x * sin + y * cos, z], colour];
+    });
+  };
+
   const cache = new Map<string, Shape>();
-  /** "symbol", "globe", "wave" or "date:22". */
+  /** "symbol", "globe", "wave", "card" or "date:22". */
   const shape = (key: string): Shape => {
     let found = cache.get(key);
     if (!found) {
@@ -158,6 +246,7 @@ export function createParticles({ small, headingFont }: { small: boolean; headin
         kind === "symbol" ? symbol()
         : kind === "globe" ? globe()
         : kind === "wave" ? wave()
+        : kind === "card" ? card()
         : text(value, small ? 1.9 : 2.7, small ? 3.6 : 6);
       cache.set(key, found);
     }
@@ -186,6 +275,9 @@ export function createParticles({ small, headingFont }: { small: boolean; headin
     aspect: { value: 1 },
     dotSize: { value: 1 },
     swell: { value: 0 },
+    reflection: { value: 1 },
+    placeFrom: { value: new THREE.Vector3(0, 0, 1) },
+    placeTo: { value: new THREE.Vector3(0, 0, 1) },
   };
   const material = (mirrored: boolean) =>
     new THREE.ShaderMaterial({
@@ -197,14 +289,15 @@ export function createParticles({ small, headingFont }: { small: boolean; headin
       vertexShader: /* glsl */ `
         attribute vec3 positionTo, colourFrom, colourTo;
         attribute float seed;
-        uniform float progress, time, burst, aspect, dotSize, swell;
+        uniform float progress, time, burst, aspect, dotSize, swell, reflection;
         uniform vec2 pointer;
+        uniform vec3 placeFrom, placeTo;
         varying vec3 vColour;
         varying float vAlpha;
         void main() {
           float k = clamp(progress * 1.7 - seed * .7, 0., 1.);
           k = k * k * (3. - 2. * k);
-          vec3 p = mix(position, positionTo, k);
+          vec3 p = mix(position * placeFrom.z + vec3(placeFrom.xy, 0.), positionTo * placeTo.z + vec3(placeTo.xy, 0.), k);
           // Swirl outwards while changing shape, and always drift a little.
           float s = sin(k * 3.14159);
           float h = seed * 97.;
@@ -224,7 +317,7 @@ export function createParticles({ small, headingFont }: { small: boolean; headin
           gl_Position = q;
           gl_PointSize = clamp(dotSize * (${small ? "1.1" : ".8"} + 1.9 * pow(fract(h * 5.3), 5.)) / q.w, 1., 14.);
           vColour = mix(colourFrom, colourTo, k) * (1. + near * 1.3 + s * .5);
-          vAlpha = ${mirrored ? ".2 * smoothstep(-5.2, -2.3, w.y)" : "1."} * (.72 + .28 * sin(time * 2. + h * 6.));
+          vAlpha = ${mirrored ? ".2 * reflection * smoothstep(-5.2, -2.3, w.y)" : "1."} * (.72 + .28 * sin(time * 2. + h * 6.));
         }`,
       fragmentShader: /* glsl */ `
         uniform float visible;
@@ -287,30 +380,43 @@ export function createParticles({ small, headingFont }: { small: boolean; headin
   const morphTo = (key: string, instantly: boolean) => {
     if (key === current) return;
     const next = shape(key);
+    const [placeFrom, placeTo] = [uniforms.placeFrom.value, uniforms.placeTo.value];
     if (!current || progress >= 1) {
       const start = current ? shape(current) : next;
       from.set(start.positions);
       colourFrom.set(start.colours);
+      placeFrom.copy(placeTo);
     } else {
       // Interrupted half-way: carry on from wherever each dot is now.
-      const lists = [[from, to], [colourFrom, colourTo]] as const;
       for (let i = 0; i < count; i++) {
         let e = clamp(progress * 1.7 - seeds[i] * 0.7);
         e = e * e * (3 - 2 * e);
-        for (const [a, b] of lists)
-          for (let j = i * 3; j < i * 3 + 3; j++) (a.array as Float32Array)[j] += (b.array[j] - a.array[j]) * e;
+        for (let axis = 0; axis < 3; axis++) {
+          const j = i * 3 + axis;
+          const [moveFrom, moveTo] = axis < 2 ? [placeFrom.getComponent(axis), placeTo.getComponent(axis)] : [0, 0];
+          const start = from.array[j] * placeFrom.z + moveFrom;
+          (from.array as Float32Array)[j] = start + (to.array[j] * placeTo.z + moveTo - start) * e;
+          (colourFrom.array as Float32Array)[j] += (colourTo.array[j] - colourFrom.array[j]) * e;
+        }
       }
+      placeFrom.set(0, 0, 1);
     }
+    placeTo.set(0, 0, 1);
     to.set(next.positions);
     colourTo.set(next.colours);
     for (const a of [from, to, colourFrom, colourTo]) a.needsUpdate = true;
     progress = current && !instantly ? 0 : 1;
     current = key;
   };
-  const advance = (ms: number) => {
-    progress = Math.min(1, progress + ms / 1700);
+  /** Move on by `ms`, but no further than `target`, so scrolling can also hold a shape half-way or undo it. */
+  const advance = (ms: number, target = 1) => {
+    const step = ms / 1700;
+    progress += clamp(target - progress, -step, step);
     uniforms.progress.value = progress;
+    return progress;
   };
+  /** Put the current shape somewhere else in the picture. */
+  const place = ({ x, y, scale }: Place) => void uniforms.placeTo.value.set(x, y, scale);
 
-  return { scene, camera, group, uniforms, morphTo, advance, prepare: (key: string) => void shape(key) };
+  return { scene, camera, group, uniforms, morphTo, advance, place, prepare: (key: string) => void shape(key) };
 }

@@ -191,16 +191,18 @@ export function HomeScene({ hero, categories, events, points, articles, join }: 
 
       {points && (
         <section id="scene-points" data-section="points" className={styles.points}>
-          <div>
-            {points.wordmark}
-            <h2>Get rewarded for taking part</h2>
-            <p className={styles.lead}>{points.text}</p>
-            <div className={styles.buttons}>
-              <Link className={styles.button} href="/account/register">Start earning</Link>
-              <Link className={cn(styles.button, styles.light)} href="/rewards">How it works</Link>
+          <div className={styles.sticky}>
+            <div>
+              {points.wordmark}
+              <h2>Get rewarded for taking part</h2>
+              <p className={styles.lead}>{points.text}</p>
+              <div className={styles.buttons}>
+                <Link className={styles.button} href="/account/register">Start earning</Link>
+                <Link className={cn(styles.button, styles.light)} href="/rewards">How it works</Link>
+              </div>
             </div>
+            {points.card}
           </div>
-          {points.card}
         </section>
       )}
 

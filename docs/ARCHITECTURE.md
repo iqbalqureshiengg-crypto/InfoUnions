@@ -48,6 +48,7 @@ scripts/               create-admin, generate-seed
 
 - The homepage is ordinary HTML that Google and screen readers can read. `components/home/scene/` draws the moving picture behind it with three.js, which is only downloaded on the homepage, after the page has appeared.
 - `HomeScene.tsx` is the page, `stage.ts` links scrolling to the picture, `particles.ts` draws the points of light, `wall.ts` the marketplace wall and `person.ts` the person. Pictures are in `/public/scene`. The person is computer-generated from public-domain (CC0) MakeHuman data. No real person, event or customer is shown.
+- In the InfoPoints part the points of light land on the real `MemberCardVisual`, found by its `data-member-card` attribute. If that card's layout changes, update `card()` in `particles.ts` to match.
 - Events, articles, categories, points and the main text all come from the database. The headline and texts are edited in Admin → Settings.
 - Without 3D support the page shows a still picture. Visitors who ask their device for less motion get a calmer version, and everyone can pause it.
 - three.js is pinned to 0.128. Newer versions calculate light and colour differently, so upgrading means adjusting the look by eye.
