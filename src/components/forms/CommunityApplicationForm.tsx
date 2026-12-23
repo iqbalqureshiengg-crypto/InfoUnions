@@ -2,7 +2,9 @@
 
 import { submitCommunityApplication } from "@/app/actions/public-forms";
 import { COMMUNITY_INTERESTS, LEADERSHIP_ROLES } from "@/lib/constants";
-import { ActionForm, CheckboxField, CheckboxGroupField, SelectField, SubmitButton, SuccessPanel, TextAreaField, TextField } from "./FormKit";
+import { ConsentField } from "@/components/forms/ConsentFields";
+import { CONSENT } from "@/lib/consent";
+import { ActionForm, CheckboxGroupField, SelectField, SubmitButton, SuccessPanel, TextAreaField, TextField } from "./FormKit";
 
 export function CommunityApplicationForm() {
   return (
@@ -27,15 +29,7 @@ export function CommunityApplicationForm() {
       </div>
       <CheckboxGroupField name="interests" label="Areas of interest" options={COMMUNITY_INTERESTS.map((i) => ({ value: i, label: i }))} columns={2} />
       <TextAreaField name="message" label="Anything you'd like to share?" rows={3} />
-      <CheckboxField
-        name="consent"
-        label={
-          <>
-            I agree that InfoUnions may store my details to review this application and contact me. See our{" "}
-            <a href="/privacy" target="_blank" className="font-medium text-brand underline">Privacy Policy</a>.
-          </>
-        }
-      />
+      <ConsentField text={CONSENT.community} />
       <SubmitButton pendingLabel="Submitting…">Apply to Join</SubmitButton>
     </ActionForm>
   );

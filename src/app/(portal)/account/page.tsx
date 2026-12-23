@@ -3,6 +3,7 @@ import { ArrowRight, CalendarDays, Check, Clock, Coins, Gift, HelpCircle } from 
 import { Card, Empty, Stat, Status } from "@/components/account/AccountUI";
 import { BalanceCard } from "@/components/account/BalanceCard";
 import { EarnCards } from "@/components/account/EarnCards";
+import { MarketingForm } from "@/components/account/PrivacyForms";
 import { TransactionList } from "@/components/account/TransactionList";
 import { Notice } from "@/components/ui/EmptyState";
 import { getUpcomingEvents } from "@/lib/data/events";
@@ -32,6 +33,9 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   return (
     <div className="space-y-8">
       {welcome && <Notice tone="success"><strong>Welcome to {REWARDS.programme}.</strong> Your account is ready.{percent < 100 && <> Next, <Link href="/account/profile" className="font-semibold text-brand">complete your profile</Link>.</>}</Notice>}
+
+      {/* Members from before this question existed. undefined = the consent migration hasn't been run yet. */}
+      {member.marketing_consent === null && <Card title="One question for you"><MarketingForm answer={null} /></Card>}
 
       <BalanceCard as="h1" name={member.full_name} available={wallet.available} goal={goal} redemptionsOpen={Boolean(config?.settings.redemptions_open)} />
 

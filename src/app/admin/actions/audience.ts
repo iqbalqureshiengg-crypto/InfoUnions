@@ -25,9 +25,10 @@ export async function updateMessageStatus(id: string, fd: FormData) {
   redirect("/admin/messages");
 }
 
-export async function setSubscriberStatus(id: string, subscribed: boolean) {
+/** One way only: someone who left the newsletter has to subscribe again themselves. */
+export async function unsubscribeSubscriber(id: string) {
   await adminAction("newsletter", async ({ db }) => {
-    await db.from("newsletter_subscribers").update({ status: subscribed ? "subscribed" : "unsubscribed" }).eq("id", id);
+    await db.from("newsletter_subscribers").update({ status: "unsubscribed" }).eq("id", id);
     return { status: "success" };
   });
   redirect("/admin/newsletter");

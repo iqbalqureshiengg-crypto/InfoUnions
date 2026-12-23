@@ -2,7 +2,9 @@
 
 import { sendContactMessage } from "@/app/actions/public-forms";
 import { CONTACT_KINDS } from "@/lib/constants";
-import { ActionForm, CheckboxField, SelectField, SubmitButton, SuccessPanel, TextAreaField, TextField } from "./FormKit";
+import { ConsentField } from "@/components/forms/ConsentFields";
+import { CONSENT } from "@/lib/consent";
+import { ActionForm, SelectField, SubmitButton, SuccessPanel, TextAreaField, TextField } from "./FormKit";
 
 export function ContactForm({ defaultKind = "general", kinds = CONTACT_KINDS }: { defaultKind?: string; kinds?: ReadonlyArray<{ value: string; label: string }> }) {
   return (
@@ -25,15 +27,7 @@ export function ContactForm({ defaultKind = "general", kinds = CONTACT_KINDS }: 
         <TextField name="subject" label="Subject" />
       </div>
       <TextAreaField name="message" label="Message" required rows={5} />
-      <CheckboxField
-        name="consent"
-        label={
-          <>
-            I agree that InfoUnions may store my details to respond to this message. See our{" "}
-            <a href="/privacy" target="_blank" className="font-medium text-brand underline">Privacy Policy</a>.
-          </>
-        }
-      />
+      <ConsentField text={CONSENT.contact} />
       <SubmitButton pendingLabel="Sending…">Send Message</SubmitButton>
     </ActionForm>
   );

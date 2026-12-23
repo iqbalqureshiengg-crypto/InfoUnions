@@ -35,10 +35,12 @@ export async function queryMembers(f: MemberFilters, all = false) {
   const size = 25;
   const page = Math.max(1, f.page ?? 1);
   let q = db.from("members")
-    .select("id, full_name, email, phone, company, designation, status, email_verified_at, created_at, wallet:member_wallets(available, earned, redeemed, reversed, expired), flags:reward_flags(status)", { count: "exact" })
+    .select("id, full_name, email, phone, company, designation, status, email_verified_at, marketing_consent, created_at, wallet:member_wallets(available, earned, redeemed, reversed, expired), flags:reward_flags(status)", { count: "exact" })
     .order("created_at", { ascending: false });
   if (f.status === "active" || f.status === "suspended") q = q.eq("status", f.status);
+  if (f.status === "contactable") q = q.eq("status", "active").eq("marketing_consent", true).not("email_verified_at", "is", null);
   if (f.status === "unverified") q = q.is("email_verified_at", null);
+  q = f.status === "deleted" ? q.eq("status", "deleted") : q.neq("status", "deleted");
   const term = sanitizeSearchTerm(f.q);
   if (term) q = q.or(`full_name.ilike.%${term}%,email.ilike.%${term}%,company.ilike.%${term}%`);
   const { data, count, error } = await (all ? q.limit(10000) : q.range((page - 1) * size, page * size - 1));

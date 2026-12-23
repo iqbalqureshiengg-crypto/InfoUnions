@@ -14,6 +14,10 @@ Sign in at **/admin/login**.
 - **Team & Roles** — add colleagues and choose their role.
 
 
+## Calling and emailing members
+
+Only contact people about events and offers if they said yes. Get the list from **Overview & Reports → People who agreed to be contacted**, fresh each time. See [PRIVACY.md](PRIVACY.md).
+
 ## Rewards
 
 See [REWARDS.md](REWARDS.md) for switching on and running the rewards programme.

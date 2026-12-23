@@ -5,6 +5,7 @@
  * that touches points or decisions goes through a rewards_* database function,
  * which applies the rules and writes the activity log.
  */
+import { tellBuyerDetailsShared } from "@/lib/admin/sharing";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { adminAction, bool, isUuid, istToIso, optStr, revalidatePublic, str, uploadImage } from "@/lib/admin/helpers";
@@ -185,6 +186,18 @@ export async function setMemberStatus(memberId: string, status: "active" | "susp
   return run("rewards", "rewards_set_member_status", (a) => ({ p_member: memberId, p_actor: a.id, p_status: status, p_reason: str(fd, "reason") }), status === "active" ? "Account reactivated." : "Account suspended.");
 }
 
+/** For someone who asks by phone or email. The team can only stop contact, never agree for a member. */
+export async function stopContactingMember(memberId: string, _: FormState, fd: FormData): Promise<FormState> {
+  return adminAction("rewards", async ({ admin }) => {
+    const reason = str(fd, "reason");
+    if (reason.length < 5) return err(FIX, { reason: "Say how and when they asked." });
+    const { error } = await createServiceClient().rpc("consent_set_marketing", { p_member: memberId, p_granted: false, p_source: "team", p_notice: reason, p_staff: admin.id });
+    if (error) return err("That couldn't be saved. Please try again.");
+    revalidatePath("/admin/rewards", "layout");
+    return ok("Saved. This member is off the contact list and the newsletter.");
+  });
+}
+
 // ---------------------------------------------------------------------------
 // Reviews and disputes
 // ---------------------------------------------------------------------------
@@ -214,8 +227,9 @@ export async function releaseEnquiry(inquiryId: string, _: FormState): Promise<F
       to: contacts.map((c) => c.email),
       ...accountNotice({ subject: `New enquiry ${e.inquiry?.reference}`, heading: "You have a new enquiry", intro: `A member of the ${BRAND.name} community has sent you an enquiry. Open the vendor portal to read it and confirm whether it is genuine.`, cta: { label: "Open vendor portal", href: `${siteUrl}/vendor-portal` } }),
     });
+    const told = await tellBuyerDetailsShared(inquiryId);
     revalidatePath("/admin", "layout");
-    return ok(sent.ok ? "The vendor can now see this enquiry and has been emailed." : `The vendor can now see this enquiry in the portal. The email to them ${describeEmailResult(sent)}.`);
+    return ok((sent.ok ? "The vendor can now see this enquiry and has been emailed." : `The vendor can now see this enquiry in the portal. The email to them ${describeEmailResult(sent)}.`) + told);
   });
 }
 export async function reviewReferral(id: string, _: FormState, fd: FormData): Promise<FormState> {

@@ -49,6 +49,7 @@ scripts/               create-admin, generate-seed
 | Database (Row Level Security) | Visitors can only read published articles/events, approved vendors, active categories and settings. Leads, registrations, applications, subscribers, messages and vendor private emails are readable only by signed-in team members with the right role. Visitors have no insert/update/delete rights at all. |
 | Server | Every admin page, action and export re-checks the user's role (`src/lib/auth.ts`). Public forms are validated with zod. |
 | Rewards | Points are calculated only in database functions that the browser and signed-in members can't call. The points ledger and activity log can't be edited. Bank details are encrypted, and each view is logged. |
+| Consent | Every form saves the exact wording agreed to in `consent_records`, which can't be edited. See PRIVACY.md. |
 | Secrets | The Supabase secret key is only used in server-only files (`import "server-only"` makes accidental use in the browser a build error). |
 | Spam | Hidden honeypot field, minimum fill time, per-visitor rate limits stored in the database (IP addresses are hashed). |
 | Files | Uploads limited to PNG/JPG/WebP(/AVIF) by type and file signature, size-capped; SVG uploads refused. Vendor-application logos go to a private bucket until approved. |
@@ -65,7 +66,7 @@ scripts/               create-admin, generate-seed
 
 ## Data model
 
-`admin_users`, `site_settings`, `article_categories`, `articles`, `events`, `event_registrations`, `vendor_categories`, `vendors`, `vendor_private`, `vendor_category_links`, `vendor_solutions`, `vendor_submissions`, `vendor_inquiries`, `inquiry_notes`, `inquiry_events`, `community_applications`, `newsletter_subscribers`, `contact_messages`, `rate_limit_events`. Rewards: `reward_settings`, `reward_activities`, `redemption_options`, `members`, `vendor_users`, `member_wallets`, `reward_transactions`, `event_reward_rules`, `event_attendance`, `reward_search_events`, `enquiry_rewards`, `vendor_meetings`, `quizzes`, `quiz_questions`, `quiz_attempts`, `quiz_winners`, `referrals`, `reward_badges`, `member_badges`, `redemption_requests`, `redemption_payout_details`, `gift_items`, `gift_fulfilments`, `sponsors`, `reward_campaigns`, `reward_flags`, `reward_audit_logs`. Users/logins live in Supabase Auth (`auth.users`).
+`admin_users`, `site_settings`, `article_categories`, `articles`, `events`, `event_registrations`, `vendor_categories`, `vendors`, `vendor_private`, `vendor_category_links`, `vendor_solutions`, `vendor_submissions`, `vendor_inquiries`, `inquiry_notes`, `inquiry_events`, `community_applications`, `newsletter_subscribers`, `contact_messages`, `rate_limit_events`. Rewards: `reward_settings`, `reward_activities`, `redemption_options`, `members`, `vendor_users`, `member_wallets`, `reward_transactions`, `event_reward_rules`, `event_attendance`, `reward_search_events`, `enquiry_rewards`, `vendor_meetings`, `quizzes`, `quiz_questions`, `quiz_attempts`, `quiz_winners`, `referrals`, `reward_badges`, `member_badges`, `redemption_requests`, `redemption_payout_details`, `gift_items`, `gift_fulfilments`, `sponsors`, `reward_campaigns`, `reward_flags`, `reward_audit_logs`. Privacy: `consent_records`. Users/logins live in Supabase Auth (`auth.users`).
 
 ## Future roadmap — how the architecture supports it (not built yet)
 

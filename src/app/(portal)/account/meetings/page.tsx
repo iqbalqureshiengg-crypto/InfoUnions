@@ -1,6 +1,8 @@
 import { Card, Empty, PageTitle, Status } from "@/components/account/AccountUI";
 import { CancelMeetingForm, ConfirmMeetingForm } from "@/components/account/MeetingForms";
-import { ActionForm, CheckboxField, SelectField, SubmitButton, TextAreaField, TextField } from "@/components/forms/FormKit";
+import { ConsentField } from "@/components/forms/ConsentFields";
+import { CONSENT } from "@/lib/consent";
+import { ActionForm, SelectField, SubmitButton, TextAreaField, TextField } from "@/components/forms/FormKit";
 import { cancelMeeting, confirmMeeting, requestMeeting } from "@/app/actions/member";
 import { requireMember } from "@/lib/member-auth";
 import { MEETING_STATUS, meetingStatus, outcomeText, points } from "@/lib/rewards/config";
@@ -62,7 +64,7 @@ export default async function Meetings() {
             <TextField name="topic" label="Topic" required placeholder="e.g. Cloud security assessment" maxLength={160} />
             <TextAreaField name="agenda" label="What you'd like to discuss" required rows={4} />
             <TextField name="preferredTimes" label="Preferred days and times" placeholder="e.g. Weekday afternoons next week" maxLength={300} />
-            <CheckboxField name="consent" label="I agree to share my name, designation, company, email and phone number with this vendor so they can arrange the meeting." />
+            <ConsentField text={CONSENT.meeting} />
             <SubmitButton pendingLabel="Sending…">Send request</SubmitButton>
           </ActionForm>
         ) : <Empty>No vendors are taking meeting requests yet. You can send an enquiry from any vendor&apos;s profile.</Empty>}

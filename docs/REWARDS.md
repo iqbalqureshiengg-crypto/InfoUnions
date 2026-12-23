@@ -28,7 +28,7 @@ The website doesn't decide these. Please get advice before opening redemptions:
 - how to account for points that members haven't redeemed
 - the programme terms (`/rewards/terms` shows a draft, marked as a draft)
 - expiry, processing times, and notice if the programme changes or ends
-- data protection (DPDP Act, 2023), including how long to keep rewards records
+- data protection (DPDP Act, 2023), including how long to keep rewards records (see PRIVACY.md)
 
 ## 3. Who can do what
 
@@ -59,6 +59,8 @@ Online, paste the email and minutes columns from your webinar tool.
 **Unusual activity.** Look-alike referrals, automated searches and copied enquiries go to **Reviews & Disputes**. A member with an open flag can't redeem until someone decides.
 
 **Expiry.** Off by default. If you set a period, run *Expire old points* from Rules & Settings. It doesn't run on its own.
+
+**Deleted accounts.** A member can delete their own account. Unapproved requests are cancelled and unused points are given up; the ledger keeps the entries without a name. An approved request has to be completed or rejected first. See PRIVACY.md.
 
 **Reports.** Overview & Reports shows points issued, redeemed and outstanding, activity, sponsors and funding, and exports CSV files that open in Excel.
 

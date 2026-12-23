@@ -3,6 +3,9 @@
 /** Everything a signed-in member can do. Reward rules are enforced by the rewards_* database functions. */
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { CONSENT } from "@/lib/consent";
+import { deletedEmailHash, recordConsent, setMarketingConsent } from "@/lib/consent-server";
+import { BRAND } from "@/lib/constants";
 import { siteUrl } from "@/lib/env";
 import { adminRecipients, sendEmail } from "@/lib/email/send";
 import { accountNotice, adminGenericAlert } from "@/lib/email/templates";
@@ -11,18 +14,20 @@ import { points, REWARDS, type Member } from "@/lib/rewards/config";
 import { encryptBankDetails, isEncryptionConfigured } from "@/lib/rewards/crypto";
 import { callRewards, failed, type CreditResult } from "@/lib/rewards/server";
 import { rateLimit } from "@/lib/security";
+import { createSessionClient } from "@/lib/supabase/server";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
 import type { Json } from "@/lib/supabase/database.types";
-import { bankDetailsSchema, deliverySchema, fieldErrors, formToObject, meetingRequestSchema, memberProfileSchema } from "@/lib/validation";
+import { bankDetailsSchema, deliverySchema, fieldErrors, formToObject, marketingAnswer, meetingRequestSchema, memberProfileSchema } from "@/lib/validation";
 import type { FormState } from "@/lib/types";
 
 const VALIDATION: FormState = { status: "error", message: "Please correct the highlighted fields." };
 const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v) ? v : null);
 
-async function asMember(limit: [name: string, max: number, seconds: number], fn: (member: Member) => Promise<FormState>): Promise<FormState> {
+/** Suspended members can still use their privacy rights: pass `evenSuspended` for those. */
+async function asMember(limit: [name: string, max: number, seconds: number], fn: (member: Member) => Promise<FormState>, evenSuspended = false): Promise<FormState> {
   const member = await getCurrentMember();
   if (!member || !isServiceRoleConfigured()) return { status: "error", message: "Please sign in again." };
-  if (member.status !== "active") return { status: "error", message: "Your account is suspended. Please contact us." };
+  if (member.status !== "active" && !evenSuspended) return { status: "error", message: "Your account is suspended. Please contact us." };
   if (!(await rateLimit(`${limit[0]}:${member.id}`, limit[1], limit[2]))) return { status: "error", message: "That's a lot in a short time. Please try again later." };
   return fn(member);
 }
@@ -74,6 +79,7 @@ export async function requestMeeting(_: FormState, fd: FormData): Promise<FormSt
     const m = parsed.data;
     const res = await callRewards("rewards_request_meeting", { p_member: member.id, p_vendor: m.vendorId, p_topic: m.topic, p_agenda: m.agenda, p_mode: m.mode, p_preferred: m.preferredTimes });
     if (!res.ok) return failed(res);
+    await recordConsent({ purpose: "meeting", email: member.email, notice: CONSENT.meeting, source: "meeting_form", memberId: member.id, reference: String(res.data) });
     const { data: contacts } = await createServiceClient().from("vendor_users").select("email").eq("vendor_id", m.vendorId).eq("is_active", true);
     const sent = await sendEmail({
       to: (contacts ?? []).map((c) => c.email),
@@ -86,7 +92,7 @@ export async function requestMeeting(_: FormState, fd: FormData): Promise<FormSt
       }),
     });
     refresh();
-    return { status: "success", message: sent.ok ? "Request sent. The vendor has been emailed and will suggest a time." : "Request saved. The vendor will see it in their portal." };
+    return { status: "success", message: `${sent.ok ? "Request sent. The vendor has been emailed and will suggest a time." : "Request saved. The vendor will see it in their portal."} They can now see your name, designation, company, email and phone number.` };
   });
 }
 
@@ -185,4 +191,46 @@ export async function cancelRedemption(redemptionId: string, _: FormState): Prom
     refresh();
     return { status: "success", message: "Request cancelled. Your points are back in your wallet." };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Privacy
+// ---------------------------------------------------------------------------
+export async function saveMarketingConsent(_: FormState, fd: FormData): Promise<FormState> {
+  return asMember(["marketing-consent", 30, 3600], async (member) => {
+    const answer = marketingAnswer.safeParse(fd.get("marketing") ?? undefined);
+    if (!answer.success) return { status: "error", fieldErrors: { marketing: answer.error.issues[0].message } };
+    if (!(await setMarketingConsent(member.id, answer.data, "account"))) return { status: "error", message: "Your answer couldn't be saved. Please try again." };
+    refresh();
+    return { status: "success", message: answer.data ? "Saved. We may contact you about events, offers and vendor services." : "Saved. We won't contact you about events, offers or vendor services, and you're off the newsletter." };
+  }, true);
+}
+
+/** Can't be undone. The password is asked for again so an unattended screen isn't enough. */
+export async function deleteAccount(_: FormState, fd: FormData): Promise<FormState> {
+  const result = await asMember(["delete-account", 10, 3600], async (member) => {
+    if (fd.get("confirm") !== "on") return { ...VALIDATION, fieldErrors: { confirm: "Please tick this to continue." } };
+    const session = await createSessionClient();
+    const check = await session.auth.signInWithPassword({ email: member.email, password: String(fd.get("password") ?? "") });
+    if (check.error || check.data.user?.id !== member.id) return { ...VALIDATION, fieldErrors: { password: "That password isn't right." } };
+
+    const res = await callRewards("rewards_delete_member", { p_member: member.id, p_email_hash: deletedEmailHash(member.email) });
+    if (!res.ok) return failed(res);
+    // The profile is gone at this point. "true" keeps an empty login entry, which the points ledger is attached to.
+    const { error } = await createServiceClient().auth.admin.deleteUser(member.id, true);
+    if (error) console.error("[account] login of a deleted account not removed", error.message); // finished at the next sign-in attempt
+    await session.auth.signOut({ scope: "local" });
+    await sendEmail({
+      to: member.email,
+      ...accountNotice({
+        subject: `Your ${BRAND.name} account has been deleted`,
+        heading: "Your account has been deleted",
+        intro: `Hello ${member.full_name}, as you asked, your ${BRAND.name} account and personal details have been removed. This is the last email about it.`,
+        footnote: "If you didn't ask for this, please reply to this email straight away.",
+      }),
+    });
+    return { status: "success" };
+  }, true);
+  if (result.status !== "success") return result;
+  redirect("/account/login?deleted=1");
 }
