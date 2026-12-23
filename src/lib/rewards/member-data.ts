@@ -1,6 +1,7 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 import { createSessionClient } from "@/lib/supabase/server";
+import type { Member } from "./config";
 import { callRewards } from "./server";
 
 /**
@@ -57,10 +58,13 @@ export async function getProfilePercent(memberId: string) {
   return r.ok ? (r.data ?? 0) : 0;
 }
 
-export async function getMemberEvents(email: string) {
-  const { data } = await createServiceClient().from("event_registrations")
-    .select("id, status, event:events(id, title, slug, starts_at, ends_at, timezone, city, venue, format, status), attendance:event_attendance(status, outcome, minutes_attended, transaction:reward_transactions(points))")
-    .eq("email", email).order("created_at", { ascending: false }).limit(100);
+/** Events registered with any address the member has had. */
+export async function getMemberEvents(member: Member) {
+  const db = createServiceClient();
+  const columns = "id, status, event:events(id, title, slug, starts_at, ends_at, timezone, city, venue, format, status), attendance:event_attendance(status, outcome, minutes_attended, transaction:reward_transactions(points))" as const;
+  // Before the job-change migration there is only one address.
+  const { data } = await (member.company_confirmed_at ? db.rpc("member_registrations", { p_member: member.id }).select(columns) : db.from("event_registrations").select(columns).eq("email", member.email))
+    .order("created_at", { ascending: false }).limit(100);
   return (data ?? []).filter((r) => r.event);
 }
 

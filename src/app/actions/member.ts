@@ -9,7 +9,8 @@ import { BRAND } from "@/lib/constants";
 import { siteUrl } from "@/lib/env";
 import { adminRecipients, sendEmail } from "@/lib/email/send";
 import { accountNotice, adminGenericAlert } from "@/lib/email/templates";
-import { getCurrentMember } from "@/lib/member-auth";
+import { getCurrentMember, isWaiting } from "@/lib/member-auth";
+import { applyChange, changeForToken, requestEmailChange, sendChangeNotice } from "@/lib/membership";
 import { points, REWARDS, type Member } from "@/lib/rewards/config";
 import { encryptBankDetails, isEncryptionConfigured } from "@/lib/rewards/crypto";
 import { callRewards, failed, type CreditResult } from "@/lib/rewards/server";
@@ -17,7 +18,7 @@ import { rateLimit } from "@/lib/security";
 import { createSessionClient } from "@/lib/supabase/server";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
 import type { Json } from "@/lib/supabase/database.types";
-import { bankDetailsSchema, deliverySchema, fieldErrors, formToObject, marketingAnswer, meetingRequestSchema, memberProfileSchema } from "@/lib/validation";
+import { bankDetailsSchema, companyByEmailSchema, companyByReviewSchema, deliverySchema, fieldErrors, formToObject, isWorkEmail, marketingAnswer, meetingRequestSchema, memberProfileSchema, personalEmailSchema } from "@/lib/validation";
 import type { FormState } from "@/lib/types";
 
 const VALIDATION: FormState = { status: "error", message: "Please correct the highlighted fields." };
@@ -27,7 +28,7 @@ const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v
 async function asMember(limit: [name: string, max: number, seconds: number], fn: (member: Member) => Promise<FormState>, evenSuspended = false): Promise<FormState> {
   const member = await getCurrentMember();
   if (!member || !isServiceRoleConfigured()) return { status: "error", message: "Please sign in again." };
-  if (member.status !== "active" && !evenSuspended) return { status: "error", message: "Your account is suspended. Please contact us." };
+  if (member.status !== "active" && !evenSuspended) return { status: "error", message: isWaiting(member) ? "Your account is waiting for approval." : "Your account is suspended. Please contact us." };
   if (!(await rateLimit(`${limit[0]}:${member.id}`, limit[1], limit[2]))) return { status: "error", message: "That's a lot in a short time. Please try again later." };
   return fn(member);
 }
@@ -39,7 +40,9 @@ export async function saveProfile(_: FormState, fd: FormData): Promise<FormState
     if (!parsed.success) return { ...VALIDATION, fieldErrors: fieldErrors(parsed.error) };
     const p = parsed.data;
     const { error } = await createServiceClient().from("members").update({
-      full_name: p.fullName, phone: p.phone, company: p.company, designation: p.designation, leadership_role: p.leadershipRole,
+      full_name: p.fullName, phone: p.phone,
+      // Once set, the company changes only under Company & email, where the new employer is checked.
+      ...(!(member.company && member.company_confirmed_at) && { company: p.company }), designation: p.designation, leadership_role: p.leadershipRole,
       industry: p.industry, city: p.city, linkedin_url: p.linkedinUrl, leaderboard_visibility: p.leaderboardVisibility,
     }).eq("id", member.id);
     if (error) {
@@ -47,9 +50,102 @@ export async function saveProfile(_: FormState, fd: FormData): Promise<FormState
       return { status: "error", message: "Your profile couldn't be saved. Please try again." };
     }
     await callRewards("rewards_sync_member", { p_member: member.id });
+    if (member.company_confirmed_at) await callRewards("members_flag_duplicates", { p_member: member.id });
     refresh();
     return { status: "success", message: "Profile saved." };
   });
+}
+
+// ---------------------------------------------------------------------------
+// Company and email addresses
+// ---------------------------------------------------------------------------
+/** Asked again before anything that changes who can get into the account. */
+async function passwordIsRight(member: Member, fd: FormData) {
+  const { data, error } = await (await createSessionClient()).auth.signInWithPassword({ email: member.email, password: String(fd.get("password") ?? "") });
+  return !error && data.user?.id === member.id;
+}
+const WRONG_PASSWORD: FormState = { ...VALIDATION, fieldErrors: { password: "That password isn't right." } };
+
+export async function addPersonalEmail(_: FormState, fd: FormData): Promise<FormState> {
+  return asMember(["change-email", 10, 3600], async (member) => {
+    const parsed = personalEmailSchema(member.approved_at ? null : member.email).safeParse(formToObject(fd));
+    if (!parsed.success) return { ...VALIDATION, fieldErrors: fieldErrors(parsed.error) };
+    if (!(await passwordIsRight(member, fd))) return WRONG_PASSWORD;
+    const res = await requestEmailChange(member, { kind: "personal_email", email: parsed.data.email });
+    if (!res.ok) return { status: "error", message: res.message };
+    refresh();
+    return { status: "success", message: `We've sent a link to ${parsed.data.email}. Open it to confirm the address.` };
+  });
+}
+
+/** A new company with an official address. A waiting person can use this too, instead of waiting for the team. */
+export async function changeCompany(_: FormState, fd: FormData): Promise<FormState> {
+  const member = await getCurrentMember();
+  return asMember(["change-email", 10, 3600], async (member) => {
+    const parsed = companyByEmailSchema.safeParse(formToObject(fd));
+    if (!parsed.success) return { ...VALIDATION, fieldErrors: fieldErrors(parsed.error) };
+    if (!(await passwordIsRight(member, fd))) return WRONG_PASSWORD;
+    const { company, designation, email } = parsed.data;
+    if (email === member.email && isWorkEmail(member.email) && !member.approved_at && member.status === "active") {
+      // Same address: the company was renamed, or its name was misspelt.
+      const { error } = await createServiceClient().from("members").update({ company, designation, company_confirmed_at: new Date().toISOString(), company_check_sent_at: null }).eq("id", member.id);
+      if (error) return { status: "error", message: "That couldn't be saved. Please try again." };
+      refresh();
+      return { status: "success", message: "Company details saved." };
+    }
+    const res = await requestEmailChange(member, { kind: "work_email", email, company, designation });
+    if (!res.ok) return { status: "error", message: res.message };
+    refresh();
+    return { status: "success", message: `We've sent a link to ${email}. Your company changes when you open it.` };
+  }, member?.status === "pending");
+}
+
+/** A new company without an official address. The team checks it first. */
+export async function requestCompanyReview(_: FormState, fd: FormData): Promise<FormState> {
+  return asMember(["change-email", 10, 3600], async (member) => {
+    const parsed = companyByReviewSchema.safeParse(formToObject(fd));
+    if (!parsed.success) return { ...VALIDATION, fieldErrors: fieldErrors(parsed.error) };
+    if (!(await passwordIsRight(member, fd))) return WRONG_PASSWORD;
+    const p = parsed.data;
+    const res = await callRewards("members_request_change", { p_member: member.id, p_kind: "manual", p_email: null, p_company: p.company, p_designation: p.designation, p_linkedin: p.linkedinUrl, p_note: p.note, p_token_hash: null, p_expires: null });
+    if (!res.ok) return failed(res);
+    await recordConsent({ purpose: "account", email: member.email, notice: CONSENT.companyCheck, source: "company_change", memberId: member.id });
+    await sendEmail({ to: adminRecipients(), ...adminGenericAlert({ title: `Company change to check: ${member.full_name}`, intro: "A member has moved and can't share an official email address. Please check their LinkedIn profile.", rows: [["Name", member.full_name], ["New company", p.company], ["Designation", p.designation], ["LinkedIn", p.linkedinUrl]], adminUrl: `${siteUrl}/admin/rewards/members/${member.id}` }) });
+    refresh();
+    return { status: "success", message: "Thank you. Our team will check this and email you. Until then your account works as before." };
+  });
+}
+
+export async function confirmCompany(_: FormState): Promise<FormState> {
+  void _;
+  return asMember(["confirm-company", 20, 3600], async (member) => {
+    const { error } = await createServiceClient().from("members").update({ company_confirmed_at: new Date().toISOString(), company_check_sent_at: null }).eq("id", member.id);
+    if (error) return { status: "error", message: "That couldn't be saved. Please try again." };
+    refresh();
+    return { status: "success", message: "Thank you, that's confirmed." };
+  });
+}
+
+/** The button behind the link in the email. Only the signed-in owner of the account can use it. */
+export async function confirmEmailChange(token: string, _: FormState): Promise<FormState> {
+  void _;
+  const current = await getCurrentMember();
+  const result = await asMember(["confirm-email", 20, 3600], async (member) => {
+    const change = await changeForToken(member, token);
+    if (!change) return { status: "error", message: "This link has expired or was already used. Please ask for a new one under Company & email." };
+    const res = await applyChange(member, change);
+    if (!res.ok) return { status: "error", message: res.message };
+    if (change.kind === "personal_email") await recordConsent({ purpose: "account", email: change.email!, notice: CONSENT.personalEmail, source: "personal_email", memberId: member.id });
+    // A laptop at the old office may still be signed in.
+    if (change.kind === "work_email") await (await createSessionClient()).auth.signOut({ scope: "others" });
+    await sendChangeNotice(member, change);
+    await callRewards("rewards_sync_member", { p_member: member.id });
+    await callRewards("members_flag_duplicates", { p_member: member.id });
+    refresh();
+    return { status: "success" };
+  }, current?.status === "pending");
+  if (result.status !== "success") return result;
+  redirect("/account/company?changed=1");
 }
 
 /** Called by the search results page for signed-in members. The server repeats the search and decides. */
@@ -214,7 +310,9 @@ export async function deleteAccount(_: FormState, fd: FormData): Promise<FormSta
     const check = await session.auth.signInWithPassword({ email: member.email, password: String(fd.get("password") ?? "") });
     if (check.error || check.data.user?.id !== member.id) return { ...VALIDATION, fieldErrors: { password: "That password isn't right." } };
 
-    const res = await callRewards("rewards_delete_member", { p_member: member.id, p_email_hash: deletedEmailHash(member.email) });
+    const res = await callRewards("rewards_delete_member", {
+      p_member: member.id, p_email_hash: deletedEmailHash(member.email), ...(member.personal_email && { p_other_hashes: [deletedEmailHash(member.personal_email)] }),
+    });
     if (!res.ok) return failed(res);
     // The profile is gone at this point. "true" keeps an empty login entry, which the points ledger is attached to.
     const { error } = await createServiceClient().auth.admin.deleteUser(member.id, true);

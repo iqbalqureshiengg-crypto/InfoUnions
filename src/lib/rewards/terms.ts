@@ -19,8 +19,9 @@ ${REWARDS.programme} recognises IT and cybersecurity professionals for taking pa
 
 ## Who can take part
 
-- Membership is free and open to working IT and cybersecurity professionals.${s.require_work_email ? " A work email address is required." : ""}
+- Membership is free and open to working IT and cybersecurity professionals.${s.require_work_email ? " A work email address is required. If you can't share one, you can ask our team to confirm your role from your LinkedIn profile, and you earn points once you're approved." : ""}
 - One account per person. Your details must be true and your own.
+- The account is yours, not your employer's. When you change jobs, update your company and keep your points. Please don't open a second account.
 - **Your employer's rules come first.** Many organisations limit gifts and rewards from outside parties. Before you accept or redeem a reward, check that your employer's gift, ethics and conflict-of-interest policies allow it. Public-sector employees should take particular care.
 
 ## How points are earned

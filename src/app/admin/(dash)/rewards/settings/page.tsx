@@ -35,6 +35,7 @@ export default async function RewardSettings() {
             <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3">
               {num("redemption_threshold", "Points needed to redeem", s.redemption_threshold)}
               {num("expiry_months", "Points expire after (months)", s.expiry_months, "Empty means points don't expire.", false)}
+              {s.company_check_months !== undefined && num("company_check_months", "Ask members if they still work there after (months)", s.company_check_months, "Empty means they are never asked.", false)}
               {num("virtual_min_minutes", "Virtual events: minimum minutes", s.virtual_min_minutes, "Each event can set its own.")}
               {num("enquiry_min_profile_percent", "Enquiries: profile needed, %", s.enquiry_min_profile_percent)}
               {num("enquiry_duplicate_days", "Enquiries: days before the same vendor counts again", s.enquiry_duplicate_days)}

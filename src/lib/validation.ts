@@ -1,18 +1,9 @@
 import { z } from "zod";
 import { BUDGET_OPTIONS, CONTACT_KINDS, LEADERSHIP_ROLES, TIMELINE_OPTIONS } from "./constants";
 import { INDUSTRIES, MEMBER_ROLES } from "./rewards/config";
+import { isWorkEmail } from "./utils";
 
-/** Personal email providers. Inquiries and vendor applications need an official work email. */
-const FREE_EMAIL_DOMAINS = new Set([
-  "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.in", "yahoo.in", "hotmail.com", "outlook.com",
-  "live.com", "msn.com", "aol.com", "icloud.com", "me.com", "mail.com", "gmx.com", "proton.me",
-  "protonmail.com", "rediffmail.com", "yandex.com", "zoho.com",
-]);
-
-export function isWorkEmail(email: string) {
-  const domain = email.split("@")[1]?.toLowerCase() ?? "";
-  return Boolean(domain) && !FREE_EMAIL_DOMAINS.has(domain);
-}
+export { isWorkEmail };
 
 const text = (label: string, min: number, max: number) =>
   z
@@ -53,7 +44,7 @@ export const url = z
 export const inquirySchema = z.object({
   vendorId: text("Vendor", 1, 100),
   fullName: text("Full name", 2, 120),
-  email: workEmail,
+  email, // submitInquiry insists on a work address, except for members approved by hand
   phone,
   company: text("Company name", 2, 160),
   designation: text("Job designation", 2, 120),
@@ -162,7 +153,13 @@ const linkedin = z
 /** Asked, never assumed: leaving it blank is an error, and either answer is fine. */
 export const marketingAnswer = z.enum(["yes", "no"], { error: "Please choose yes or no." }).transform((v) => v === "yes");
 
-export const memberRegistrationSchema = z.object({
+const emailDomain = (v: string) => v.split("@")[1]?.toLowerCase();
+/** A second address is only useful if it doesn't stop working together with the first. */
+const outsideCompany = (personal: string | null | undefined, work: string) => !personal || emailDomain(personal) !== emailDomain(work) || !isWorkEmail(work);
+const OUTSIDE = "Use an address outside your company, such as your Gmail.";
+const requiredLinkedin = linkedin.refine((v) => v !== null, "Enter your LinkedIn profile link.").transform((v) => v as string);
+
+const registration = z.object({
   fullName: text("Full name", 2, 120),
   email,
   phone,
@@ -170,6 +167,23 @@ export const memberRegistrationSchema = z.object({
   designation: text("Designation", 2, 120),
   referralCode: z.string().trim().toUpperCase().max(12).optional().transform((v) => v || null),
   marketing: marketingAnswer,
+  consent: z.literal("on", { error: "Please agree to continue." }),
+});
+export const memberRegistrationSchema = registration
+  .extend({ personalEmail: z.union([z.literal("").transform(() => null), email]).optional() })
+  .refine((v) => outsideCompany(v.personalEmail, v.email), { path: ["personalEmail"], error: OUTSIDE });
+/** Someone who can't share an official address. The team checks their LinkedIn profile instead. */
+export const accessRequestSchema = registration.extend({ linkedinUrl: requiredLinkedin });
+
+export const personalEmailSchema = (workEmailAddress: string | null) =>
+  z.object({ email }).refine((v) => !workEmailAddress || outsideCompany(v.email, workEmailAddress), { path: ["email"], error: OUTSIDE });
+
+const newCompany = { company: text("Company", 2, 160), designation: text("Designation", 2, 120) };
+export const companyByEmailSchema = z.object({ ...newCompany, email: workEmail });
+export const companyByReviewSchema = z.object({
+  ...newCompany,
+  linkedinUrl: requiredLinkedin,
+  note: optionalText(1000),
   consent: z.literal("on", { error: "Please agree to continue." }),
 });
 

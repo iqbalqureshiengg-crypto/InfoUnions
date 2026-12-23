@@ -5,9 +5,10 @@ import { DecisionForm, Facts, Figure } from "@/components/admin/RewardsUI";
 import { ActionForm, SubmitButton, TextAreaField, TextField } from "@/components/forms/FormKit";
 import { Pagination } from "@/components/ui/Pagination";
 import { adjustPoints, reverseTransaction, reviewFlag, setMemberStatus, stopContactingMember } from "@/app/admin/actions/rewards";
-import { actorNames } from "@/lib/admin/rewards";
+import { AccessDecision, ChangeDecision, DuplicateNote } from "@/components/admin/MemberReview";
+import { actorNames, companyChanges, duplicateMatches } from "@/lib/admin/rewards";
 import { requireAdminPage } from "@/lib/auth";
-import { FLAG_KIND, points, signedPoints, TRANSACTION_KIND } from "@/lib/rewards/config";
+import { FLAG_KIND, points, signedPoints, TRANSACTION_KIND, verifiedBy } from "@/lib/rewards/config";
 import { createSessionClient } from "@/lib/supabase/server";
 import { formatDate, formatDateTime, toInt } from "@/lib/utils";
 
@@ -32,6 +33,8 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
     db.from("consent_records").select("id, granted, source, notice, created_at, recorded_by").eq("member_id", id).eq("purpose", "marketing").order("created_at", { ascending: false }).limit(10),
   ]);
   if (!m) notFound();
+  const [changes, duplicates] = await Promise.all([m.company_confirmed_at ? companyChanges(id) : [], duplicateMatches([id])]);
+  const waiting = m.status === "pending" || m.status === "rejected";
   const rows = tx.data ?? [];
   const { data: reversals } = rows.length ? await db.from("reward_transactions").select("related_transaction_id").eq("kind", "reversal").in("related_transaction_id", rows.map((r) => r.id)) : { data: [] };
   const reversed = new Set((reversals ?? []).map((r) => r.related_transaction_id));
@@ -40,7 +43,7 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
   const deleted = m.status === "deleted";
   return (
     <>
-      <AdminHeader back={{ href: "/admin/rewards/members", label: "Members" }} title={m.full_name} description={deleted ? `Deleted by the member on ${formatDate(m.deleted_at)}. Only the points history is kept.` : m.email} actions={deleted ? <StatusPill status="archived" label="Deleted" /> : suspended ? <StatusPill status="suspended" /> : <StatusPill status={m.email_verified_at ? "approved" : "draft"} label={m.email_verified_at ? "Active" : "Email not confirmed"} />} />
+      <AdminHeader back={{ href: "/admin/rewards/members", label: "Members" }} title={m.full_name} description={deleted ? `Deleted by the member on ${formatDate(m.deleted_at)}. Only the points history is kept.` : m.email} actions={deleted ? <StatusPill status="archived" label="Deleted" /> : suspended ? <StatusPill status="suspended" /> : waiting && m.email_verified_at ? <StatusPill status={m.status === "pending" ? "new" : "rejected"} label={m.status === "pending" ? "Waiting for approval" : "Declined"} /> : <StatusPill status={m.email_verified_at ? "approved" : "draft"} label={m.email_verified_at ? "Active" : "Email not confirmed"} />} />
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Figure label="Available" value={points(w?.available)} />
         <Figure label="Earned" value={points(w?.earned)} />
@@ -49,10 +52,13 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
       </div>
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="min-w-0 space-y-6 xl:col-span-2">
+          {waiting && m.email_verified_at && <Panel title="Request to join without an official email"><AccessDecision member={m} matches={duplicates.get(id)} /></Panel>}
+          {changes.filter((c) => c.status === "review").map((c) => <Panel key={c.id} title="Change of company to check"><ChangeDecision change={c} /></Panel>)}
           {flags?.filter((f) => f.status === "open").map((f) => (
             <Panel key={f.id} title={`To review: ${FLAG_KIND[f.kind] ?? f.kind}`}>
               <p className="text-xs text-muted">{formatDateTime(f.created_at)}</p>
-              <DecisionForm action={reviewFlag.bind(null, f.id)} yes="Misuse" no="Nothing wrong" noteLabel="What you found" />
+              {f.kind === "duplicate" && <DuplicateNote matches={duplicates.get(id)} />}
+              <DecisionForm action={reviewFlag.bind(null, f.id)} yes={f.kind === "duplicate" ? "Same person" : "Misuse"} no={f.kind === "duplicate" ? "Different people" : "Nothing wrong"} noteLabel="What you found" />
             </Panel>
           ))}
           <Table head={["Reference", "Date", "Description", "Points", ""]} empty={!rows.length}>
@@ -76,7 +82,7 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
         </div>
         <div className="space-y-6">
           {!deleted && <Panel title="Profile">
-            <Facts rows={[["Phone", m.phone], ["Company", m.company], ["Designation", m.designation], ["Role", m.leadership_role], ["Industry", m.industry], ["City", m.city], ["LinkedIn", m.linkedin_url && <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-brand">Open</a>], ["Joined", formatDate(m.created_at)], ["Referred by", referredBy?.referrer ? `${referredBy.referrer.full_name} (${referredBy.status})` : null], ["People referred", referrals ? String(referrals) : null]]} />
+            <Facts rows={[["Verified by", m.email_verified_at ? verifiedBy(m) : null], ["Personal email", m.personal_email], ["Phone", m.phone], ["Company", m.company], ["Designation", m.designation], ["Role", m.leadership_role], ["Industry", m.industry], ["City", m.city], ["LinkedIn", m.linkedin_url && <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-brand">Open</a>], ["Joined", formatDate(m.created_at)], ["Company last confirmed", m.company_confirmed_at && formatDate(m.company_confirmed_at)], ["Earlier companies", changes.filter((c) => c.status === "done" && c.previous_company && c.previous_company !== c.company).map((c) => `${c.previous_company} (until ${formatDate(c.decided_at)})`).join(", ")], ["Referred by", referredBy?.referrer ? `${referredBy.referrer.full_name} (${referredBy.status})` : null], ["People referred", referrals ? String(referrals) : null]]} />
           </Panel>}
           <Panel title="Permission to contact">
             {!deleted && <p className="text-sm">{m.marketing_consent === null ? <><strong>Not asked yet.</strong> They see the question when they next sign in. Don&apos;t contact them about events or offers until they say yes.</> : m.marketing_consent ? <><strong>Yes.</strong> You may contact them about events, community activities, offers and vendor services.{!m.email_verified_at && " Wait until they confirm their email address."}</> : <><strong>No.</strong> Only send messages they need, such as about an event they registered for.</>}</p>}
@@ -91,14 +97,14 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
               </details>
             )}
           </Panel>
-          {!deleted && <Panel title="Adjust points">
+          {!deleted && !waiting && <Panel title="Adjust points">
             <ActionForm action={adjustPoints.bind(null, id, randomUUID())} spamProtection={false} className="space-y-3">
               <TextField name="points" label="Points" required placeholder="500 or -500" inputMode="text" />
               <TextAreaField name="reason" label="Reason" required rows={2} hint="The member sees this in their history." />
               <SubmitButton variant="dark">Adjust balance</SubmitButton>
             </ActionForm>
           </Panel>}
-          {!deleted && <Panel title={suspended ? "Reactivate account" : "Suspend account"}>
+          {!deleted && !waiting && <Panel title={suspended ? "Reactivate account" : "Suspend account"}>
             <p className="mb-3 text-sm text-muted">{suspended ? "The member can earn and redeem again." : "The member can sign in and see their history, but can't earn or redeem."}</p>
             <ActionForm key={m.status} action={setMemberStatus.bind(null, id, suspended ? "active" : "suspended")} spamProtection={false} className="space-y-3"><TextAreaField name="reason" label="Reason" required rows={2} /><SubmitButton variant="dark">{suspended ? "Reactivate" : "Suspend"}</SubmitButton></ActionForm>
           </Panel>}

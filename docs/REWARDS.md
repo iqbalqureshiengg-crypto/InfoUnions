@@ -58,6 +58,8 @@ Online, paste the email and minutes columns from your webinar tool.
 
 **Unusual activity.** Look-alike referrals, automated searches and copied enquiries go to **Reviews & Disputes**. A member with an open flag can't redeem until someone decides.
 
+**Same person, two accounts.** See MEMBERSHIP.md.
+
 **Expiry.** Off by default. If you set a period, run *Expire old points* from Rules & Settings. It doesn't run on its own.
 
 **Deleted accounts.** A member can delete their own account. Unapproved requests are cancelled and unused points are given up; the ledger keeps the entries without a name. An approved request has to be completed or rejected first. See PRIVACY.md.

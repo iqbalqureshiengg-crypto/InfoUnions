@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { Award, CalendarDays, Gift, HelpCircle, Inbox, LayoutDashboard, LogOut, ShieldCheck, Trophy, User, UserPlus, Users, Wallet } from "lucide-react";
+import { Award, Building2, CalendarDays, Gift, HelpCircle, Inbox, LayoutDashboard, LogOut, ShieldCheck, Trophy, User, UserPlus, Users, Wallet } from "lucide-react";
 import { cn } from "@/lib/utils";
 
-const ICONS = { LayoutDashboard, Wallet, CalendarDays, Inbox, Users, HelpCircle, UserPlus, Award, Trophy, Gift, User, ShieldCheck };
+const ICONS = { LayoutDashboard, Wallet, CalendarDays, Inbox, Users, HelpCircle, UserPlus, Award, Trophy, Gift, User, ShieldCheck, Building2 };
 export type AccountNavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number };
 
 /** Sidebar on desktop; a sideways-scrolling row of tabs on phones and tablets. */

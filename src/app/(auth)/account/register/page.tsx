@@ -4,7 +4,7 @@ import { RegisterForm } from "@/components/account/AuthForms";
 import { PointsCoin, PointsWordmark } from "@/components/rewards/InfoPoints";
 import { Notice } from "@/components/ui/EmptyState";
 import { getCurrentMember, safeNext } from "@/lib/member-auth";
-import { REWARDS } from "@/lib/rewards/config";
+import { continuityReady, REWARDS } from "@/lib/rewards/config";
 import { getRewardsConfig } from "@/lib/rewards/server";
 import { firstParam } from "@/lib/utils";
 
@@ -16,13 +16,18 @@ export default async function Register({ searchParams }: { searchParams: Promise
   if (await getCurrentMember()) redirect(next || "/account");
   const ref = firstParam(sp.ref);
   const config = await getRewardsConfig();
+  const ready = continuityReady(config?.settings);
+  const carry = new URLSearchParams({ ...(next && { next }), ...(ref && { ref }) }).toString();
   return (
     <>
       <div className="mb-5 flex items-center gap-3 border-b border-line pb-5"><PointsCoin className="h-11 w-11" /><p><PointsWordmark className="text-xl" /><span className="block text-xs text-muted">{REWARDS.programme}</span></p></div>
       <h1 className="text-xl font-bold">Create your account</h1>
       <p className="mb-6 mt-1 text-sm text-muted">Already a member? <Link href={next ? `/account/login?next=${encodeURIComponent(next)}` : "/account/login"} className="font-semibold text-brand">Sign in</Link></p>
       {!config?.settings.programme_enabled && <div className="mb-6"><Notice>{REWARDS.programme} hasn&apos;t launched yet, so no points are being earned at the moment.</Notice></div>}
-      <RegisterForm next={next || undefined} programme={REWARDS.programme} referralCode={ref && /^[a-z0-9]{4,12}$/i.test(ref) ? ref.toUpperCase() : undefined} />
+      <RegisterForm personalEmail={ready} next={next || undefined} programme={REWARDS.programme} referralCode={ref && /^[a-z0-9]{4,12}$/i.test(ref) ? ref.toUpperCase() : undefined} />
+      {ready && config?.settings.require_work_email && (
+        <p className="mt-6 border-t border-line pt-5 text-sm text-muted">Can&apos;t share your official email? <Link href={`/account/request-access${carry && `?${carry}`}`} className="font-semibold text-brand">Request access</Link> with your LinkedIn profile instead.</p>
+      )}
     </>
   );
 }

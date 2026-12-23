@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from "next/server";
  * happen on the server in each page and action (see src/lib/auth.ts and
  * src/lib/member-auth.ts) and in the database itself (Row Level Security).
  */
-const PUBLIC_PATHS = ["/admin/login", "/account/login", "/account/register", "/account/forgot-password", "/account/set-password", "/vendor-portal/login"];
+const PUBLIC_PATHS = ["/admin/login", "/account/login", "/account/register", "/account/request-access", "/account/forgot-password", "/account/set-password", "/vendor-portal/login"];
 
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

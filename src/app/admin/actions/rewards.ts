@@ -16,6 +16,7 @@ import { accountNotice } from "@/lib/email/templates";
 import { BRAND, type AdminModule } from "@/lib/constants";
 import { AUDIENCE_LEVELS, CAMPAIGN_CATEGORIES, MEETING_STATUS, outcomeText, points, PROFILE_FIELDS, REDEMPTION_STATUS, REWARDS, TIE_BREAKERS } from "@/lib/rewards/config";
 import { decryptBankDetails, type BankDetails } from "@/lib/rewards/crypto";
+import { applyChange } from "@/lib/membership";
 import { callRewards, failed, type CreditResult, type RewardsFunction } from "@/lib/rewards/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { email as emailSchema, url as urlSchema } from "@/lib/validation";
@@ -85,6 +86,8 @@ export async function saveProgramme(_: FormState, fd: FormData): Promise<FormSta
       search_min_seconds: int(fd, "search_min_seconds", e, { max: 3600, required: true })!,
       virtual_min_minutes: int(fd, "virtual_min_minutes", e, { max: 1440, required: true })!,
       expiry_months: int(fd, "expiry_months", e, { min: 1, max: 240 }),
+      // The field is only on the page once the database has this column.
+      ...(fd.has("company_check_months") && { company_check_months: int(fd, "company_check_months", e, { min: 1, max: 60 }) }),
       profile_fields: fd.getAll("profile_fields").map(String).filter((f) => PROFILE_FIELDS.some((p) => p.key === f)),
       conversion_note: str(fd, "conversion_note"),
       processing_note: str(fd, "processing_note"),
@@ -184,6 +187,66 @@ export async function reverseTransaction(id: string, _: FormState, fd: FormData)
 }
 export async function setMemberStatus(memberId: string, status: "active" | "suspended", _: FormState, fd: FormData): Promise<FormState> {
   return run("rewards", "rewards_set_member_status", (a) => ({ p_member: memberId, p_actor: a.id, p_status: status, p_reason: str(fd, "reason") }), status === "active" ? "Account reactivated." : "Account suspended.");
+}
+
+/** Lets in, or turns down, someone who asked to join without an official address. */
+export async function decideAccess(memberId: string, _: FormState, fd: FormData): Promise<FormState> {
+  return adminAction("rewards", async ({ admin }) => {
+    const decision = str(fd, "decision");
+    if (decision !== "yes" && decision !== "no") return err("Choose a decision.");
+    const approve = decision === "yes";
+    const note = str(fd, "note");
+    const res = await callRewards("members_decide_access", { p_member: memberId, p_actor: admin.id, p_approve: approve, p_note: note });
+    if (!res.ok) return failed(res);
+    if (approve) await callRewards("rewards_sync_member", { p_member: memberId });
+    const { data: m } = await createServiceClient().from("members").select("full_name, email").eq("id", memberId).single();
+    const sent = m && await sendEmail({
+      to: m.email,
+      ...accountNotice(approve ? {
+        subject: `Welcome to ${BRAND.name}: you're approved`, heading: "Your account is open",
+        intro: `Hello ${m.full_name}, our team has approved your request. Sign in with this email address and the password you chose.`,
+        cta: { label: "Sign in", href: `${siteUrl}/account/login` },
+      } : {
+        subject: `Your ${BRAND.name} request`, heading: "We couldn't approve your request",
+        intro: `Hello ${m.full_name}, thank you for your interest in ${BRAND.name}. We couldn't approve your request this time.`,
+        rows: [["Reason", note]], footnote: "If you think this is a mistake, please reply to this email.",
+      }),
+    });
+    revalidatePath("/admin", "layout");
+    return ok(`${approve ? "Approved." : "Declined."} ${sent?.ok ? "They have been emailed." : "The email to them couldn't be sent, so please tell them yourself."}`);
+  });
+}
+
+/** A member who moved and can't share the new official address. */
+export async function decideCompanyChange(changeId: string, _: FormState, fd: FormData): Promise<FormState> {
+  return adminAction("rewards", async ({ admin }) => {
+    const decision = str(fd, "decision");
+    if (decision !== "yes" && decision !== "no") return err("Choose a decision.");
+    const note = str(fd, "note");
+    if (note.length < 10) return err(FIX, { note: "Write at least 10 characters." });
+    const { data: change } = await createServiceClient().from("member_change_requests").select("*, member:members(*)").eq("id", changeId).eq("status", "review").maybeSingle();
+    if (!change?.member) return err("This request is no longer open.");
+    const { member, ...request } = change;
+    if (member.id === admin.id) return err("You can't decide on your own request.");
+    const approve = decision === "yes";
+    const res = approve ? await applyChange(member, request, { id: admin.id, note }) : await callRewards("members_reject_change", { p_change: changeId, p_actor: admin.id, p_note: note });
+    if (!res.ok) return err(res.message);
+    const to = approve && "email" in res ? res.email : (member.personal_email ?? member.email);
+    const sent = await sendEmail({
+      to,
+      ...accountNotice(approve ? {
+        subject: "Your new company is confirmed", heading: `You're now at ${request.company}`,
+        intro: `Hello ${member.full_name}, your account has moved with you, with your points, badges and history. From now on, sign in with this email address.`,
+        cta: { label: "Open my account", href: `${siteUrl}/account` },
+      } : {
+        subject: "About your change of company", heading: "We couldn't confirm your new company",
+        intro: `Hello ${member.full_name}, your account hasn't changed and works as before. You can send the request again.`,
+        rows: [["Reason", note]], cta: { label: "Try again", href: `${siteUrl}/account/company` },
+      }),
+    });
+    revalidatePath("/admin", "layout");
+    return ok(`${approve ? "Approved. The account has moved to the new company." : "Declined."} ${sent.ok ? "They have been emailed." : "The email to them couldn't be sent, so please tell them yourself."}`);
+  });
 }
 
 /** For someone who asks by phone or email. The team can only stop contact, never agree for a member. */

@@ -9,4 +9,5 @@
 - Never claim an email was sent unless `sendEmail` returned ok.
 - Checks before committing: `npm run typecheck && npm run lint && npm run build`.
 - Consent: read docs/PRIVACY.md. All consent wording lives in src/lib/consent.ts and is saved with each answer; never preselect an answer or make marketing consent a condition of joining.
+- Membership: read docs/MEMBERSHIP.md. A person can have several email addresses over time, so match events and enquiries with `member_owns_email()` or `member_registrations()` / `member_inquiries()`, never with `members.email`. Password links go to `securityAddress()`.
 - Rewards: read docs/REWARDS.md. Points are only ever credited by the `rewards_*` database functions via `callRewards()`; never hardcode a points value, limit or rate.

@@ -6,6 +6,7 @@
  * in the code: they are all in the database and edited in Admin → Rewards.
  */
 import { BRAND } from "@/lib/constants";
+import { isWorkEmail } from "@/lib/utils";
 import type { Database } from "@/lib/supabase/database.types";
 
 export const REWARDS = {
@@ -23,6 +24,13 @@ export type RewardTransaction = Tables["reward_transactions"]["Row"];
 export type Wallet = Tables["member_wallets"]["Row"];
 export type Member = Tables["members"]["Row"];
 export type Meeting = Tables["vendor_meetings"]["Row"];
+
+/** False until the "keep members through job changes" database file has been run. The website works without it, minus those features. */
+export const continuityReady = (s: RewardSettings | undefined | null) => s?.company_check_months !== undefined;
+
+/** How we know who a member is. */
+export const verifiedBy = (m: Pick<Member, "email" | "approved_at" | "status">) =>
+  m.status === "pending" ? "Waiting for approval" : m.status === "rejected" ? "Not approved" : m.approved_at ? "Manually approved" : isWorkEmail(m.email) ? "Official email" : "Not checked";
 
 /** What the website announces about an open quiz (from /api/quiz/live). */
 export type LiveQuiz = {
@@ -102,7 +110,11 @@ export const BADGE_METRICS: Record<string, string> = {
 
 /** Unusual activity that a person should look at. */
 export const FLAG_KIND: Record<string, string> = {
-  referral: "unusual referral", automated_search: "searches that look automated", copied_enquiry: "same text sent to several vendors",
+  duplicate: "may be a second account of the same person", referral: "unusual referral", automated_search: "searches that look automated", copied_enquiry: "same text sent to several vendors",
+};
+
+export const DUPLICATE_SIGN: Record<string, string> = {
+  same_phone: "same phone number", same_linkedin: "same LinkedIn profile", same_email_before: "has used the same email address",
 };
 
 /** Why something didn't earn points, in words a member can use. */

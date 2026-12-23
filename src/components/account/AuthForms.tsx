@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { registerMember, requestPasswordReset, setPassword, signInAccount } from "@/app/actions/account";
-import { ConsentField, MarketingChoice } from "@/components/forms/ConsentFields";
+import { ConsentField, ConsentText, MarketingChoice } from "@/components/forms/ConsentFields";
 import { CONSENT } from "@/lib/consent";
 import { ActionForm, SubmitButton, SuccessPanel, TextField } from "@/components/forms/FormKit";
 
@@ -18,29 +18,36 @@ export function SignInForm({ area, next }: { area: "member" | "vendor"; next?: s
   );
 }
 
-export function RegisterForm({ referralCode, programme, next }: { referralCode?: string; programme: string; next?: string }) {
+type RegisterProps = { referralCode?: string; programme: string; next?: string; /** Set for people who can't share an official address. */ access?: boolean; /** Whether the account can hold a second address. */ personalEmail?: boolean };
+export function RegisterForm({ referralCode, programme, next, access, personalEmail }: RegisterProps) {
   return (
     <ActionForm
-      action={registerMember}
+      action={registerMember.bind(null, access ? "access" : "work")}
       className="space-y-5"
       success={(state) => (
         <SuccessPanel title="Check your inbox">
-          <p>We&apos;ve sent an email to <strong className="text-ink">{String(state.data?.email ?? "")}</strong>. Open the link in it to confirm your address and choose a password.</p>
+          <p>We&apos;ve sent an email to <strong className="text-ink">{String(state.data?.email ?? "")}</strong>. Open the link in it to confirm your address and choose a password.{access && " Our team looks at your request after that, and emails you."}</p>
         </SuccessPanel>
       )}
     >
       {next && <input type="hidden" name="next" value={next} />}
       <TextField name="fullName" label="Full name" required autoComplete="name" />
-      <TextField name="email" type="email" label="Official work email" required autoComplete="email" hint="Use the address you register for events with." />
+      {access
+        ? <TextField name="email" type="email" label="Personal email" required autoComplete="email" hint="You'll sign in with this address." />
+        : <TextField name="email" type="email" label="Official work email" required autoComplete="email" hint="Use the address you register for events with." />}
+      {personalEmail && !access && (
+        <TextField name="personalEmail" type="email" label="Personal email" autoComplete="off" hint={<>Keeps your account and points when you change jobs. <ConsentText linkClassName="underline">{CONSENT.personalEmail}</ConsentText></>} />
+      )}
       <TextField name="phone" type="tel" label="Phone number" required autoComplete="tel" placeholder="+91" />
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField name="company" label="Company" required autoComplete="organization" />
         <TextField name="designation" label="Designation" required autoComplete="organization-title" />
       </div>
+      {access && <TextField name="linkedinUrl" label="LinkedIn profile" required placeholder="https://linkedin.com/in/your-name" hint="Our team uses it to confirm your role and company." />}
       <TextField name="referralCode" label="Referral code" defaultValue={referralCode} maxLength={12} autoComplete="off" />
       <MarketingChoice />
-      <ConsentField text={CONSENT.account(programme)} />
-      <SubmitButton pendingLabel="Creating your account…" className="w-full">Create account</SubmitButton>
+      <ConsentField text={(access ? CONSENT.access : CONSENT.account)(programme)} />
+      <SubmitButton pendingLabel="Sending…" className="w-full">{access ? "Request access" : "Create account"}</SubmitButton>
     </ActionForm>
   );
 }

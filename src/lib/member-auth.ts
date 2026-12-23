@@ -23,11 +23,17 @@ export const getCurrentMember = cache(async (): Promise<Member | null> => {
   return data?.email_verified_at ? data : null;
 });
 
-export async function requireMember(): Promise<Member> {
+/**
+ * For account pages. People the team hasn't approved are sent to the page that
+ * says so; pass `evenWaiting` for the few pages they may use.
+ */
+export async function requireMember(evenWaiting = false): Promise<Member> {
   const member = await getCurrentMember();
   if (!member) redirect("/account/login");
+  if (!evenWaiting && isWaiting(member)) redirect("/account/review");
   return member;
 }
+export const isWaiting = (m: Member) => m.status === "pending" || m.status === "rejected";
 
 export type VendorUser = { userId: string; vendorId: string; vendorName: string; email: string; fullName: string };
 
