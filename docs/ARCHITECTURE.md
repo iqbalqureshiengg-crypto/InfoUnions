@@ -6,6 +6,8 @@
 src/
   app/
     (site)/            Public website pages (home, news, events, marketplace, community, about, contact, partner, legal)
+    (auth)/            Sign-in, registration and password pages for members and vendors
+    (portal)/          Member account (/account) and vendor portal (/vendor-portal)
     admin/             Admin dashboard: login + (dash)/ protected pages + actions/ (server-side admin operations)
     actions/           Server Actions for public forms (inquiry, registration, vendor application, community, newsletter, contact)
     api/admin/         CSV exports (inquiries, registrations, newsletter) — admin only
@@ -20,13 +22,14 @@ src/
     data/              Public data loading (falls back to sample content when the DB isn't connected)
     admin/             Admin helpers (auth wrapper, uploads, lead queries)
     email/             Resend sender + branded email templates
+    rewards/           Rewards programme: names, configuration, terms, encryption, database calls (see REWARDS.md)
     supabase/          Database clients (public / signed-in user / server-only service role) + generated types
     auth.ts            Admin authentication & role checks
     security.ts        Spam protection (honeypot, timing, rate limit)
     validation.ts      All form validation rules (zod)
     constants.ts       Navigation, event types, inquiry statuses, roles & permissions
     reference-data.ts  Default categories & settings     sample-data.ts  Labelled demo content
-  proxy.ts             Keeps admin sessions fresh; blocks /admin for signed-out visitors
+  proxy.ts             Keeps sessions fresh; blocks /admin, /account and /vendor-portal for signed-out visitors
 supabase/migrations/   Database schema, security policies, storage buckets, reference data
 supabase/seed.sql      Optional sample content (generated)
 scripts/               create-admin, generate-seed
@@ -45,6 +48,7 @@ scripts/               create-admin, generate-seed
 |---|---|
 | Database (Row Level Security) | Visitors can only read published articles/events, approved vendors, active categories and settings. Leads, registrations, applications, subscribers, messages and vendor private emails are readable only by signed-in team members with the right role. Visitors have no insert/update/delete rights at all. |
 | Server | Every admin page, action and export re-checks the user's role (`src/lib/auth.ts`). Public forms are validated with zod. |
+| Rewards | Points are calculated only in database functions that the browser and signed-in members can't call. The points ledger and activity log can't be edited. Bank details are encrypted, and each view is logged. |
 | Secrets | The Supabase secret key is only used in server-only files (`import "server-only"` makes accidental use in the browser a build error). |
 | Spam | Hidden honeypot field, minimum fill time, per-visitor rate limits stored in the database (IP addresses are hashed). |
 | Files | Uploads limited to PNG/JPG/WebP(/AVIF) by type and file signature, size-capped; SVG uploads refused. Vendor-application logos go to a private bucket until approved. |
@@ -61,11 +65,11 @@ scripts/               create-admin, generate-seed
 
 ## Data model
 
-`admin_users`, `site_settings`, `article_categories`, `articles`, `events`, `event_registrations`, `vendor_categories`, `vendors`, `vendor_private`, `vendor_category_links`, `vendor_solutions`, `vendor_submissions`, `vendor_inquiries`, `inquiry_notes`, `inquiry_events`, `community_applications`, `newsletter_subscribers`, `contact_messages`, `rate_limit_events`. Users/logins live in Supabase Auth (`auth.users`).
+`admin_users`, `site_settings`, `article_categories`, `articles`, `events`, `event_registrations`, `vendor_categories`, `vendors`, `vendor_private`, `vendor_category_links`, `vendor_solutions`, `vendor_submissions`, `vendor_inquiries`, `inquiry_notes`, `inquiry_events`, `community_applications`, `newsletter_subscribers`, `contact_messages`, `rate_limit_events`. Rewards: `reward_settings`, `reward_activities`, `redemption_options`, `members`, `vendor_users`, `member_wallets`, `reward_transactions`, `event_reward_rules`, `event_attendance`, `reward_search_events`, `enquiry_rewards`, `vendor_meetings`, `quizzes`, `quiz_questions`, `quiz_attempts`, `quiz_winners`, `referrals`, `reward_badges`, `member_badges`, `redemption_requests`, `redemption_payout_details`, `gift_items`, `gift_fulfilments`, `sponsors`, `reward_campaigns`, `reward_flags`, `reward_audit_logs`. Users/logins live in Supabase Auth (`auth.users`).
 
 ## Future roadmap — how the architecture supports it (not built yet)
 
 - **Phase 2 – Marketplace intelligence:** add `vendor_reviews` (linked to verified buyers from `vendor_inquiries`), `is_verified` on vendors, comparison pages reading `vendor_solutions`. The UI already shows "Not yet rated" where ratings will go.
 - **Phase 3 – AI discovery:** enable `pgvector` in Supabase, store embeddings of vendor profiles/solutions, and swap `search_vendors` for a hybrid keyword + semantic search. Inquiry text can feed requirement-to-vendor matching.
-- **Phase 4 – Community expansion:** member accounts use the same Supabase Auth; add `members` + profiles, with approval flowing from `community_applications`.
+- **Phase 4 – Community expansion:** member accounts now exist (`members`); approval could flow from `community_applications`.
 - **Phase 5 – Monetisation:** add `vendor_plans`/`featured_until` to vendors, sponsored flags on articles/events, and lead packages built on the existing lead statuses and forwarding history.

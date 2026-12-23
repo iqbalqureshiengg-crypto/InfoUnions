@@ -3,6 +3,7 @@
 import { redirect } from "next/navigation";
 import { adminAction, bool, dbError, istToIso, optStr, parseLines, revalidatePublic, str, uploadImage } from "@/lib/admin/helpers";
 import { EVENT_FORMATS, EVENT_TYPES } from "@/lib/constants";
+import { callRewards, isProgrammeOn } from "@/lib/rewards/server";
 import { slugify } from "@/lib/utils";
 import type { FormState } from "@/lib/types";
 
@@ -79,9 +80,11 @@ export async function deleteEvent(eventId: string) {
 const REG_STATUSES = ["registered", "confirmed", "waitlisted", "cancelled", "attended"];
 
 export async function updateRegistrationStatus(eventId: string, registrationId: string, fd: FormData) {
-  await adminAction("registrations", async ({ db }) => {
+  await adminAction("registrations", async ({ db, admin }) => {
     const status = str(fd, "status");
     if (REG_STATUSES.includes(status)) await db.from("event_registrations").update({ status }).eq("id", registrationId);
+    // Marking someone as attended also verifies them for rewards, where the event takes part.
+    if (status === "attended" && (await isProgrammeOn())) await callRewards("rewards_record_attendance", { p_registration: registrationId, p_method: "admin", p_mode: null, p_minutes: null, p_actor: admin.id });
     return { status: "success" };
   });
   redirect(`/admin/events/${eventId}/registrations`);

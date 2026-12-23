@@ -4,19 +4,19 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
-  CalendarDays, FileText, Inbox, LayoutDashboard, Mail, Menu, MessageSquare, Settings, Store, UserCog, Users, X, ClipboardList, Tags,
+  Award, BadgeCheck, CalendarDays, FileText, Gift, Handshake, HelpCircle, History, SlidersHorizontal, Wallet, Inbox, LayoutDashboard, Mail, Menu, MessageSquare, Settings, Store, UserCog, Users, X, ClipboardList, Tags,
 } from "lucide-react";
 import { LogoSymbol } from "@/components/brand/Logo";
 import { cn } from "@/lib/utils";
 
-const ICONS = { LayoutDashboard, FileText, CalendarDays, Store, Inbox, Users, Mail, MessageSquare, Settings, UserCog, ClipboardList, Tags };
-export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number };
+const ICONS = { Award, BadgeCheck, Gift, Handshake, HelpCircle, History, SlidersHorizontal, Wallet, LayoutDashboard, FileText, CalendarDays, Store, Inbox, Users, Mail, MessageSquare, Settings, UserCog, ClipboardList, Tags };
+export type NavItem = { href: string; label: string; icon: keyof typeof ICONS; badge?: number; exact?: boolean };
 export type NavGroup = { title: string; items: NavItem[] };
 
 export function AdminNav({ groups, user, signOutAction }: { groups: NavGroup[]; user: { name: string; role: string }; signOutAction: () => Promise<void> }) {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const active = (href: string) => (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+  const active = (item: NavItem) => (item.href === "/admin" || item.exact ? pathname === item.href : pathname.startsWith(item.href));
 
   const nav = (
     <nav className="flex-1 space-y-6 overflow-y-auto px-3 py-6" aria-label="Admin">
@@ -33,10 +33,10 @@ export function AdminNav({ groups, user, signOutAction }: { groups: NavGroup[]; 
                     onClick={() => setOpen(false)}
                     className={cn(
                       "flex items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition",
-                      active(item.href) ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white",
+                      active(item) ? "bg-white/10 text-white" : "text-white/65 hover:bg-white/5 hover:text-white",
                     )}
                   >
-                    <Icon className={cn("h-4 w-4", active(item.href) && "text-brand")} />
+                    <Icon className={cn("h-4 w-4", active(item) && "text-brand")} />
                     <span className="flex-1">{item.label}</span>
                     {item.badge ? <span className="rounded-full bg-brand px-2 py-0.5 text-[0.65rem] font-bold text-white">{item.badge}</span> : null}
                   </Link>

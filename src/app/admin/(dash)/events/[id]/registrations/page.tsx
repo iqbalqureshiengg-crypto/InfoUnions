@@ -1,7 +1,8 @@
 import { notFound } from "next/navigation";
 import { Download } from "lucide-react";
 import { AdminHeader, StatusPill, Table, Td } from "@/components/admin/AdminUI";
-import { requireAdminPage } from "@/lib/auth";
+import { EventRewards } from "@/components/admin/EventRewards";
+import { canAccess, requireAdminPage } from "@/lib/auth";
 import { createSessionClient } from "@/lib/supabase/server";
 import { formatDateTime } from "@/lib/utils";
 import { updateRegistrationStatus } from "@/app/admin/actions/events";
@@ -10,12 +11,12 @@ export const metadata = { title: "Registrations" };
 const STATUSES = ["registered", "confirmed", "waitlisted", "cancelled", "attended"];
 
 export default async function Registrations({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdminPage("registrations");
+  const admin = await requireAdminPage("registrations");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const db = await createSessionClient();
   const [{ data: event }, { data: regs }] = await Promise.all([
-    db.from("events").select("title, capacity").eq("id", id).maybeSingle(),
+    db.from("events").select("title, capacity, format").eq("id", id).maybeSingle(),
     db.from("event_registrations").select("*").eq("event_id", id).order("created_at", { ascending: false }),
   ]);
   if (!event) notFound();
@@ -47,6 +48,7 @@ export default async function Registrations({ params }: { params: Promise<{ id: 
           </tr>
         ))}
       </Table>
+      <EventRewards eventId={id} format={event.format} canEdit={canAccess(admin.role, "events")} />
     </>
   );
 }

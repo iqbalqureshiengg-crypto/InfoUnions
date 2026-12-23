@@ -1,5 +1,6 @@
 "use client";
 
+import { MemberPrefill } from "@/components/account/MemberPrefill";
 import { registerForEvent } from "@/app/actions/public-forms";
 import { formatDate } from "@/lib/utils";
 import { ActionForm, CheckboxField, SelectField, SubmitButton, SuccessPanel, TextField } from "./FormKit";
@@ -30,6 +31,7 @@ export function EventRegistrationForm({
       )}
       className="space-y-5"
     >
+      <MemberPrefill />
       <SelectField
         name="eventId"
         label="Event selection"

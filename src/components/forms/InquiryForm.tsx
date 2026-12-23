@@ -2,8 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Send, X, ShieldCheck } from "lucide-react";
+import { MemberPrefill } from "@/components/account/MemberPrefill";
 import { submitInquiry } from "@/app/actions/public-forms";
 import { BUDGET_OPTIONS, TIMELINE_OPTIONS } from "@/lib/constants";
+import { outcomeText, REWARDS } from "@/lib/rewards/config";
 import { ActionForm, CheckboxField, SelectField, SubmitButton, SuccessPanel, TextAreaField, TextField } from "./FormKit";
 
 type Props = {
@@ -32,10 +34,13 @@ export function InquiryForm({ vendorId, vendorName, suggestions }: Props) {
               ? "A confirmation email has been sent to your work email."
               : "Please note your reference number. We weren't able to send a confirmation email this time."}
           </p>
+          {state.data?.reward === "eligible" && <p className="mt-2">If the vendor confirms your enquiry is genuine and relevant, you&apos;ll earn {REWARDS.currency}. <a href="/account/enquiries" className="font-medium text-brand underline">Follow it in your account</a>.</p>}
+          {typeof state.data?.reward === "string" && state.data.reward !== "eligible" && <p className="mt-2 text-muted">This enquiry can&apos;t earn {REWARDS.currency}: {outcomeText(state.data.reward).toLowerCase()}. It will be handled as usual.</p>}
         </SuccessPanel>
       )}
       className="space-y-5"
     >
+      <MemberPrefill />
       <input type="hidden" name="vendorId" value={vendorId} />
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField name="fullName" label="Full name" required autoComplete="name" />

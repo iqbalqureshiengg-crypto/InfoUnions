@@ -105,8 +105,8 @@ export const CONTACT_KINDS = [
 
 export const ADMIN_ROLES = [
   { value: "admin", label: "Administrator", description: "Full access, including team and website settings." },
-  { value: "editor", label: "Editor", description: "News, events, registrations and newsletter." },
-  { value: "sales", label: "Sales / Marketplace", description: "Vendors, submissions, inquiries, community and messages." },
+  { value: "editor", label: "Editor", description: "News, events, registrations, quizzes and newsletter." },
+  { value: "sales", label: "Sales / Marketplace", description: "Vendors, submissions, inquiries, community, messages and reward disputes." },
 ] as const;
 
 export type AdminRole = (typeof ADMIN_ROLES)[number]["value"];
@@ -122,6 +122,11 @@ export const ROLE_ACCESS = {
   community: ["admin", "sales"],
   messages: ["admin", "sales"],
   newsletter: ["admin", "editor"],
+  /** Points, members, redemptions, gifts, sponsors, rules and reports. */
+  rewards: ["admin"],
+  /** Enquiry and meeting disputes. */
+  rewards_review: ["admin", "sales"],
+  rewards_quizzes: ["admin", "editor"],
   settings: ["admin"],
   team: ["admin"],
 } as const satisfies Record<string, readonly AdminRole[]>;

@@ -18,6 +18,7 @@ The official InfoUnions platform: technology & cybersecurity media, a technology
 2. **[docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)** — put the site live on Vercel and connect your domain.
 3. **[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)** — how the code is organised, the security model and the future roadmap.
 4. **[docs/ADMIN-GUIDE.md](docs/ADMIN-GUIDE.md)** — day-to-day use of the admin dashboard.
+5. **[docs/REWARDS.md](docs/REWARDS.md)** — switching on and running the rewards programme
 
 ## Quick start (local)
 

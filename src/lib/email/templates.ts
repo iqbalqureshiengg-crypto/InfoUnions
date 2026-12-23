@@ -219,3 +219,12 @@ export function adminGenericAlert(d: { title: string; intro: string; rows: Row[]
   };
 }
 
+
+/** Member, vendor-portal and rewards notifications: one heading, one message, optional details and button. */
+export function accountNotice(d: { subject: string; heading: string; intro: string; rows?: Row[]; cta?: { label: string; href: string }; footnote?: string }): Email {
+  return {
+    subject: d.subject,
+    html: layout({ preheader: d.heading, heading: d.heading, intro: d.intro, rows: d.rows, cta: d.cta, footnote: d.footnote }),
+    text: plain(d.heading, d.intro, d.rows ?? [], [d.cta ? `${d.cta.label}: ${d.cta.href}` : "", d.footnote ?? ""].filter(Boolean).join("\n\n")),
+  };
+}

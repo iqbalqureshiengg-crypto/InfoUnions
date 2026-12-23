@@ -12,3 +12,8 @@ Sign in at **/admin/login**.
 - **Community Applications**, **Messages**, **Newsletter** — review and export.
 - **Website Settings** — homepage text, About (mission/vision), contact details, social links, SEO, and **Remove sample content**.
 - **Team & Roles** — add colleagues and choose their role.
+
+
+## Rewards
+
+See [REWARDS.md](REWARDS.md) for switching on and running the rewards programme.

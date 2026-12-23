@@ -2,10 +2,11 @@ import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { getSiteSettings } from "@/lib/data/settings";
 import { GoogleAnalytics } from "@next/third-parties/google";
+import { isProgrammeOn } from "@/lib/rewards/server";
 import { gaMeasurementId, isSupabaseConfigured } from "@/lib/env";
 
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
-  const settings = await getSiteSettings();
+  const [settings, rewards] = await Promise.all([getSiteSettings(), isProgrammeOn()]);
   return (
     <>
       {!isSupabaseConfigured() && (
@@ -13,9 +14,9 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
           Preview mode: the database isn&apos;t connected yet, so this site is showing clearly labelled <strong>sample</strong> content and forms won&apos;t save.
         </div>
       )}
-      <SiteHeader />
+      <SiteHeader showRewards={rewards} />
       <main id="main">{children}</main>
-      <SiteFooter settings={settings} />
+      <SiteFooter settings={settings} showRewards={rewards} />
       {gaMeasurementId && <GoogleAnalytics gaId={gaMeasurementId} />}
     </>
   );

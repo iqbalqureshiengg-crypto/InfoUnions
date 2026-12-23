@@ -20,7 +20,8 @@ The database structure lives in `supabase/migrations/`. Apply it in **one** of t
 1. In Supabase, open **SQL Editor → New query**.
 2. Open `supabase/migrations/20261206000001_initial_schema.sql`, copy everything, paste it, click **Run**.
 3. Do the same with `supabase/migrations/20261206000002_reference_data.sql`.
-4. *(Optional)* To preview the site with labelled sample content, also run `supabase/seed.sql`. You can delete all of it later with one click in the admin dashboard.
+4. For the rewards programme, run the two `20261223…_rewards_…sql` files as well, in order. See [REWARDS.md](REWARDS.md).
+5. *(Optional)* To preview the site with labelled sample content, also run `supabase/seed.sql`. You can delete all of it later with one click in the admin dashboard.
 
 **Option B — Supabase CLI**
 ```bash
@@ -41,7 +42,7 @@ In Supabase open **Project Settings → API Keys** and copy into `.env.local` (a
 
 ### Auth settings
 
-In **Authentication → Sign In / Providers** keep **Email** enabled and turn **off** "Allow new users to sign up". Team logins are created only by administrators.
+In **Authentication → Sign In / Providers** keep **Email** enabled and turn **off** "Allow new users to sign up". Team logins are created only by administrators, and member accounts by the website itself.
 
 ## 2. Create your first administrator
 
@@ -80,6 +81,7 @@ ADMIN_NOTIFICATION_EMAIL=you@infounions.com,leads@infounions.com
 ```
 NEXT_PUBLIC_SITE_URL=https://www.infounions.com   # your live address, no trailing slash
 RATE_LIMIT_SALT=<any long random text>            # e.g. from https://1password.com/password-generator
+REWARDS_ENCRYPTION_KEY=                            # optional, 64 characters from `openssl rand -hex 32`, needed for bank transfers in Rewards
 NEXT_PUBLIC_GA_MEASUREMENT_ID=                     # optional, Google Analytics 4 ID like G-XXXXXXXXXX
 NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=              # optional, Search Console "HTML tag" code
 ```
