@@ -1,5 +1,6 @@
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
+import { LiveQuizPopup } from "@/components/rewards/LiveQuizPopup";
 import { getSiteSettings } from "@/lib/data/settings";
 import { GoogleAnalytics } from "@next/third-parties/google";
 import { isProgrammeOn } from "@/lib/rewards/server";
@@ -17,6 +18,7 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
       <SiteHeader showRewards={rewards} />
       <main id="main">{children}</main>
       <SiteFooter settings={settings} showRewards={rewards} />
+      {rewards && <LiveQuizPopup />}
       {gaMeasurementId && <GoogleAnalytics gaId={gaMeasurementId} />}
     </>
   );

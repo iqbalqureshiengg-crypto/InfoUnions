@@ -24,6 +24,12 @@ export type Wallet = Tables["member_wallets"]["Row"];
 export type Member = Tables["members"]["Row"];
 export type Meeting = Tables["vendor_meetings"]["Row"];
 
+/** What the website announces about an open quiz (from /api/quiz/live). */
+export type LiveQuiz = {
+  id: string; title: string; daily: boolean; closesIn: number; questions: number; minutes: number | null;
+  points: number | null; prize: string | null; sponsor: string | null; signedIn: boolean; started: boolean;
+};
+
 export const points = (n: number | null | undefined) => (n ?? 0).toLocaleString("en-IN");
 export const signedPoints = (n: number) => `${n > 0 ? "+" : "−"}${points(Math.abs(n))}`;
 export const rupees = (n: number | string | null | undefined) =>

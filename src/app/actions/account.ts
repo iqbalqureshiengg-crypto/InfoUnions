@@ -29,8 +29,8 @@ const err = (message: string): FormState => ({ status: "error", message });
 const TRY_LATER = err("Too many attempts. Please wait a while and try again.");
 const NOT_READY = err("Accounts aren't available yet. (Website owner: the database, the rewards migrations and the email service must all be set up. See docs/REWARDS.md.)");
 
-const linkTo = (type: "signup" | "recovery" | "invite", token: string) =>
-  `${siteUrl}/account/set-password?type=${type}&token=${encodeURIComponent(token)}`;
+const linkTo = (type: "signup" | "recovery" | "invite", token: string, next = "") =>
+  `${siteUrl}/account/set-password?type=${type}&token=${encodeURIComponent(token)}${next && `&next=${encodeURIComponent(next)}`}`;
 
 /** Used only to spot several accounts created from one place. The address itself is never stored. */
 async function ipHash() {
@@ -52,6 +52,8 @@ export async function registerMember(_: FormState, formData: FormData): Promise<
     return { status: "error", fieldErrors: { email: "Please use your official work email (not a personal address)." } };
   }
 
+  // Where to go once the account is ready, for example the quiz that brought them here.
+  const next = safeNext(formData.get("next"), "");
   const db = createServiceClient();
   // The answer is the same whether or not the address already has an account.
   const done: FormState = { status: "success", message: "Check your inbox.", data: { email: input.email } };
@@ -70,7 +72,7 @@ export async function registerMember(_: FormState, formData: FormData): Promise<
           subject: `You already have a ${BRAND.name} account`,
           heading: "You already have an account",
           intro: `Someone, probably you, tried to register with this email address. You already have a login, so just sign in with your existing password, or reset it if you've forgotten it.`,
-          cta: { label: "Sign in", href: `${siteUrl}/account/login` },
+          cta: { label: "Sign in", href: `${siteUrl}/account/login${next && `?next=${encodeURIComponent(next)}`}` },
           footnote: "If this wasn't you, you can ignore this email.",
         }),
       });
@@ -108,7 +110,7 @@ export async function registerMember(_: FormState, formData: FormData): Promise<
       subject: `Confirm your ${BRAND.name} account`,
       heading: "Confirm your email address",
       intro: `Hello ${input.fullName}, welcome to ${BRAND.name}. Confirm this is your email address and choose a password to finish creating your account.`,
-      cta: { label: "Confirm and choose a password", href: linkTo("signup", link.data.properties.hashed_token) },
+      cta: { label: "Confirm and choose a password", href: linkTo("signup", link.data.properties.hashed_token, next) },
       footnote: "This link can be used once and expires soon. If you didn't register, you can ignore this email.",
     }),
   });
@@ -196,7 +198,7 @@ export async function setPassword(_: FormState, formData: FormData): Promise<For
   if (signedIn.error) redirect(type === "invite" ? "/vendor-portal/login" : "/account/login");
   const vendor = await openAccount(data.user, "vendor");
   if (type === "invite" || (vendor && type === "recovery")) redirect("/vendor-portal");
-  redirect((await openAccount(data.user, "member")) ? "/account?welcome=1" : "/account/login");
+  redirect((await openAccount(data.user, "member")) ? safeNext(formData.get("next"), "/account?welcome=1") : "/account/login");
 }
 
 export async function signInAccount(area: "member" | "vendor", _: FormState, formData: FormData): Promise<FormState> {
