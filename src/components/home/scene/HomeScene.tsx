@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Pause, Play } from "lucide-react";
 import { SampleBadge } from "@/components/ui/Badge";
 import { cn } from "@/lib/utils";
@@ -17,7 +17,7 @@ export type HomeSceneProps = {
   categories: Array<{ slug: string; name: string }>;
   events: SceneEvent[];
   /** Left out until the rewards programme is switched on. */
-  points: { value: string; text: string } | null;
+  points: { wordmark: ReactNode; text: string; card: ReactNode } | null;
   articles: SceneArticle[];
   join: { eyebrow: string; title: string; text: string };
 };
@@ -37,7 +37,6 @@ export function HomeScene({ hero, categories, events, points, articles, join }: 
 
   // A plain text key: the picture only restarts when the shapes really change.
   const eventDays = events.map((e) => e.day).join(",");
-  const pointsValue = points?.value ?? null;
   useEffect(() => {
     let cancelled = false;
     import("./stage")
@@ -47,7 +46,6 @@ export function HomeScene({ hero, categories, events, points, articles, join }: 
           root: root.current,
           holder: holder.current,
           eventShapes: eventDays ? eventDays.split(",").map((day) => `date:${day}`) : ["date:SOON"],
-          pointsShape: pointsValue && `points:${pointsValue}`,
           pictures: SCENE_SOLUTIONS.map((s) => s.picture),
           onSection: setSection,
           onSolution: setSolution,
@@ -61,7 +59,7 @@ export function HomeScene({ hero, categories, events, points, articles, join }: 
       stage.current?.dispose();
       stage.current = null;
     };
-  }, [eventDays, pointsValue]);
+  }, [eventDays]);
   useEffect(() => stage.current?.setPaused(paused), [paused]);
 
   const showSolution = (i: number) => {
@@ -193,14 +191,16 @@ export function HomeScene({ hero, categories, events, points, articles, join }: 
 
       {points && (
         <section id="scene-points" data-section="points" className={styles.points}>
-          <h2>Take part. Earn points.</h2>
           <div>
+            {points.wordmark}
+            <h2>Get rewarded for taking part</h2>
             <p className={styles.lead}>{points.text}</p>
             <div className={styles.buttons}>
               <Link className={styles.button} href="/account/register">Start earning</Link>
               <Link className={cn(styles.button, styles.light)} href="/rewards">How it works</Link>
             </div>
           </div>
+          {points.card}
         </section>
       )}
 

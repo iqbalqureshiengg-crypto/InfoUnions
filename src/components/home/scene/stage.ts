@@ -15,7 +15,6 @@ export type StageOptions = {
   holder: HTMLElement;
   /** Shapes for the events part, one per event ("date:22"), or one word when there are none. */
   eventShapes: string[];
-  pointsShape: string | null;
   pictures: string[];
   onSection: (name: SectionName) => void;
   onSolution: (index: number) => void;
@@ -127,8 +126,8 @@ export function createStage(options: StageOptions): Stage | null {
     let shape = "symbol";
     if (middle > orbit.top) shape = "globe";
     if (middle > events.top - vh * 0.5) shape = options.eventShapes[Math.max(0, event)];
-    if (pointsSection && options.pointsShape && middle > pointsSection.top) shape = options.pointsShape;
-    if (middle > news.top - vh * 0.1) shape = "wave";
+    // A calm wave behind the member card and the articles.
+    if (middle > (pointsSection ?? news).top - vh * 0.1) shape = "wave";
     if (middle > join.top) shape = "symbol";
     particles.morphTo(shape, reducedMotion.matches);
     particles.advance(dt);
@@ -145,7 +144,6 @@ export function createStage(options: StageOptions): Stage | null {
     const isWave = shape === "wave";
     const opening = shape === "symbol" && y < market.top;
     const closing = shape === "symbol" && !opening;
-    const isPoints = shape === options.pointsShape;
     // Phones with the browser bars showing have little room above the text.
     const short = small && vh / width < 1.95;
     const narrow = !small && window.innerWidth < 1200;
@@ -153,8 +151,8 @@ export function createStage(options: StageOptions): Stage | null {
     const height = isWave ? 1.15 : 0.9;
     const side = opening && !small ? -1.5 : 0;
     const look = small
-      ? opening ? (short ? -3.1 : -1.6) : closing ? (short ? -3.7 : -2.5) : isPoints ? -1.25 : -0.5
-      : closing ? -2.1 : opening ? (narrow ? -2.1 : -0.8) : isPoints ? -1.15 : isGlobe ? -0.08 : -0.25;
+      ? opening ? (short ? -3.1 : -1.6) : closing ? (short ? -3.7 : -2.5) : -0.5
+      : closing ? -2.1 : opening ? (narrow ? -2.1 : -0.8) : isGlobe ? -0.08 : -0.25;
     const step = still || lightsWereHidden ? 1 : 1 - Math.exp(-dt / 300);
     lightsWereHidden = false;
     camera.position.x += (side - camera.position.x) * step;
@@ -242,7 +240,7 @@ export function createStage(options: StageOptions): Stage | null {
   };
 
   /* Get later shapes and pictures ready one at a time while the visitor is still reading the top. */
-  const jobs: Array<() => void> = ["globe", ...options.eventShapes, ...(options.pointsShape ? [options.pointsShape] : []), "wave"].map((key) => () => particles.prepare(key));
+  const jobs: Array<() => void> = ["globe", ...options.eventShapes, "wave"].map((key) => () => particles.prepare(key));
   let prepared = false;
   const pictureJobs = () => {
     if (prepared || disposed) return;

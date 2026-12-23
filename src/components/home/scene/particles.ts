@@ -149,7 +149,7 @@ export function createParticles({ small, headingFont }: { small: boolean; headin
   };
 
   const cache = new Map<string, Shape>();
-  /** "symbol", "globe", "wave", "date:22" or "points:2,000". */
+  /** "symbol", "globe", "wave" or "date:22". */
   const shape = (key: string): Shape => {
     let found = cache.get(key);
     if (!found) {
@@ -158,7 +158,6 @@ export function createParticles({ small, headingFont }: { small: boolean; headin
         kind === "symbol" ? symbol()
         : kind === "globe" ? globe()
         : kind === "wave" ? wave()
-        : kind === "points" ? text(value, small ? 1.05 : 2.2, small ? 3.4 : 7)
         : text(value, small ? 1.9 : 2.7, small ? 3.6 : 6);
       cache.set(key, found);
     }

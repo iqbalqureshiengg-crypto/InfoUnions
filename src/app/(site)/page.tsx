@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { ArrowRight, Award, BookOpen, Briefcase, Building2, Compass, Handshake, Lightbulb, Network } from "lucide-react";
+import { MemberCardVisual, PointsWordmark } from "@/components/rewards/InfoPoints";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container, Section, SectionHeading } from "@/components/ui/Layout";
 import { HomeScene, type SceneEvent } from "@/components/home/scene/HomeScene";
@@ -11,7 +12,7 @@ import { getUpcomingEvents } from "@/lib/data/events";
 import { getVendorCategories } from "@/lib/data/marketplace";
 import { FEATURED_MARKETPLACE_CATEGORIES } from "@/lib/reference-data";
 import { BRAND, eventFormatLabel, eventTypeLabel } from "@/lib/constants";
-import { points, REWARDS } from "@/lib/rewards/config";
+import { REWARDS } from "@/lib/rewards/config";
 import { getRewardsConfig } from "@/lib/rewards/server";
 import type { EventItem } from "@/lib/types";
 import { formatDate } from "@/lib/utils";
@@ -79,18 +80,21 @@ export default async function HomePage() {
     (c): c is NonNullable<typeof c> => Boolean(c),
   );
 
-  // The most a member can earn for one event in person, from the live rewards settings.
-  const eventPoints = rewards?.settings.programme_enabled
-    ? Math.max(0, ...rewards.activities.filter((a) => a.enabled && a.key.startsWith("event_physical_")).map((a) => a.points))
-    : 0;
-
   return (
     <>
       <HomeScene
         hero={{ title: home.marketplace_title, text: home.marketplace_description }}
         categories={featuredCategories.map(({ slug, name }) => ({ slug, name }))}
         events={events.map(toSceneEvent)}
-        points={eventPoints ? { value: points(eventPoints), text: `Attend an event in person and earn up to ${points(eventPoints)} ${REWARDS.currency}. Points are credited after your attendance is verified.` } : null}
+        points={
+          rewards?.settings.programme_enabled
+            ? {
+                wordmark: <PointsWordmark dark className="text-2xl sm:text-3xl" />,
+                text: `${REWARDS.currency} are our reward points for members. Earn them when you attend events, explore technology companies and meet solution providers, then ask to redeem them.`,
+                card: <MemberCardVisual activities={rewards.activities} />,
+              }
+            : null
+        }
         articles={articles.map((a) => ({
           id: a.id,
           href: `/news/${a.slug}`,
