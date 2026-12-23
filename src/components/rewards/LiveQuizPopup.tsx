@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, X } from "lucide-react";
 import { PointsCoin } from "@/components/rewards/InfoPoints";
@@ -30,11 +31,15 @@ const two = (n: number) => String(n).padStart(2, "0");
 /**
  * Announces an open quiz in the corner of the website. It never covers the page
  * or takes the keyboard focus. Closing it leaves a small coin that opens it
- * again, and it stays closed for that quiz on later visits.
+ * again, and it stays closed for that quiz on later visits. The homepage starts
+ * with a small button instead, so the moving picture stays in view.
  */
 export function LiveQuizPopup() {
   const [quiz, setQuiz] = useState<(LiveQuiz & { endsAt: number }) | null>(null);
-  const [open, setOpen] = useState(false);
+  const home = usePathname() === "/";
+  /** What the visitor chose; null until they open or close it. */
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const [closedBefore, setClosedBefore] = useState(false);
   const [left, setLeft] = useState(0);
 
   useEffect(() => {
@@ -46,7 +51,7 @@ export function LiveQuizPopup() {
           if (!q) return;
           setLeft(q.closesIn);
           setQuiz({ ...q, endsAt: Date.now() + q.closesIn });
-          setOpen(!wasClosed(q.id));
+          setClosedBefore(wasClosed(q.id));
         })
         .catch(() => {
           // The website works the same without it.
@@ -73,9 +78,20 @@ export function LiveQuizPopup() {
   const clock = hours >= 48 ? `${Math.floor(hours / 24)} days` : `${two(hours)}:${two(Math.floor(seconds / 60) % 60)}:${two(seconds % 60)}`;
   const facts = [`${quiz.questions} question${quiz.questions === 1 ? "" : "s"}`, quiz.minutes && `${quiz.minutes} minute${quiz.minutes === 1 ? "" : "s"}`].filter(Boolean).join(", ");
 
+  const open = chosen ?? (!home && !closedBefore);
+  if (!open && home) {
+    return (
+      <button type="button" onClick={() => setChosen(true)} aria-label={`${name} is live. Show details`}
+        className="quiz-pop fixed bottom-3 right-3 z-30 flex min-h-12 items-center gap-2.5 rounded-full bg-white py-1 pl-1.5 pr-4 text-sm font-semibold text-ink shadow-card-hover transition hover:scale-105 sm:bottom-5 sm:right-6">
+        <PointsCoin className="h-9 w-9" />
+        <span>{name}<span className="hidden sm:inline"> is live</span></span>
+        <LiveDot className="h-2.5 w-2.5" />
+      </button>
+    );
+  }
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} aria-label={`${name} is live. Show details`} title={`${name} is live`}
+      <button type="button" onClick={() => setChosen(true)} aria-label={`${name} is live. Show details`} title={`${name} is live`}
         className="quiz-pop fixed bottom-4 right-4 z-30 rounded-full shadow-card-hover transition hover:scale-105 sm:bottom-6 sm:right-6">
         <PointsCoin className="h-14 w-14" />
         <LiveDot className="absolute right-0 top-0 h-4 w-4 ring-2 ring-white" />
@@ -86,7 +102,7 @@ export function LiveQuizPopup() {
     <section aria-label={`${name} is live`} className="quiz-pop fixed inset-x-4 bottom-4 z-30 overflow-hidden rounded-2xl bg-ink text-white shadow-2xl ring-1 ring-white/15 sm:inset-x-auto sm:bottom-6 sm:right-6 sm:w-[23rem]">
       <div className="absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand/45 blur-3xl" aria-hidden />
       <div className="points-rings absolute inset-0" aria-hidden />
-      <button type="button" aria-label="Close" onClick={() => { rememberClosed(quiz.id); setOpen(false); }}
+      <button type="button" aria-label="Close" onClick={() => { rememberClosed(quiz.id); setChosen(false); }}
         className="absolute right-1.5 top-1.5 z-10 inline-flex h-11 w-11 items-center justify-center rounded-full text-white/70 transition hover:bg-white/10 hover:text-white">
         <X className="h-5 w-5" aria-hidden />
       </button>

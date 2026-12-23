@@ -52,7 +52,7 @@ Online, paste the email and minutes columns from your webinar tool.
 
 **Vendor logins.** Vendors → open an approved vendor → *Vendor portal access* → send an invitation. Only vendors with a login can be asked for meetings.
 
-**Quizzes.** Create a draft, add questions (put `*` before the correct answer), publish, and after it closes press **Announce winners**. A sponsored quiz needs a sponsor and campaign first, and gives a gift, never points. While a quiz is open, visitors see a card about it in the corner of the website (from `/api/quiz/live`). Members who have taken it don't.
+**Quizzes.** Create a draft, add questions (put `*` before the correct answer), publish, and after it closes press **Announce winners**. A sponsored quiz needs a sponsor and campaign first, and gives a gift, never points. While a quiz is open, visitors see a card about it in the corner of the website (from `/api/quiz/live`); the homepage shows a small button that opens it. Members who have taken it don't.
 
 **Redemptions.** Requested → Under review → Approved → Processing → Completed. Rejecting returns the points. Bank details can be opened only on the request page, and each view is logged. They are deleted when the request closes. Never type a gift card code into the website.
 
