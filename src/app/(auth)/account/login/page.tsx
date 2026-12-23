@@ -12,7 +12,7 @@ export default async function MemberLogin({ searchParams }: { searchParams: Prom
   return (
     <>
       <h1 className="text-xl font-bold">Member sign in</h1>
-      <p className="mb-6 mt-1 text-sm text-muted">New here? <Link href="/account/register" className="font-semibold text-brand">Create a free account</Link></p>
+      <p className="mb-6 mt-1 text-sm text-muted">New here? <Link href={next === "/account" ? "/account/register" : `/account/register?next=${encodeURIComponent(next)}`} className="font-semibold text-brand">Create a free account</Link></p>
       <SignInForm area="member" next={next} />
       <p className="mt-6 border-t border-line pt-5 text-center text-xs text-muted">Solution provider? <Link href="/vendor-portal/login" className="font-semibold text-ink hover:text-brand">Vendor portal</Link></p>
     </>
