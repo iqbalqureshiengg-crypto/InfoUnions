@@ -12,7 +12,7 @@ export default function LoginPage() {
         <LogoHorizontal className="mx-auto h-12 w-auto" />
         <div className="mt-8 rounded-2xl border border-line bg-white p-8 shadow-card">
           <h1 className="text-xl font-bold">Team sign in</h1>
-          <p className="mb-6 mt-1 text-sm text-muted">For authorised InfoUnions team members only.</p>
+          <p className="mb-6 mt-1 text-sm text-muted">For authorised InfoUnize team members only.</p>
           {isSupabaseConfigured() ? (
             <LoginForm />
           ) : (

@@ -1,4 +1,4 @@
-# InfoUnions Rewards
+# InfoUnize Rewards
 
 How the rewards programme works, how to switch it on, and how to run it.
 

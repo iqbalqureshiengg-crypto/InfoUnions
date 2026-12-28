@@ -23,7 +23,7 @@ export async function signIn(_: FormState, formData: FormData): Promise<FormStat
   const { data: admin } = await supabase.from("admin_users").select("is_active").eq("id", data.user.id).maybeSingle();
   if (!admin?.is_active) {
     await supabase.auth.signOut();
-    return { status: "error", message: "This account does not have access to the InfoUnions dashboard." };
+    return { status: "error", message: "This account does not have access to the InfoUnize dashboard." };
   }
   redirect("/admin");
 }

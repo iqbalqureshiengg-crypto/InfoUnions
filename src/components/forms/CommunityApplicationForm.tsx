@@ -12,7 +12,7 @@ export function CommunityApplicationForm() {
       action={submitCommunityApplication}
       success={() => (
         <SuccessPanel title="Thank you for your interest">
-          <p>Your application to join the InfoUnions technology leadership community has been received. Our team reviews every application personally and will be in touch.</p>
+          <p>Your application to join the InfoUnize technology leadership community has been received. Our team reviews every application personally and will be in touch.</p>
         </SuccessPanel>
       )}
       className="space-y-5"

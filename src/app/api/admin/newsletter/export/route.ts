@@ -15,7 +15,7 @@ export async function GET() {
   const db = await createSessionClient();
   const { data } = await db.from("newsletter_subscribers").select("email, status, source, created_at").order("created_at").limit(50000);
   return csvResponse(
-    `infounions-subscribers-${new Date().toISOString().slice(0, 10)}.csv`,
+    `infounize-subscribers-${new Date().toISOString().slice(0, 10)}.csv`,
     toCsv(["Email", "Status", "Source", "Subscribed At"], (data ?? []).map((r) => [r.email, r.status, r.source, r.created_at])),
   );
 }

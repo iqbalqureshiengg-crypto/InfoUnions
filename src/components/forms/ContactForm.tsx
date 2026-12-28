@@ -12,7 +12,7 @@ export function ContactForm({ defaultKind = "general", kinds = CONTACT_KINDS }: 
       action={sendContactMessage}
       success={() => (
         <SuccessPanel title="Message sent">
-          <p>Thank you for getting in touch. The InfoUnions team will respond as soon as possible.</p>
+          <p>Thank you for getting in touch. The InfoUnize team will respond as soon as possible.</p>
         </SuccessPanel>
       )}
       className="space-y-5"

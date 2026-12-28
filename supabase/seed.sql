@@ -2,7 +2,7 @@
 -- Every row is marked is_sample = true.
 
 insert into public.articles (title, slug, excerpt, content, category_id, author_name, status, is_featured, is_trending, published_at, reading_minutes, is_sample)
-values ('What a Practical Zero Trust Roadmap Usually Includes', 'sample-practical-zero-trust-roadmap', 'A plain-language walkthrough of the building blocks security leaders typically consider when moving toward a Zero Trust architecture.', '> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+values ('What a Practical Zero Trust Roadmap Usually Includes', 'sample-practical-zero-trust-roadmap', 'A plain-language walkthrough of the building blocks security leaders typically consider when moving toward a Zero Trust architecture.', '> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 Zero Trust is less a single product and more a way of designing access: never assume a request is safe because of where it comes from, and verify every user, device and workload continuously.
 
@@ -26,10 +26,10 @@ Zero Trust is iterative. Teams measure progress, review access regularly and ref
 
 - Which business processes would be most affected by stricter access policies?
 - How will we measure progress in a way the board understands?
-- Which existing tools can be reused before buying new ones?', (select id from public.article_categories where slug = 'cybersecurity'), 'InfoUnions Editorial (Sample)', 'published', true, true, '2026-11-28T05:30:00.000Z', 4, true)
+- Which existing tools can be reused before buying new ones?', (select id from public.article_categories where slug = 'cybersecurity'), 'InfoUnize Editorial (Sample)', 'published', true, true, '2026-11-28T05:30:00.000Z', 4, true)
 on conflict (slug) do nothing;
 insert into public.articles (title, slug, excerpt, content, category_id, author_name, status, is_featured, is_trending, published_at, reading_minutes, is_sample)
-values ('Governing Generative AI in the Enterprise: Questions to Ask First', 'sample-governing-generative-ai-enterprise', 'Before scaling generative AI, technology leaders often start with a short list of governance questions. Here is a starting framework.', '> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+values ('Governing Generative AI in the Enterprise: Questions to Ask First', 'sample-governing-generative-ai-enterprise', 'Before scaling generative AI, technology leaders often start with a short list of governance questions. Here is a starting framework.', '> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 Generative AI can speed up work across an organisation, but it also raises new questions about data, accountability and risk.
 
@@ -47,10 +47,10 @@ For customer-facing or high-impact use cases, human review and clear escalation 
 
 ## How will we measure value?
 
-Defining success measures up front helps separate promising pilots from experiments that should be stopped.', (select id from public.article_categories where slug = 'artificial-intelligence'), 'InfoUnions Editorial (Sample)', 'published', false, true, '2026-11-24T05:30:00.000Z', 4, true)
+Defining success measures up front helps separate promising pilots from experiments that should be stopped.', (select id from public.article_categories where slug = 'artificial-intelligence'), 'InfoUnize Editorial (Sample)', 'published', false, true, '2026-11-24T05:30:00.000Z', 4, true)
 on conflict (slug) do nothing;
 insert into public.articles (title, slug, excerpt, content, category_id, author_name, status, is_featured, is_trending, published_at, reading_minutes, is_sample)
-values ('Hybrid Cloud Decisions: A Framework for CIOs', 'sample-hybrid-cloud-decision-framework', 'How technology leaders can think about which workloads belong on-premises, in private cloud or in public cloud.', '> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+values ('Hybrid Cloud Decisions: A Framework for CIOs', 'sample-hybrid-cloud-decision-framework', 'How technology leaders can think about which workloads belong on-premises, in private cloud or in public cloud.', '> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 Hybrid cloud gives organisations flexibility, but every workload placement decision involves trade-offs.
 
@@ -64,10 +64,10 @@ Skills, tooling and support arrangements matter as much as technology. A consist
 
 ## Consider cost over time
 
-Upfront and running costs often look different over a multi-year horizon, so leaders typically compare scenarios rather than single price points.', (select id from public.article_categories where slug = 'cloud-computing'), 'InfoUnions Editorial (Sample)', 'published', false, false, '2026-11-20T05:30:00.000Z', 3, true)
+Upfront and running costs often look different over a multi-year horizon, so leaders typically compare scenarios rather than single price points.', (select id from public.article_categories where slug = 'cloud-computing'), 'InfoUnize Editorial (Sample)', 'published', false, false, '2026-11-20T05:30:00.000Z', 3, true)
 on conflict (slug) do nothing;
 insert into public.articles (title, slug, excerpt, content, category_id, author_name, status, is_featured, is_trending, published_at, reading_minutes, is_sample)
-values ('Building a Data Privacy Programme That Scales', 'sample-data-privacy-programme-that-scales', 'The common building blocks of a privacy programme, from data inventories to consent management and incident response.', '> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+values ('Building a Data Privacy Programme That Scales', 'sample-data-privacy-programme-that-scales', 'The common building blocks of a privacy programme, from data inventories to consent management and incident response.', '> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 A privacy programme helps an organisation handle personal data responsibly and meet its legal obligations.
 
@@ -81,10 +81,10 @@ Visitors and customers should understand what happens to their data. Clear notic
 
 ## Prepare for incidents
 
-A tested response plan helps teams act quickly and meet notification requirements if something goes wrong.', (select id from public.article_categories where slug = 'data-privacy'), 'InfoUnions Editorial (Sample)', 'published', false, true, '2026-11-16T05:30:00.000Z', 3, true)
+A tested response plan helps teams act quickly and meet notification requirements if something goes wrong.', (select id from public.article_categories where slug = 'data-privacy'), 'InfoUnize Editorial (Sample)', 'published', false, true, '2026-11-16T05:30:00.000Z', 3, true)
 on conflict (slug) do nothing;
 insert into public.articles (title, slug, excerpt, content, category_id, author_name, status, is_featured, is_trending, published_at, reading_minutes, is_sample)
-values ('The Evolving Role of the CISO in the Boardroom', 'sample-evolving-role-of-the-ciso', 'Security leaders are increasingly expected to translate cyber risk into business language. A look at what that means in practice.', '> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+values ('The Evolving Role of the CISO in the Boardroom', 'sample-evolving-role-of-the-ciso', 'Security leaders are increasingly expected to translate cyber risk into business language. A look at what that means in practice.', '> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 The CISO role has grown from a technical function into a business leadership position.
 
@@ -98,10 +98,10 @@ Effective security leaders build relationships with every function, so security 
 
 ## Measuring what matters
 
-A small set of meaningful measures, reported consistently, is usually more useful to a board than a long list of technical metrics.', (select id from public.article_categories where slug = 'it-leadership'), 'InfoUnions Editorial (Sample)', 'published', false, false, '2026-11-12T05:30:00.000Z', 3, true)
+A small set of meaningful measures, reported consistently, is usually more useful to a board than a long list of technical metrics.', (select id from public.article_categories where slug = 'it-leadership'), 'InfoUnize Editorial (Sample)', 'published', false, false, '2026-11-12T05:30:00.000Z', 3, true)
 on conflict (slug) do nothing;
 insert into public.articles (title, slug, excerpt, content, category_id, author_name, status, is_featured, is_trending, published_at, reading_minutes, is_sample)
-values ('Digital Transformation Is a People Programme', 'sample-digital-transformation-people-programme', 'Technology is only one part of transformation. Leadership, culture and skills often decide whether change succeeds.', '> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+values ('Digital Transformation Is a People Programme', 'sample-digital-transformation-people-programme', 'Technology is only one part of transformation. Leadership, culture and skills often decide whether change succeeds.', '> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 Digital transformation programmes are often described in terms of platforms and tools, but people decide whether they succeed.
 
@@ -115,10 +115,10 @@ Training and new ways of working give teams the confidence to adopt new tools.
 
 ## Change in steps
 
-Delivering value in smaller increments builds momentum and lets leaders adjust course early.', (select id from public.article_categories where slug = 'digital-transformation'), 'InfoUnions Editorial (Sample)', 'published', false, false, '2026-11-08T05:30:00.000Z', 3, true)
+Delivering value in smaller increments builds momentum and lets leaders adjust course early.', (select id from public.article_categories where slug = 'digital-transformation'), 'InfoUnize Editorial (Sample)', 'published', false, false, '2026-11-08T05:30:00.000Z', 3, true)
 on conflict (slug) do nothing;
 insert into public.articles (title, slug, excerpt, content, category_id, author_name, status, is_featured, is_trending, published_at, reading_minutes, is_sample)
-values ('Choosing an Endpoint Security Approach: Key Considerations', 'sample-endpoint-security-considerations', 'From device diversity to remote work, the factors technology teams weigh when evaluating endpoint protection.', '> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+values ('Choosing an Endpoint Security Approach: Key Considerations', 'sample-endpoint-security-considerations', 'From device diversity to remote work, the factors technology teams weigh when evaluating endpoint protection.', '> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 Endpoints such as laptops, servers and mobile devices are often where attacks begin.
 
@@ -132,10 +132,10 @@ Teams usually look beyond prevention to how quickly suspicious activity can be d
 
 ## Operational fit
 
-Integration with existing security operations and the effort needed to run the tool day to day are as important as features.', (select id from public.article_categories where slug = 'cybersecurity'), 'InfoUnions Editorial (Sample)', 'published', false, false, '2026-11-04T05:30:00.000Z', 3, true)
+Integration with existing security operations and the effort needed to run the tool day to day are as important as features.', (select id from public.article_categories where slug = 'cybersecurity'), 'InfoUnize Editorial (Sample)', 'published', false, false, '2026-11-04T05:30:00.000Z', 3, true)
 on conflict (slug) do nothing;
 insert into public.articles (title, slug, excerpt, content, category_id, author_name, status, is_featured, is_trending, published_at, reading_minutes, is_sample)
-values ('Where Enterprise AI Delivers Value Today', 'sample-where-enterprise-ai-delivers-value', 'A look at the kinds of business processes where organisations commonly start with enterprise AI.', '> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+values ('Where Enterprise AI Delivers Value Today', 'sample-where-enterprise-ai-delivers-value', 'A look at the kinds of business processes where organisations commonly start with enterprise AI.', '> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 Organisations exploring enterprise AI often start with processes that are repetitive, document-heavy or rely on searching large amounts of information.
 
@@ -149,11 +149,11 @@ Summarising conversations and drafting responses can help service teams work fas
 
 ## Software delivery
 
-Engineering teams use AI assistance for code, testing and documentation, with established review practices in place.', (select id from public.article_categories where slug = 'technology-innovation'), 'InfoUnions Editorial (Sample)', 'published', false, false, '2026-10-30T05:30:00.000Z', 3, true)
+Engineering teams use AI assistance for code, testing and documentation, with established review practices in place.', (select id from public.article_categories where slug = 'technology-innovation'), 'InfoUnize Editorial (Sample)', 'published', false, false, '2026-10-30T05:30:00.000Z', 3, true)
 on conflict (slug) do nothing;
 
 insert into public.events (title, slug, summary, description, event_type, format, starts_at, ends_at, timezone, city, venue, virtual_link_note, agenda, speakers, registration_open, is_featured, status, is_sample)
-values ('CISO Roundtable: Securing the AI-Enabled Enterprise', 'sample-ciso-roundtable-mumbai', 'A closed-door discussion for security leaders on protecting AI systems and data.', '> **Sample event.** This is demonstration content used to preview the InfoUnions events platform. Dates, venues and speakers are placeholders.
+values ('CISO Roundtable: Securing the AI-Enabled Enterprise', 'sample-ciso-roundtable-mumbai', 'A closed-door discussion for security leaders on protecting AI systems and data.', '> **Sample event.** This is demonstration content used to preview the InfoUnize events platform. Dates, venues and speakers are placeholders.
 
 An invitation-only roundtable for security leaders to discuss how organisations are approaching the security of AI systems, data and models.
 
@@ -163,10 +163,10 @@ Senior technology and security leaders, including CIOs, CISOs, CTOs, IT Director
 
 ## Format
 
-Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'ciso-roundtable', 'physical', '2027-01-22T04:00:00.000Z', '2027-01-22T08:00:00.000Z', 'Asia/Kolkata', 'Mumbai', 'Venue to be announced', null, '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnions team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, true, true, 'published', true)
+Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'ciso-roundtable', 'physical', '2027-01-22T04:00:00.000Z', '2027-01-22T08:00:00.000Z', 'Asia/Kolkata', 'Mumbai', 'Venue to be announced', null, '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnize team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, true, true, 'published', true)
 on conflict (slug) do nothing;
 insert into public.events (title, slug, summary, description, event_type, format, starts_at, ends_at, timezone, city, venue, virtual_link_note, agenda, speakers, registration_open, is_featured, status, is_sample)
-values ('CIO Roundtable: Modernising Core Platforms', 'sample-cio-roundtable-bengaluru', 'Technology leaders exchange approaches to modernising legacy systems.', '> **Sample event.** This is demonstration content used to preview the InfoUnions events platform. Dates, venues and speakers are placeholders.
+values ('CIO Roundtable: Modernising Core Platforms', 'sample-cio-roundtable-bengaluru', 'Technology leaders exchange approaches to modernising legacy systems.', '> **Sample event.** This is demonstration content used to preview the InfoUnize events platform. Dates, venues and speakers are placeholders.
 
 A leadership roundtable on modernising core business platforms while keeping operations stable.
 
@@ -176,10 +176,10 @@ Senior technology and security leaders, including CIOs, CISOs, CTOs, IT Director
 
 ## Format
 
-Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'cio-roundtable', 'physical', '2027-02-05T04:00:00.000Z', '2027-02-05T08:00:00.000Z', 'Asia/Kolkata', 'Bengaluru', 'Venue to be announced', null, '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnions team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, true, true, 'published', true)
+Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'cio-roundtable', 'physical', '2027-02-05T04:00:00.000Z', '2027-02-05T08:00:00.000Z', 'Asia/Kolkata', 'Bengaluru', 'Venue to be announced', null, '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnize team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, true, true, 'published', true)
 on conflict (slug) do nothing;
 insert into public.events (title, slug, summary, description, event_type, format, starts_at, ends_at, timezone, city, venue, virtual_link_note, agenda, speakers, registration_open, is_featured, status, is_sample)
-values ('InfoUnions Cybersecurity Summit', 'sample-cybersecurity-summit-delhi', 'A full-day summit bringing together the security community.', '> **Sample event.** This is demonstration content used to preview the InfoUnions events platform. Dates, venues and speakers are placeholders.
+values ('InfoUnize Cybersecurity Summit', 'sample-cybersecurity-summit-delhi', 'A full-day summit bringing together the security community.', '> **Sample event.** This is demonstration content used to preview the InfoUnize events platform. Dates, venues and speakers are placeholders.
 
 A full-day summit featuring keynotes, panel discussions and networking for the cybersecurity community.
 
@@ -189,10 +189,10 @@ Senior technology and security leaders, including CIOs, CISOs, CTOs, IT Director
 
 ## Format
 
-Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'cybersecurity-summit', 'hybrid', '2027-03-12T03:30:00.000Z', '2027-03-12T11:30:00.000Z', 'Asia/Kolkata', 'New Delhi', 'Venue to be announced', 'Online access details will be emailed to registered participants.', '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnions team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, true, true, 'published', true)
+Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'cybersecurity-summit', 'hybrid', '2027-03-12T03:30:00.000Z', '2027-03-12T11:30:00.000Z', 'Asia/Kolkata', 'New Delhi', 'Venue to be announced', 'Online access details will be emailed to registered participants.', '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnize team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, true, true, 'published', true)
 on conflict (slug) do nothing;
 insert into public.events (title, slug, summary, description, event_type, format, starts_at, ends_at, timezone, city, venue, virtual_link_note, agenda, speakers, registration_open, is_featured, status, is_sample)
-values ('CTO Forum: Engineering Leadership in the AI Era', 'sample-cto-forum-virtual', 'A virtual forum for CTOs on engineering teams, platforms and AI.', '> **Sample event.** This is demonstration content used to preview the InfoUnions events platform. Dates, venues and speakers are placeholders.
+values ('CTO Forum: Engineering Leadership in the AI Era', 'sample-cto-forum-virtual', 'A virtual forum for CTOs on engineering teams, platforms and AI.', '> **Sample event.** This is demonstration content used to preview the InfoUnize events platform. Dates, venues and speakers are placeholders.
 
 A virtual forum where engineering leaders discuss how AI is changing software delivery and team structures.
 
@@ -202,10 +202,10 @@ Senior technology and security leaders, including CIOs, CISOs, CTOs, IT Director
 
 ## Format
 
-Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'cto-forum', 'virtual', '2027-02-18T10:30:00.000Z', '2027-02-18T12:00:00.000Z', 'Asia/Kolkata', 'Online', 'Virtual event', 'Joining details will be emailed to registered participants.', '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnions team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, true, false, 'published', true)
+Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'cto-forum', 'virtual', '2027-02-18T10:30:00.000Z', '2027-02-18T12:00:00.000Z', 'Asia/Kolkata', 'Online', 'Virtual event', 'Joining details will be emailed to registered participants.', '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnize team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, true, false, 'published', true)
 on conflict (slug) do nothing;
 insert into public.events (title, slug, summary, description, event_type, format, starts_at, ends_at, timezone, city, venue, virtual_link_note, agenda, speakers, registration_open, is_featured, status, is_sample)
-values ('Technology Roadshow: Cloud & Infrastructure', 'sample-technology-roadshow-pune', 'An evening of solution showcases and peer networking.', '> **Sample event.** This is demonstration content used to preview the InfoUnions events platform. Dates, venues and speakers are placeholders.
+values ('Technology Roadshow: Cloud & Infrastructure', 'sample-technology-roadshow-pune', 'An evening of solution showcases and peer networking.', '> **Sample event.** This is demonstration content used to preview the InfoUnize events platform. Dates, venues and speakers are placeholders.
 
 A roadshow stop featuring solution showcases and conversations on cloud and infrastructure modernisation.
 
@@ -215,10 +215,10 @@ Senior technology and security leaders, including CIOs, CISOs, CTOs, IT Director
 
 ## Format
 
-Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'technology-roadshow', 'physical', '2027-04-09T12:30:00.000Z', '2027-04-09T16:00:00.000Z', 'Asia/Kolkata', 'Pune', 'Venue to be announced', null, '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnions team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, true, false, 'published', true)
+Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'technology-roadshow', 'physical', '2027-04-09T12:30:00.000Z', '2027-04-09T16:00:00.000Z', 'Asia/Kolkata', 'Pune', 'Venue to be announced', null, '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnize team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, true, false, 'published', true)
 on conflict (slug) do nothing;
 insert into public.events (title, slug, summary, description, event_type, format, starts_at, ends_at, timezone, city, venue, virtual_link_note, agenda, speakers, registration_open, is_featured, status, is_sample)
-values ('InfoUnions Technology Leadership Awards', 'sample-leadership-awards-2027', 'Recognising leaders who drive meaningful technology outcomes.', '> **Sample event.** This is demonstration content used to preview the InfoUnions events platform. Dates, venues and speakers are placeholders.
+values ('InfoUnize Technology Leadership Awards', 'sample-leadership-awards-2027', 'Recognising leaders who drive meaningful technology outcomes.', '> **Sample event.** This is demonstration content used to preview the InfoUnize events platform. Dates, venues and speakers are placeholders.
 
 An awards evening recognising technology and security leaders. Nomination details will be announced.
 
@@ -228,10 +228,10 @@ Senior technology and security leaders, including CIOs, CISOs, CTOs, IT Director
 
 ## Format
 
-Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'leadership-awards', 'physical', '2027-05-21T13:00:00.000Z', '2027-05-21T17:00:00.000Z', 'Asia/Kolkata', 'Mumbai', 'Venue to be announced', null, '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnions team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, true, false, 'published', true)
+Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'leadership-awards', 'physical', '2027-05-21T13:00:00.000Z', '2027-05-21T17:00:00.000Z', 'Asia/Kolkata', 'Mumbai', 'Venue to be announced', null, '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnize team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, true, false, 'published', true)
 on conflict (slug) do nothing;
 insert into public.events (title, slug, summary, description, event_type, format, starts_at, ends_at, timezone, city, venue, virtual_link_note, agenda, speakers, registration_open, is_featured, status, is_sample)
-values ('Technology Leaders Networking Meetup', 'sample-networking-meetup-hyderabad', 'An informal evening meetup for the technology community.', '> **Sample event.** This is demonstration content used to preview the InfoUnions events platform. Dates, venues and speakers are placeholders.
+values ('Technology Leaders Networking Meetup', 'sample-networking-meetup-hyderabad', 'An informal evening meetup for the technology community.', '> **Sample event.** This is demonstration content used to preview the InfoUnize events platform. Dates, venues and speakers are placeholders.
 
 An informal networking evening for technology leaders and professionals.
 
@@ -241,11 +241,11 @@ Senior technology and security leaders, including CIOs, CISOs, CTOs, IT Director
 
 ## Format
 
-Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'networking-meetup', 'physical', '2026-10-16T13:00:00.000Z', '2026-10-16T16:00:00.000Z', 'Asia/Kolkata', 'Hyderabad', 'Venue to be announced', null, '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnions team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, false, false, 'published', true)
+Discussions are held under the Chatham House Rule to encourage open, candid conversation.', 'networking-meetup', 'physical', '2026-10-16T13:00:00.000Z', '2026-10-16T16:00:00.000Z', 'Asia/Kolkata', 'Hyderabad', 'Venue to be announced', null, '[{"time":"09:30","title":"Registration & welcome coffee"},{"time":"10:00","title":"Opening remarks","description":"Welcome from the InfoUnize team."},{"time":"10:15","title":"Leadership roundtable discussion","description":"Facilitated, closed-door discussion among participants."},{"time":"11:30","title":"Networking break"},{"time":"12:00","title":"Peer exchange: practical lessons","description":"Small-group conversations on shared challenges."},{"time":"13:00","title":"Lunch & networking"}]'::jsonb, '[{"name":"Speakers to be announced","designation":"Sample placeholder"}]'::jsonb, false, false, 'published', true)
 on conflict (slug) do nothing;
 
 insert into public.vendors (name, slug, short_description, about, overview, website, headquarters, city, country, status, approved_at, is_sample, created_at)
-values ('Example Shield Labs', 'sample-example-shield-labs', 'Fictional sample vendor offering AI security and application security solutions.', 'Example Shield Labs is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnions team.', 'https://example.com', 'Bengaluru, India', 'Bengaluru', 'India', 'approved', now(), true, '2026-11-30T05:30:00.000Z')
+values ('Example Shield Labs', 'sample-example-shield-labs', 'Fictional sample vendor offering AI security and application security solutions.', 'Example Shield Labs is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnize team.', 'https://example.com', 'Bengaluru, India', 'Bengaluru', 'India', 'approved', now(), true, '2026-11-30T05:30:00.000Z')
 on conflict (slug) do nothing;
 insert into public.vendor_private (vendor_id, contact_person) select id, 'Sample contact (no email)' from public.vendors where slug = 'sample-example-shield-labs' on conflict do nothing;
 insert into public.vendor_category_links (vendor_id, category_id) select v.id, c.id from public.vendors v, public.vendor_categories c where v.slug = 'sample-example-shield-labs' and c.slug = 'ai-security' on conflict do nothing;
@@ -254,7 +254,7 @@ insert into public.vendor_solutions (vendor_id, name, description, category_id, 
 insert into public.vendor_solutions (vendor_id, name, description, category_id, sort_order) select v.id, 'Secure Code Review (sample)', 'Sample solution description: application security testing.', (select id from public.vendor_categories where slug = 'application-security'), 1 from public.vendors v where v.slug = 'sample-example-shield-labs' and not exists (select 1 from public.vendor_solutions x where x.vendor_id = v.id and x.name = 'Secure Code Review (sample)');
 
 insert into public.vendors (name, slug, short_description, about, overview, website, headquarters, city, country, status, approved_at, is_sample, created_at)
-values ('Example CloudGuard Systems', 'sample-example-cloudguard-systems', 'Fictional sample vendor offering cloud security and zero trust solutions.', 'Example CloudGuard Systems is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnions team.', 'https://example.com', 'Mumbai, India', 'Mumbai', 'India', 'approved', now(), true, '2026-11-26T05:30:00.000Z')
+values ('Example CloudGuard Systems', 'sample-example-cloudguard-systems', 'Fictional sample vendor offering cloud security and zero trust solutions.', 'Example CloudGuard Systems is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnize team.', 'https://example.com', 'Mumbai, India', 'Mumbai', 'India', 'approved', now(), true, '2026-11-26T05:30:00.000Z')
 on conflict (slug) do nothing;
 insert into public.vendor_private (vendor_id, contact_person) select id, 'Sample contact (no email)' from public.vendors where slug = 'sample-example-cloudguard-systems' on conflict do nothing;
 insert into public.vendor_category_links (vendor_id, category_id) select v.id, c.id from public.vendors v, public.vendor_categories c where v.slug = 'sample-example-cloudguard-systems' and c.slug = 'cloud-security' on conflict do nothing;
@@ -264,7 +264,7 @@ insert into public.vendor_solutions (vendor_id, name, description, category_id, 
 insert into public.vendor_solutions (vendor_id, name, description, category_id, sort_order) select v.id, 'Zero Trust Access Gateway (sample)', 'Sample solution description: application-level access control.', (select id from public.vendor_categories where slug = 'zero-trust-security'), 1 from public.vendors v where v.slug = 'sample-example-cloudguard-systems' and not exists (select 1 from public.vendor_solutions x where x.vendor_id = v.id and x.name = 'Zero Trust Access Gateway (sample)');
 
 insert into public.vendors (name, slug, short_description, about, overview, website, headquarters, city, country, status, approved_at, is_sample, created_at)
-values ('Example Identity Works', 'sample-example-identity-works', 'Fictional sample vendor offering identity and access management solutions.', 'Example Identity Works is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnions team.', 'https://example.com', 'Pune, India', 'Pune', 'India', 'approved', now(), true, '2026-11-20T05:30:00.000Z')
+values ('Example Identity Works', 'sample-example-identity-works', 'Fictional sample vendor offering identity and access management solutions.', 'Example Identity Works is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnize team.', 'https://example.com', 'Pune, India', 'Pune', 'India', 'approved', now(), true, '2026-11-20T05:30:00.000Z')
 on conflict (slug) do nothing;
 insert into public.vendor_private (vendor_id, contact_person) select id, 'Sample contact (no email)' from public.vendors where slug = 'sample-example-identity-works' on conflict do nothing;
 insert into public.vendor_category_links (vendor_id, category_id) select v.id, c.id from public.vendors v, public.vendor_categories c where v.slug = 'sample-example-identity-works' and c.slug = 'identity-access-management' on conflict do nothing;
@@ -273,7 +273,7 @@ insert into public.vendor_solutions (vendor_id, name, description, category_id, 
 insert into public.vendor_solutions (vendor_id, name, description, category_id, sort_order) select v.id, 'Access Review Automation (sample)', 'Sample solution description: periodic access certification.', (select id from public.vendor_categories where slug = 'governance-risk-compliance'), 1 from public.vendors v where v.slug = 'sample-example-identity-works' and not exists (select 1 from public.vendor_solutions x where x.vendor_id = v.id and x.name = 'Access Review Automation (sample)');
 
 insert into public.vendors (name, slug, short_description, about, overview, website, headquarters, city, country, status, approved_at, is_sample, created_at)
-values ('Example DataVault Technologies', 'sample-example-datavault-technologies', 'Fictional sample vendor offering data protection and backup solutions.', 'Example DataVault Technologies is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnions team.', 'https://example.com', 'Hyderabad, India', 'Hyderabad', 'India', 'approved', now(), true, '2026-11-14T05:30:00.000Z')
+values ('Example DataVault Technologies', 'sample-example-datavault-technologies', 'Fictional sample vendor offering data protection and backup solutions.', 'Example DataVault Technologies is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnize team.', 'https://example.com', 'Hyderabad, India', 'Hyderabad', 'India', 'approved', now(), true, '2026-11-14T05:30:00.000Z')
 on conflict (slug) do nothing;
 insert into public.vendor_private (vendor_id, contact_person) select id, 'Sample contact (no email)' from public.vendors where slug = 'sample-example-datavault-technologies' on conflict do nothing;
 insert into public.vendor_category_links (vendor_id, category_id) select v.id, c.id from public.vendors v, public.vendor_categories c where v.slug = 'sample-example-datavault-technologies' and c.slug = 'data-protection' on conflict do nothing;
@@ -282,7 +282,7 @@ insert into public.vendor_solutions (vendor_id, name, description, category_id, 
 insert into public.vendor_solutions (vendor_id, name, description, category_id, sort_order) select v.id, 'Immutable Backup Service (sample)', 'Sample solution description: ransomware-resilient backups.', (select id from public.vendor_categories where slug = 'backup-disaster-recovery'), 1 from public.vendors v where v.slug = 'sample-example-datavault-technologies' and not exists (select 1 from public.vendor_solutions x where x.vendor_id = v.id and x.name = 'Immutable Backup Service (sample)');
 
 insert into public.vendors (name, slug, short_description, about, overview, website, headquarters, city, country, status, approved_at, is_sample, created_at)
-values ('Example Endpoint Defence Co.', 'sample-example-endpoint-defence', 'Fictional sample vendor offering endpoint security and security operations solutions.', 'Example Endpoint Defence Co. is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnions team.', 'https://example.com', 'Chennai, India', 'Chennai', 'India', 'approved', now(), true, '2026-11-08T05:30:00.000Z')
+values ('Example Endpoint Defence Co.', 'sample-example-endpoint-defence', 'Fictional sample vendor offering endpoint security and security operations solutions.', 'Example Endpoint Defence Co. is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnize team.', 'https://example.com', 'Chennai, India', 'Chennai', 'India', 'approved', now(), true, '2026-11-08T05:30:00.000Z')
 on conflict (slug) do nothing;
 insert into public.vendor_private (vendor_id, contact_person) select id, 'Sample contact (no email)' from public.vendors where slug = 'sample-example-endpoint-defence' on conflict do nothing;
 insert into public.vendor_category_links (vendor_id, category_id) select v.id, c.id from public.vendors v, public.vendor_categories c where v.slug = 'sample-example-endpoint-defence' and c.slug = 'endpoint-security' on conflict do nothing;
@@ -292,7 +292,7 @@ insert into public.vendor_solutions (vendor_id, name, description, category_id, 
 insert into public.vendor_solutions (vendor_id, name, description, category_id, sort_order) select v.id, 'Managed SOC (sample)', 'Sample solution description: round-the-clock monitoring service.', (select id from public.vendor_categories where slug = 'security-operations'), 1 from public.vendors v where v.slug = 'sample-example-endpoint-defence' and not exists (select 1 from public.vendor_solutions x where x.vendor_id = v.id and x.name = 'Managed SOC (sample)');
 
 insert into public.vendors (name, slug, short_description, about, overview, website, headquarters, city, country, status, approved_at, is_sample, created_at)
-values ('Example Enterprise AI Studio', 'sample-example-enterprise-ai-studio', 'Fictional sample vendor offering enterprise AI and generative AI solutions.', 'Example Enterprise AI Studio is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnions team.', 'https://example.com', 'New Delhi, India', 'New Delhi', 'India', 'approved', now(), true, '2026-11-02T05:30:00.000Z')
+values ('Example Enterprise AI Studio', 'sample-example-enterprise-ai-studio', 'Fictional sample vendor offering enterprise AI and generative AI solutions.', 'Example Enterprise AI Studio is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnize team.', 'https://example.com', 'New Delhi, India', 'New Delhi', 'India', 'approved', now(), true, '2026-11-02T05:30:00.000Z')
 on conflict (slug) do nothing;
 insert into public.vendor_private (vendor_id, contact_person) select id, 'Sample contact (no email)' from public.vendors where slug = 'sample-example-enterprise-ai-studio' on conflict do nothing;
 insert into public.vendor_category_links (vendor_id, category_id) select v.id, c.id from public.vendors v, public.vendor_categories c where v.slug = 'sample-example-enterprise-ai-studio' and c.slug = 'enterprise-ai' on conflict do nothing;
@@ -302,7 +302,7 @@ insert into public.vendor_solutions (vendor_id, name, description, category_id, 
 insert into public.vendor_solutions (vendor_id, name, description, category_id, sort_order) select v.id, 'AI Governance Console (sample)', 'Sample solution description: policies and oversight for AI use.', (select id from public.vendor_categories where slug = 'ai-governance'), 1 from public.vendors v where v.slug = 'sample-example-enterprise-ai-studio' and not exists (select 1 from public.vendor_solutions x where x.vendor_id = v.id and x.name = 'AI Governance Console (sample)');
 
 insert into public.vendors (name, slug, short_description, about, overview, website, headquarters, city, country, status, approved_at, is_sample, created_at)
-values ('Example InfraOps Solutions', 'sample-example-infraops-solutions', 'Fictional sample vendor offering IT infrastructure and service management solutions.', 'Example InfraOps Solutions is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnions team.', 'https://example.com', 'Gurugram, India', 'Gurugram', 'India', 'approved', now(), true, '2026-10-27T05:30:00.000Z')
+values ('Example InfraOps Solutions', 'sample-example-infraops-solutions', 'Fictional sample vendor offering IT infrastructure and service management solutions.', 'Example InfraOps Solutions is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.', 'This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnize team.', 'https://example.com', 'Gurugram, India', 'Gurugram', 'India', 'approved', now(), true, '2026-10-27T05:30:00.000Z')
 on conflict (slug) do nothing;
 insert into public.vendor_private (vendor_id, contact_person) select id, 'Sample contact (no email)' from public.vendors where slug = 'sample-example-infraops-solutions' on conflict do nothing;
 insert into public.vendor_category_links (vendor_id, category_id) select v.id, c.id from public.vendors v, public.vendor_categories c where v.slug = 'sample-example-infraops-solutions' and c.slug = 'it-infrastructure' on conflict do nothing;

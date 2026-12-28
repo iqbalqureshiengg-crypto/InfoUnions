@@ -47,7 +47,7 @@ export default async function AdminOverview({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <AdminHeader title={`Welcome${admin.fullName ? `, ${admin.fullName.split(" ")[0]}` : ""}`} description="Here's what's happening across InfoUnions." />
+      <AdminHeader title={`Welcome${admin.fullName ? `, ${admin.fullName.split(" ")[0]}` : ""}`} description="Here's what's happening across InfoUnize." />
       {denied && <ConfigWarning>Your role doesn&apos;t have access to that section. Ask an administrator if you need it.</ConfigWarning>}
       {(!emailOk || !adminEmailOk || !isServiceRoleConfigured()) && (
         <ConfigWarning>

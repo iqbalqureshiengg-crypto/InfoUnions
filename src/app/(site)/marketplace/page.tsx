@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 const steps = [
   { icon: FileSearch, title: "Search", body: "Search by solution, technology category, company name or keyword." },
   { icon: MousePointerClick, title: "Compare profiles", body: "Review each provider's solutions, categories and company details." },
-  { icon: ShieldCheck, title: "Send an inquiry", body: "Share your requirement privately. InfoUnions reviews every inquiry." },
+  { icon: ShieldCheck, title: "Send an inquiry", body: "Share your requirement privately. InfoUnize reviews every inquiry." },
   { icon: Handshake, title: "Get connected", body: "Qualified inquiries are forwarded to the provider, who contacts you directly." },
 ];
 
@@ -35,7 +35,7 @@ export default async function MarketplacePage() {
         <div className="bg-grid-dark absolute inset-0" aria-hidden />
         <div className="absolute -right-32 top-0 h-[28rem] w-[28rem] rounded-full bg-brand/25 blur-3xl" aria-hidden />
         <Container className="relative py-20 text-center sm:py-24">
-          <Eyebrow light className="justify-center">InfoUnions Marketplace</Eyebrow>
+          <Eyebrow light className="justify-center">InfoUnize Marketplace</Eyebrow>
           <h1 className="mx-auto mt-5 max-w-4xl text-4xl font-bold leading-[1.1] text-white sm:text-5xl">
             Discover Technology. Connect with the Right Solutions.
           </h1>

@@ -23,7 +23,7 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   return {
     title: cat ? `${cat.name} solution providers` : "Search technology providers",
     description: cat
-      ? `Discover companies offering ${cat.name} solutions on the InfoUnions Marketplace.`
+      ? `Discover companies offering ${cat.name} solutions on the InfoUnize Marketplace.`
       : "Search technology providers by solution, category, company or keyword.",
     alternates: { canonical: cat ? `/marketplace/search?category=${cat.slug}` : "/marketplace/search" },
     robots: firstParam(sp.q) ? { index: false } : undefined,

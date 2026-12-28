@@ -1,3 +1,4 @@
+import { BRAND } from "@/lib/brand";
 import { siteUrl } from "@/lib/env";
 import type { SiteSettings } from "@/lib/types";
 
@@ -15,9 +16,9 @@ export function OrganizationJsonLd({ settings }: { settings: SiteSettings }) {
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${siteUrl}/#organization`,
-    name: "InfoUnions",
+    name: BRAND.name,
     url: `${siteUrl}/`,
-    logo: `${siteUrl}/brand/infounions-logo-512.png`,
+    logo: `${siteUrl}/brand/infounize-logo-512.png`,
     description: settings.seo.site_description,
     ...(sameAs.length ? { sameAs } : {}),
   };
@@ -25,7 +26,7 @@ export function OrganizationJsonLd({ settings }: { settings: SiteSettings }) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${siteUrl}/#website`,
-    name: "InfoUnions",
+    name: BRAND.name,
     url: `${siteUrl}/`,
     publisher: { "@id": `${siteUrl}/#organization` },
   };

@@ -63,7 +63,7 @@ export function SiteHeader({ showRewards = false }: { showRewards?: boolean }) {
       </a>
       <div className={cn("mx-auto flex h-[72px] items-center justify-between gap-6 px-5 sm:px-8", floating ? "*:pointer-events-auto 2xl:px-12" : "max-w-7xl")}>
         <Link href="/" className={cn("shrink-0", floating && "rounded-lg bg-white px-3 py-1")} aria-label={`${BRAND.name} home`}>
-          <LogoHorizontal className="h-10 w-auto sm:h-11" />
+          <LogoHorizontal className="h-11 w-auto sm:h-12" />
         </Link>
 
         <nav aria-label="Main" className="hidden xl:block">

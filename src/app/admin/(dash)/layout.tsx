@@ -6,7 +6,7 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
 import { signOut } from "../actions/auth";
 
-export const metadata: Metadata = { title: { default: "Admin", template: "%s | InfoUnions Admin" }, robots: { index: false, follow: false } };
+export const metadata: Metadata = { title: { default: "Admin", template: "%s | InfoUnize Admin" }, robots: { index: false, follow: false } };
 
 export default async function AdminLayout({ children }: { children: React.ReactNode }) {
   const admin = await requireAdminPage("overview");

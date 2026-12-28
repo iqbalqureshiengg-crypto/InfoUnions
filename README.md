@@ -1,13 +1,13 @@
-# InfoUnions website
+# InfoUnize website
 
 **UNITE. INNOVATE. INFLUENCE.**
 
-The official InfoUnions platform: technology & cybersecurity media, a technology leadership community, industry events, and a B2B technology solutions marketplace with a full vendor-inquiry (lead management) workflow.
+The official InfoUnize platform: technology & cybersecurity media, a technology leadership community, industry events, and a B2B technology solutions marketplace with a full vendor-inquiry (lead management) workflow.
 
 | | |
 |---|---|
 | Framework | Next.js 16 (App Router) + TypeScript |
-| Styling | Tailwind CSS 4, official InfoUnions brand tokens |
+| Styling | Tailwind CSS 4, official InfoUnize brand tokens |
 | Database, logins, file storage | Supabase (PostgreSQL + Row Level Security) |
 | Email | Resend |
 | Hosting (recommended) | Vercel |

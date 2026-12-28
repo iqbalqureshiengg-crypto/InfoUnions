@@ -81,7 +81,7 @@ export function AdminNav({ groups, user, signOutAction }: { groups: NavGroup[]; 
         <Link href="/admin" className="flex items-center gap-3 border-b border-white/10 px-6 py-5">
           <LogoSymbol reversed className="h-8 w-auto" />
           <div>
-            <p className="font-display text-sm font-bold text-white">InfoUnions</p>
+            <p className="font-display text-sm font-bold text-white">InfoUnize</p>
             <p className="text-[0.65rem] font-semibold uppercase tracking-[0.18em] text-white/50">Admin dashboard</p>
           </div>
         </Link>

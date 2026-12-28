@@ -12,7 +12,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Join Our Team",
-  description: "Work with InfoUnions. See open roles or send us your profile.",
+  description: "Work with InfoUnize. See open roles or send us your profile.",
   alternates: { canonical: "/careers" },
 };
 
@@ -23,7 +23,7 @@ export default async function CareersPage() {
       <PageHero
         eyebrow="Careers"
         title="Join our team"
-        description="InfoUnions connects technology leaders and solution providers through media, community events and a marketplace. If you'd like to help build it, we'd like to hear from you."
+        description="InfoUnize connects technology leaders and solution providers through media, community events and a marketplace. If you'd like to help build it, we'd like to hear from you."
       />
 
       {openings && openings.length > 0 && (

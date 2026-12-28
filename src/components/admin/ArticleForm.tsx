@@ -36,7 +36,7 @@ export function ArticleForm({
           <SelectField name="status" label="Status" required defaultValue={values.status ?? "draft"} placeholder="Select" options={[{ value: "draft", label: "Draft (hidden)" }, { value: "published", label: "Published" }]} />
           <TextField name="publishedAt" type="datetime-local" label="Publish date (India time)" defaultValue={values.publishedAtInput} hint="Leave empty to use the moment you publish. A future date schedules the article." />
           <SelectField name="categoryId" label="Category" defaultValue={values.category_id ?? ""} options={categories.map((c) => ({ value: c.id, label: c.name }))} />
-          <TextField name="authorName" label="Author" defaultValue={values.author_name ?? "InfoUnions Editorial"} />
+          <TextField name="authorName" label="Author" defaultValue={values.author_name ?? "InfoUnize Editorial"} />
           <CheckboxField name="isFeatured" label="Featured article (shown at the top of News & Insights)" defaultChecked={values.is_featured} />
           <CheckboxField name="isTrending" label="Show in “Trending”" defaultChecked={values.is_trending} />
         </div>

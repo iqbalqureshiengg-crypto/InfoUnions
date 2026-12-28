@@ -22,7 +22,7 @@ export function EventRegistrationForm({
           <p>
             {state.data?.already
               ? `We already have a registration for ${state.data?.eventTitle} with this email address.`
-              : `Thank you for registering for ${state.data?.eventTitle}. The InfoUnions team will be in touch with further details.`}
+              : `Thank you for registering for ${state.data?.eventTitle}. The InfoUnize team will be in touch with further details.`}
           </p>
           {!state.data?.already && (
             <p className="mt-2 text-muted">
