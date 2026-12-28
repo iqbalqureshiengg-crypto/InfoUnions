@@ -65,6 +65,18 @@ Canonical links, the sitemap and robots.txt use `NEXT_PUBLIC_SITE_URL`. If it is
 - [ ] At least two administrators, each with their own login
 - [ ] Supabase: public sign-ups disabled; consider the Pro plan for daily backups
 
+## Moving from infounions.com to infounize.com
+
+The code already uses the InfoUnize name. The address changes only when you set `NEXT_PUBLIC_SITE_URL`, so do these in order:
+
+1. **Database:** run `supabase/migrations/20261228000001_rename_to_infounize.sql` in the Supabase SQL Editor. It changes the name in the texts saved in the database.
+2. **Hosting:** connect `infounize.com` and `www.infounize.com` to the same web app and wait until both open over HTTPS. Keep `infounions.com` connected: it forwards to the new address, so old links and emails keep working.
+3. **Supabase:** Authentication → URL Configuration: set the Site URL to `https://www.infounize.com`.
+4. **Hosting:** set `NEXT_PUBLIC_SITE_URL=https://www.infounize.com` and redeploy. From now on `infounions.com` forwards to `infounize.com`. Browsers remember this, so only do it once step 2 works. Members and admins have to sign in again.
+5. **Resend:** verify `infounize.com`, then change `EMAIL_FROM` to `InfoUnize <noreply@infounize.com>` and redeploy. Until then, keep the old address with the new name: `InfoUnize <noreply@infounions.com>`.
+6. **Google:** add the new address in Search Console, submit the sitemap and use "Change of address" on the old property. Update the address in Analytics.
+7. **Contact email and social links:** change them in Admin → Settings once the new ones exist. Keep renewing `infounions.com`.
+
 ## Changing the name or domain
 
 1. **Code:** change `src/lib/brand.ts`. The logo, header, homepage, page titles, addresses and rewards name follow. Then search the code for the old name: legal pages, email templates, consent wording, default texts and some page descriptions still mention it in sentences.

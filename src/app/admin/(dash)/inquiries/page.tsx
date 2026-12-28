@@ -35,7 +35,7 @@ export default async function InquiriesPage({ searchParams }: Props) {
     <>
       <AdminHeader
         title="Vendor Inquiries / Lead Management"
-        description={`${result.total} ${result.total === 1 ? "inquiry" : "inquiries"} match your filters. Buyer details are private to the InfoUnions team.`}
+        description={`${result.total} ${result.total === 1 ? "inquiry" : "inquiries"} match your filters. Buyer details are private to the InfoUnize team.`}
         actions={
           <a href={`/api/admin/inquiries/export?${exportParams}`} className="inline-flex items-center gap-2 rounded-md border border-line bg-white px-4 py-2 text-sm font-semibold hover:border-ink">
             <Download className="h-4 w-4" /> Export CSV

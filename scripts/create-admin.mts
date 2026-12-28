@@ -1,5 +1,5 @@
 /**
- * Creates (or promotes) an InfoUnions administrator.
+ * Creates (or promotes) an InfoUnize administrator.
  *
  *   npm run create-admin -- you@company.com "Your Name" "a-strong-password"
  *
@@ -42,4 +42,4 @@ if (error) {
   console.error("Could not save admin role:", error.message);
   process.exit(1);
 }
-console.log(`✓ ${email} is now an InfoUnions administrator. Sign in at /admin/login`);
+console.log(`✓ ${email} is now an InfoUnize administrator. Sign in at /admin/login`);

@@ -8,7 +8,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "Contact Us",
-  description: "Get in touch with InfoUnions about partnerships, events, the marketplace, media or general enquiries.",
+  description: "Get in touch with InfoUnize about partnerships, events, the marketplace, media or general enquiries.",
   alternates: { canonical: "/contact" },
 };
 

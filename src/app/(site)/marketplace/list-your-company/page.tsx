@@ -9,14 +9,14 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "List Your Company",
-  description: "Apply to list your technology company on the InfoUnions Marketplace and reach enterprise technology decision-makers.",
+  description: "Apply to list your technology company on the InfoUnize Marketplace and reach enterprise technology decision-makers.",
   alternates: { canonical: "/marketplace/list-your-company" },
 };
 
 const benefits = [
-  "A dedicated company profile in the InfoUnions Marketplace",
+  "A dedicated company profile in the InfoUnize Marketplace",
   "Discoverability by technology category, solution and location",
-  "Qualified business inquiries, reviewed by InfoUnions before they reach you",
+  "Qualified business inquiries, reviewed by InfoUnize before they reach you",
   "Visibility within a community of technology leaders",
 ];
 
@@ -27,7 +27,7 @@ export default async function ListYourCompanyPage() {
       <PageHero
         eyebrow="For solution providers"
         title="Get Your Technology Solutions Discovered."
-        description="Apply to list your company on the InfoUnions Marketplace. Our team reviews every application before a profile is published."
+        description="Apply to list your company on the InfoUnize Marketplace. Our team reviews every application before a profile is published."
       />
       <Container className="grid gap-12 py-14 lg:grid-cols-12">
         <aside className="lg:col-span-4">

@@ -28,7 +28,7 @@ export function InquiryForm({ vendorId, vendorName, suggestions }: Props) {
             <strong className="font-display text-base text-ink">{String(state.data?.reference ?? "")}</strong>.
           </p>
           <p className="mt-2">
-            The InfoUnions team will review your requirement and, where appropriate, connect you with {vendorName}. Your contact
+            The InfoUnize team will review your requirement and, where appropriate, connect you with {vendorName}. Your contact
             details are not shared with the vendor until our team has reviewed the inquiry.
           </p>
           <p className="mt-2 text-muted">

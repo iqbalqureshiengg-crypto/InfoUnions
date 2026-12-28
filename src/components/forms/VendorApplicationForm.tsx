@@ -13,7 +13,7 @@ export function VendorApplicationForm({ categories, groups }: { categories: Vend
       success={(state) => (
         <SuccessPanel title="Application received">
           <p>
-            Thank you for applying to list {String(state.data?.companyName ?? "your company")} on the InfoUnions Marketplace. Every
+            Thank you for applying to list {String(state.data?.companyName ?? "your company")} on the InfoUnize Marketplace. Every
             application is reviewed by our team before anything is published.
           </p>
           <p className="mt-2 text-muted">

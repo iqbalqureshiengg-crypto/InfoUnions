@@ -36,7 +36,7 @@ function layout(opts: { preheader: string; heading: string; intro: string; rows?
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border-radius:10px;overflow:hidden">
 <tr><td style="height:4px;background:${RED}"></td></tr>
 <tr><td style="padding:24px 32px 8px">
-  <div style="font-size:24px;letter-spacing:-0.3px"><span style="font-weight:400;color:${INK}">Info</span><span style="font-weight:700;color:${RED}">Unions</span></div>
+  <div style="font-size:24px;letter-spacing:-0.3px"><span style="font-weight:400;color:${INK}">Info</span><span style="font-weight:700;color:${RED}">Unize</span></div>
   <div style="font-size:10px;letter-spacing:2.4px;color:#55514B;margin-top:2px">UNITE. INNOVATE. INFLUENCE.</div>
 </td></tr>
 <tr><td style="padding:16px 32px 32px">
@@ -48,14 +48,14 @@ function layout(opts: { preheader: string; heading: string; intro: string; rows?
   ${opts.footnote ? `<p style="font-size:12px;line-height:1.6;color:#6B665E;margin:24px 0 0">${escapeHtml(opts.footnote)}</p>` : ""}
 </td></tr>
 <tr><td style="background:${INK};padding:18px 32px;color:#BDB7AD;font-size:12px">
-  InfoUnions · One network. Infinite possibilities. · <a href="${escapeHtml(siteUrl)}" style="color:#FFFFFF">${escapeHtml(siteUrl.replace(/^https?:\/\//, ""))}</a>
+  InfoUnize · One network. Infinite possibilities. · <a href="${escapeHtml(siteUrl)}" style="color:#FFFFFF">${escapeHtml(siteUrl.replace(/^https?:\/\//, ""))}</a>
 </td></tr>
 </table></td></tr></table></body></html>`;
 }
 
 function plain(heading: string, intro: string, rows: Row[] = [], extra = "") {
   return [
-    "InfoUnions — Unite. Innovate. Influence.",
+    "InfoUnize — Unite. Innovate. Influence.",
     "",
     heading,
     "",
@@ -97,7 +97,7 @@ export function buyerInquiryConfirmation(d: InquiryEmailData): Email {
   const footnote =
     "Your contact details are kept private. They are only shared with the solution provider after our team has reviewed your inquiry.";
   return {
-    subject: `Your InfoUnions inquiry ${d.reference}`,
+    subject: `Your InfoUnize inquiry ${d.reference}`,
     html: layout({ preheader: heading, heading, intro, rows, footnote }),
     text: plain(heading, intro, rows, footnote),
   };
@@ -118,7 +118,7 @@ export function adminNewInquiry(d: InquiryEmailData & { adminUrl: string }): Ema
     ["Timeline", d.timeline],
   ];
   return {
-    subject: `[InfoUnions] New inquiry ${d.reference} for ${d.vendorName}`,
+    subject: `[InfoUnize] New inquiry ${d.reference} for ${d.vendorName}`,
     html: layout({ preheader: heading, heading, intro, rows, cta: { label: "Open in admin dashboard", href: d.adminUrl } }),
     text: plain(heading, intro, rows, `Open: ${d.adminUrl}`),
   };
@@ -127,9 +127,9 @@ export function adminNewInquiry(d: InquiryEmailData & { adminUrl: string }): Ema
 /** 3. Vendor inquiry notification (only after an admin approves forwarding) */
 export function vendorInquiryForward(d: InquiryEmailData & { note?: string | null }): Email {
   const heading = `A qualified business inquiry for ${d.vendorName}`;
-  const intro = `InfoUnions has reviewed the following inquiry from an enterprise buyer interested in your solutions. Please contact the buyer directly using the details below.`;
+  const intro = `InfoUnize has reviewed the following inquiry from an enterprise buyer interested in your solutions. Please contact the buyer directly using the details below.`;
   const rows: Row[] = [
-    ["InfoUnions reference", d.reference],
+    ["InfoUnize reference", d.reference],
     ["Buyer name", d.buyerName],
     ["Designation", d.buyerDesignation],
     ["Company", d.buyerCompany],
@@ -139,12 +139,12 @@ export function vendorInquiryForward(d: InquiryEmailData & { note?: string | nul
     ["Requirement", d.requirement],
     ["Estimated budget", d.budget],
     ["Expected timeline", d.timeline],
-    ["Message from InfoUnions", d.note ?? null],
+    ["Message from InfoUnize", d.note ?? null],
   ];
   const footnote =
-    "This buyer consented to being contacted about this requirement. Please use these details only to respond to this inquiry and handle them in line with applicable data protection laws. Quote the InfoUnions reference in your reply.";
+    "This buyer consented to being contacted about this requirement. Please use these details only to respond to this inquiry and handle them in line with applicable data protection laws. Quote the InfoUnize reference in your reply.";
   return {
-    subject: `[InfoUnions] Business inquiry ${d.reference}: ${d.solutionRequired}`,
+    subject: `[InfoUnize] Business inquiry ${d.reference}: ${d.solutionRequired}`,
     html: layout({ preheader: heading, heading, intro, rows, footnote }),
     text: plain(heading, intro, rows, footnote),
   };
@@ -172,9 +172,9 @@ export function inquirySharedNotice(d: Pick<InquiryEmailData, "reference" | "ven
 /** 4. Vendor submission confirmation */
 export function vendorSubmissionConfirmation(d: { companyName: string; contactPerson: string }): Email {
   const heading = "We've received your marketplace application";
-  const intro = `Hello ${d.contactPerson}, thank you for applying to list ${d.companyName} on the InfoUnions Marketplace. Our team reviews every application before it is published. We'll be in touch once the review is complete.`;
+  const intro = `Hello ${d.contactPerson}, thank you for applying to list ${d.companyName} on the InfoUnize Marketplace. Our team reviews every application before it is published. We'll be in touch once the review is complete.`;
   return {
-    subject: `Your InfoUnions Marketplace application: ${d.companyName}`,
+    subject: `Your InfoUnize Marketplace application: ${d.companyName}`,
     html: layout({ preheader: heading, heading, intro }),
     text: plain(heading, intro),
   };
@@ -183,10 +183,10 @@ export function vendorSubmissionConfirmation(d: { companyName: string; contactPe
 /** Admin alert for a new vendor submission */
 export function adminNewVendorSubmission(d: { companyName: string; contactPerson: string; website: string; adminUrl: string }): Email {
   const heading = `New vendor application: ${d.companyName}`;
-  const intro = "A company has applied to be listed on the InfoUnions Marketplace. It will not be published until approved.";
+  const intro = "A company has applied to be listed on the InfoUnize Marketplace. It will not be published until approved.";
   const rows: Row[] = [["Company", d.companyName], ["Contact", d.contactPerson], ["Website", d.website]];
   return {
-    subject: `[InfoUnions] New vendor application: ${d.companyName}`,
+    subject: `[InfoUnize] New vendor application: ${d.companyName}`,
     html: layout({ preheader: heading, heading, intro, rows, cta: { label: "Review application", href: d.adminUrl } }),
     text: plain(heading, intro, rows, `Review: ${d.adminUrl}`),
   };
@@ -194,10 +194,10 @@ export function adminNewVendorSubmission(d: { companyName: string; contactPerson
 
 /** Vendor approved notification */
 export function vendorApproved(d: { companyName: string; contactPerson: string; profileUrl: string }): Email {
-  const heading = `${d.companyName} is now live on InfoUnions Marketplace`;
+  const heading = `${d.companyName} is now live on InfoUnize Marketplace`;
   const intro = `Hello ${d.contactPerson}, your application has been approved and your company profile is now published.`;
   return {
-    subject: `Approved: ${d.companyName} on InfoUnions Marketplace`,
+    subject: `Approved: ${d.companyName} on InfoUnize Marketplace`,
     html: layout({ preheader: heading, heading, intro, cta: { label: "View your profile", href: d.profileUrl } }),
     text: plain(heading, intro, [], d.profileUrl),
   };
@@ -232,7 +232,7 @@ export function eventRegistrationConfirmation(d: {
 /** Admin alert: generic "new form submission" (registrations, community, contact). */
 export function adminGenericAlert(d: { title: string; intro: string; rows: Row[]; adminUrl: string }): Email {
   return {
-    subject: `[InfoUnions] ${d.title}`,
+    subject: `[InfoUnize] ${d.title}`,
     html: layout({ preheader: d.title, heading: d.title, intro: d.intro, rows: d.rows, cta: { label: "Open admin dashboard", href: d.adminUrl } }),
     text: plain(d.title, d.intro, d.rows, d.adminUrl),
   };

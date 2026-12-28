@@ -387,7 +387,7 @@ export async function submitCommunityApplication(_: FormState, formData: FormDat
     to: adminRecipients(),
     ...adminGenericAlert({
       title: `New community application: ${input.fullName}`,
-      intro: "A technology leader has applied to join the InfoUnions community.",
+      intro: "A technology leader has applied to join the InfoUnize community.",
       rows: [["Name", input.fullName], ["Role", input.leadershipRole], ["Designation", input.designation], ["Organisation", input.company]],
       adminUrl: `${siteUrl}/admin/community`,
     }),
@@ -492,7 +492,7 @@ export async function subscribeToNewsletter(_: FormState, formData: FormData): P
   }
   await recordConsent({ purpose: "newsletter", email: parsed.data.email, notice: CONSENT.newsletter, source: parsed.data.source ?? "website" });
   // Same message whether or not the address was already subscribed (avoids revealing who is on the list).
-  return { status: "success", message: "Thank you for subscribing. You'll receive InfoUnions updates at this address." };
+  return { status: "success", message: "Thank you for subscribing. You'll receive InfoUnize updates at this address." };
 }
 
 /** Stops the newsletter and all promotional contact for an address. Anyone can use it, because it can only ever stop contact. */

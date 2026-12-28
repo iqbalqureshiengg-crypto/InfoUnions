@@ -32,7 +32,7 @@ export default async function CommunityPage() {
       <PageHero
         eyebrow="Leadership & Community"
         title="An exclusive community for technology leaders"
-        description="InfoUnions brings senior technology and security leaders together to exchange ideas, solve shared challenges and shape what comes next."
+        description="InfoUnize brings senior technology and security leaders together to exchange ideas, solve shared challenges and shape what comes next."
       >
         <div className="flex flex-wrap gap-2">
           {audience.map((a) => (
@@ -69,7 +69,7 @@ export default async function CommunityPage() {
             <SectionHeading
               eyebrow="Membership"
               title="Apply to join the community"
-              description="Membership is by application and reviewed by the InfoUnions team to keep the community focused on senior technology leaders."
+              description="Membership is by application and reviewed by the InfoUnize team to keep the community focused on senior technology leaders."
             />
             <ul className="space-y-3 text-sm text-ink-soft">
               <li>• Applications are reviewed personally.</li>

@@ -75,23 +75,23 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     hero_eyebrow: "Technology Leadership Ecosystem",
     hero_title: "Connecting Technology Leaders. Discovering What's Next.",
     hero_description:
-      "InfoUnions is a technology leadership ecosystem connecting industry decision-makers, technology innovators and solution providers through knowledge, collaboration, networking and discovery.",
+      "InfoUnize is a technology leadership ecosystem connecting industry decision-makers, technology innovators and solution providers through knowledge, collaboration, networking and discovery.",
     marketplace_title: "Find the Right Technology Solutions for Your Business.",
     marketplace_description:
-      "Search technology providers across cybersecurity, artificial intelligence, cloud and enterprise technology, then connect with them through InfoUnions.",
+      "Search technology providers across cybersecurity, artificial intelligence, cloud and enterprise technology, then connect with them through InfoUnize.",
     newsletter_title: "Stay ahead of the technology curve.",
     newsletter_description:
       "Industry news, insights and event updates for technology leaders. No spam, unsubscribe at any time.",
   },
   about: {
     who_we_are:
-      "InfoUnions is a technology leadership ecosystem that brings together CIOs, CISOs, CTOs, technology professionals, enterprise buyers and solution providers on one trusted platform.",
+      "InfoUnize is a technology leadership ecosystem that brings together CIOs, CISOs, CTOs, technology professionals, enterprise buyers and solution providers on one trusted platform.",
     mission:
       "To connect technology leaders, empower industry collaboration and simplify the discovery of innovative technology solutions.",
     vision:
       "To become a trusted global ecosystem for technology leadership, industry knowledge and enterprise solution discovery.",
     what_we_do:
-      "We publish technology and cybersecurity insight, convene leaders through roundtables, summits and awards, and help enterprises discover the right technology solutions through the InfoUnions Marketplace.",
+      "We publish technology and cybersecurity insight, convene leaders through roundtables, summits and awards, and help enterprises discover the right technology solutions through the InfoUnize Marketplace.",
   },
   contact: { email: "", phone: "", address: "", partnerships_email: "", business_hours: "" },
   social: {
@@ -102,9 +102,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     facebook: "https://www.facebook.com/people/InfoUnions/61597439942395/",
   },
   seo: {
-    site_title: "InfoUnions — Unite. Innovate. Influence.",
+    site_title: "InfoUnize — Unite. Innovate. Influence.",
     site_description:
-      "InfoUnions is a technology leadership ecosystem: technology & cybersecurity media, an exclusive leadership community, industry events and a B2B technology solutions marketplace.",
+      "InfoUnize is a technology leadership ecosystem: technology & cybersecurity media, an exclusive leadership community, industry events and a B2B technology solutions marketplace.",
     keywords:
       "CIO, CISO, CTO, cybersecurity, technology leadership, enterprise technology, B2B marketplace, technology events India",
     og_image_url: "",

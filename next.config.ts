@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { BRAND } from "./src/lib/brand";
+import { movedToNewDomain } from "./src/lib/env";
 
 // Allow images served from the configured Supabase Storage project.
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -14,6 +15,14 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
 ];
+
+/** Sends every page of one host to the same page on www of another, permanently (308). */
+const forward = (from: string, to: string) => ({
+  source: "/:path*",
+  has: [{ type: "host" as const, value: from }],
+  destination: `https://www.${to}/:path*`,
+  permanent: true,
+});
 
 const nextConfig: NextConfig = {
   // We use the classic (stable) caching model: public pages are rebuilt in the
@@ -43,16 +52,15 @@ const nextConfig: NextConfig = {
     // Only needed when running Supabase on your own computer for development.
     dangerouslyAllowLocalIP: isLocalSupabase,
   },
-  // The site lives on www. Send the bare domain there permanently (308) so
-  // Google doesn't index two copies of every page.
+  // The site lives on www. Send the bare domains there so Google doesn't index
+  // two copies of every page. After the move, the former domain forwards to the
+  // new one, so old links, emails and search results keep working.
   async redirects() {
     return [
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: BRAND.domain }],
-        destination: `https://www.${BRAND.domain}/:path*`,
-        permanent: true,
-      },
+      forward(BRAND.domain, BRAND.domain),
+      ...(movedToNewDomain
+        ? [forward(BRAND.formerDomain, BRAND.domain), forward(`www.${BRAND.formerDomain}`, BRAND.domain)]
+        : [forward(BRAND.formerDomain, BRAND.formerDomain)]),
     ];
   },
   async headers() {

@@ -19,7 +19,7 @@ export function SiteFooter({ settings, showRewards = false, showCareers = false 
       <div className="mx-auto max-w-7xl px-5 py-16 sm:px-8">
         <div className="grid gap-12 lg:grid-cols-12">
           <div className="lg:col-span-4">
-            <Link href="/" aria-label="InfoUnions home" className="inline-block">
+            <Link href="/" aria-label="InfoUnize home" className="inline-block">
               <LogoHorizontal className="h-12 w-auto" />
             </Link>
             <p className="mt-5 max-w-sm text-sm leading-6 text-muted">
@@ -98,8 +98,8 @@ export function SiteFooter({ settings, showRewards = false, showCareers = false 
       <div className="bg-ink text-white/70">
         <div className="mx-auto flex max-w-7xl flex-col gap-4 px-5 py-6 text-xs sm:px-8 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
-            <LogoSymbol reversed className="h-6 w-auto" title="InfoUnions" />
-            <span>© {year} InfoUnions. All rights reserved.</span>
+            <LogoSymbol reversed className="h-6 w-auto" title="InfoUnize" />
+            <span>© {year} InfoUnize. All rights reserved.</span>
           </div>
           <span className="font-semibold tracking-[0.22em] text-white/50">{BRAND.tagline}</span>
           <nav aria-label="Legal" className="flex gap-5">

@@ -36,12 +36,12 @@ const articleInputs: SampleArticleInput[] = [
     excerpt:
       "A plain-language walkthrough of the building blocks security leaders typically consider when moving toward a Zero Trust architecture.",
     categorySlug: "cybersecurity",
-    authorName: "InfoUnions Editorial (Sample)",
+    authorName: "InfoUnize Editorial (Sample)",
     publishedAt: "2026-11-28T05:30:00.000Z",
     readingMinutes: 4,
     isFeatured: true,
     isTrending: true,
-    content: `> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+    content: `> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 Zero Trust is less a single product and more a way of designing access: never assume a request is safe because of where it comes from, and verify every user, device and workload continuously.
 
@@ -73,12 +73,12 @@ Zero Trust is iterative. Teams measure progress, review access regularly and ref
     excerpt:
       "Before scaling generative AI, technology leaders often start with a short list of governance questions. Here is a starting framework.",
     categorySlug: "artificial-intelligence",
-    authorName: "InfoUnions Editorial (Sample)",
+    authorName: "InfoUnize Editorial (Sample)",
     publishedAt: "2026-11-24T05:30:00.000Z",
     readingMinutes: 4,
     isFeatured: false,
     isTrending: true,
-    content: `> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+    content: `> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 Generative AI can speed up work across an organisation, but it also raises new questions about data, accountability and risk.
 
@@ -104,12 +104,12 @@ Defining success measures up front helps separate promising pilots from experime
     excerpt:
       "How technology leaders can think about which workloads belong on-premises, in private cloud or in public cloud.",
     categorySlug: "cloud-computing",
-    authorName: "InfoUnions Editorial (Sample)",
+    authorName: "InfoUnize Editorial (Sample)",
     publishedAt: "2026-11-20T05:30:00.000Z",
     readingMinutes: 3,
     isFeatured: false,
     isTrending: false,
-    content: `> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+    content: `> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 Hybrid cloud gives organisations flexibility, but every workload placement decision involves trade-offs.
 
@@ -131,12 +131,12 @@ Upfront and running costs often look different over a multi-year horizon, so lea
     excerpt:
       "The common building blocks of a privacy programme, from data inventories to consent management and incident response.",
     categorySlug: "data-privacy",
-    authorName: "InfoUnions Editorial (Sample)",
+    authorName: "InfoUnize Editorial (Sample)",
     publishedAt: "2026-11-16T05:30:00.000Z",
     readingMinutes: 3,
     isFeatured: false,
     isTrending: true,
-    content: `> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+    content: `> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 A privacy programme helps an organisation handle personal data responsibly and meet its legal obligations.
 
@@ -158,12 +158,12 @@ A tested response plan helps teams act quickly and meet notification requirement
     excerpt:
       "Security leaders are increasingly expected to translate cyber risk into business language. A look at what that means in practice.",
     categorySlug: "it-leadership",
-    authorName: "InfoUnions Editorial (Sample)",
+    authorName: "InfoUnize Editorial (Sample)",
     publishedAt: "2026-11-12T05:30:00.000Z",
     readingMinutes: 3,
     isFeatured: false,
     isTrending: false,
-    content: `> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+    content: `> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 The CISO role has grown from a technical function into a business leadership position.
 
@@ -185,12 +185,12 @@ A small set of meaningful measures, reported consistently, is usually more usefu
     excerpt:
       "Technology is only one part of transformation. Leadership, culture and skills often decide whether change succeeds.",
     categorySlug: "digital-transformation",
-    authorName: "InfoUnions Editorial (Sample)",
+    authorName: "InfoUnize Editorial (Sample)",
     publishedAt: "2026-11-08T05:30:00.000Z",
     readingMinutes: 3,
     isFeatured: false,
     isTrending: false,
-    content: `> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+    content: `> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 Digital transformation programmes are often described in terms of platforms and tools, but people decide whether they succeed.
 
@@ -212,12 +212,12 @@ Delivering value in smaller increments builds momentum and lets leaders adjust c
     excerpt:
       "From device diversity to remote work, the factors technology teams weigh when evaluating endpoint protection.",
     categorySlug: "cybersecurity",
-    authorName: "InfoUnions Editorial (Sample)",
+    authorName: "InfoUnize Editorial (Sample)",
     publishedAt: "2026-11-04T05:30:00.000Z",
     readingMinutes: 3,
     isFeatured: false,
     isTrending: false,
-    content: `> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+    content: `> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 Endpoints such as laptops, servers and mobile devices are often where attacks begin.
 
@@ -239,12 +239,12 @@ Integration with existing security operations and the effort needed to run the t
     excerpt:
       "A look at the kinds of business processes where organisations commonly start with enterprise AI.",
     categorySlug: "technology-innovation",
-    authorName: "InfoUnions Editorial (Sample)",
+    authorName: "InfoUnize Editorial (Sample)",
     publishedAt: "2026-10-30T05:30:00.000Z",
     readingMinutes: 3,
     isFeatured: false,
     isTrending: false,
-    content: `> **Sample article.** This is demonstration content created to preview the InfoUnions website layout. It is not news and does not reference real organisations or data.
+    content: `> **Sample article.** This is demonstration content created to preview the InfoUnize website layout. It is not news and does not reference real organisations or data.
 
 Organisations exploring enterprise AI often start with processes that are repetitive, document-heavy or rely on searching large amounts of information.
 
@@ -275,7 +275,7 @@ export const SAMPLE_ARTICLES: Article[] = articleInputs.map(({ categorySlug, ...
 
 const sampleAgenda = [
   { time: "09:30", title: "Registration & welcome coffee" },
-  { time: "10:00", title: "Opening remarks", description: "Welcome from the InfoUnions team." },
+  { time: "10:00", title: "Opening remarks", description: "Welcome from the InfoUnize team." },
   { time: "10:15", title: "Leadership roundtable discussion", description: "Facilitated, closed-door discussion among participants." },
   { time: "11:30", title: "Networking break" },
   { time: "12:00", title: "Peer exchange: practical lessons", description: "Small-group conversations on shared challenges." },
@@ -301,7 +301,7 @@ const baseEvent = {
   isSample: true,
 };
 
-const desc = (what: string) => `> **Sample event.** This is demonstration content used to preview the InfoUnions events platform. Dates, venues and speakers are placeholders.
+const desc = (what: string) => `> **Sample event.** This is demonstration content used to preview the InfoUnize events platform. Dates, venues and speakers are placeholders.
 
 ${what}
 
@@ -348,7 +348,7 @@ export const SAMPLE_EVENTS: EventItem[] = [
     ...baseEvent,
     id: "sample-cybersecurity-summit-delhi",
     slug: "sample-cybersecurity-summit-delhi",
-    title: "InfoUnions Cybersecurity Summit",
+    title: "InfoUnize Cybersecurity Summit",
     summary: "A full-day summit bringing together the security community.",
     description: desc("A full-day summit featuring keynotes, panel discussions and networking for the cybersecurity community."),
     eventType: "cybersecurity-summit",
@@ -395,7 +395,7 @@ export const SAMPLE_EVENTS: EventItem[] = [
     ...baseEvent,
     id: "sample-leadership-awards-2027",
     slug: "sample-leadership-awards-2027",
-    title: "InfoUnions Technology Leadership Awards",
+    title: "InfoUnize Technology Leadership Awards",
     summary: "Recognising leaders who drive meaningful technology outcomes.",
     description: desc("An awards evening recognising technology and security leaders. Nomination details will be announced."),
     eventType: "leadership-awards",
@@ -441,7 +441,7 @@ const vendorInputs: SampleVendorInput[] = [
     name: "Example Shield Labs",
     slug: "sample-example-shield-labs",
     shortDescription: "Fictional sample vendor offering AI security and application security solutions.",
-    about: "Example Shield Labs is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.",
+    about: "Example Shield Labs is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.",
     headquarters: "Bengaluru, India",
     city: "Bengaluru",
     categories: ["ai-security", "application-security"],
@@ -455,7 +455,7 @@ const vendorInputs: SampleVendorInput[] = [
     name: "Example CloudGuard Systems",
     slug: "sample-example-cloudguard-systems",
     shortDescription: "Fictional sample vendor offering cloud security and zero trust solutions.",
-    about: "Example CloudGuard Systems is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.",
+    about: "Example CloudGuard Systems is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.",
     headquarters: "Mumbai, India",
     city: "Mumbai",
     categories: ["cloud-security", "zero-trust-security", "network-security"],
@@ -469,7 +469,7 @@ const vendorInputs: SampleVendorInput[] = [
     name: "Example Identity Works",
     slug: "sample-example-identity-works",
     shortDescription: "Fictional sample vendor offering identity and access management solutions.",
-    about: "Example Identity Works is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.",
+    about: "Example Identity Works is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.",
     headquarters: "Pune, India",
     city: "Pune",
     categories: ["identity-access-management", "governance-risk-compliance"],
@@ -483,7 +483,7 @@ const vendorInputs: SampleVendorInput[] = [
     name: "Example DataVault Technologies",
     slug: "sample-example-datavault-technologies",
     shortDescription: "Fictional sample vendor offering data protection and backup solutions.",
-    about: "Example DataVault Technologies is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.",
+    about: "Example DataVault Technologies is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.",
     headquarters: "Hyderabad, India",
     city: "Hyderabad",
     categories: ["data-protection", "backup-disaster-recovery"],
@@ -497,7 +497,7 @@ const vendorInputs: SampleVendorInput[] = [
     name: "Example Endpoint Defence Co.",
     slug: "sample-example-endpoint-defence",
     shortDescription: "Fictional sample vendor offering endpoint security and security operations solutions.",
-    about: "Example Endpoint Defence Co. is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.",
+    about: "Example Endpoint Defence Co. is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.",
     headquarters: "Chennai, India",
     city: "Chennai",
     categories: ["endpoint-security", "security-operations", "threat-intelligence"],
@@ -511,7 +511,7 @@ const vendorInputs: SampleVendorInput[] = [
     name: "Example Enterprise AI Studio",
     slug: "sample-example-enterprise-ai-studio",
     shortDescription: "Fictional sample vendor offering enterprise AI and generative AI solutions.",
-    about: "Example Enterprise AI Studio is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.",
+    about: "Example Enterprise AI Studio is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.",
     headquarters: "New Delhi, India",
     city: "New Delhi",
     categories: ["enterprise-ai", "generative-ai", "ai-governance"],
@@ -525,7 +525,7 @@ const vendorInputs: SampleVendorInput[] = [
     name: "Example InfraOps Solutions",
     slug: "sample-example-infraops-solutions",
     shortDescription: "Fictional sample vendor offering IT infrastructure and service management solutions.",
-    about: "Example InfraOps Solutions is a fictional company used to demonstrate the InfoUnions Marketplace. It does not exist.",
+    about: "Example InfraOps Solutions is a fictional company used to demonstrate the InfoUnize Marketplace. It does not exist.",
     headquarters: "Gurugram, India",
     city: "Gurugram",
     categories: ["it-infrastructure", "hybrid-cloud", "it-service-management"],
@@ -545,7 +545,7 @@ export const SAMPLE_VENDORS: Vendor[] = vendorInputs.map((v) => ({
   shortDescription: v.shortDescription,
   about: v.about,
   overview:
-    "This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnions team.",
+    "This is a fictional sample profile. Real vendor profiles are added after the company applies through “List Your Company” and is approved by the InfoUnize team.",
   website: "https://example.com",
   headquarters: v.headquarters,
   city: v.city,

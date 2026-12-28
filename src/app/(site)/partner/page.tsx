@@ -6,7 +6,7 @@ import { ButtonLink } from "@/components/ui/Button";
 
 export const metadata: Metadata = {
   title: "Partner With Us",
-  description: "Partner with InfoUnions on events, content, marketplace visibility and community programmes for technology leaders.",
+  description: "Partner with InfoUnize on events, content, marketplace visibility and community programmes for technology leaders.",
   alternates: { canonical: "/partner" },
 };
 
@@ -27,7 +27,7 @@ const kinds = [
 export default function PartnerPage() {
   return (
     <>
-      <PageHero eyebrow="Partner With Us" title="Grow with the InfoUnions ecosystem" description="Reach technology decision-makers through events, content, community and the InfoUnions Marketplace." />
+      <PageHero eyebrow="Partner With Us" title="Grow with the InfoUnize ecosystem" description="Reach technology decision-makers through events, content, community and the InfoUnize Marketplace." />
       <Section>
         <SectionHeading eyebrow="Ways to partner" title="Partnership opportunities" />
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">

@@ -6,11 +6,16 @@
  * for the text, database and accounts that also mention it.
  */
 export const BRAND = {
-  name: "InfoUnions",
+  name: "InfoUnize",
   /** The name in two parts, because the wordmark in the logo uses two colours. */
-  wordmark: ["Info", "Unions"],
+  wordmark: ["Info", "Unize"],
   tagline: "UNITE. INNOVATE. INFLUENCE.",
   secondary: "ONE NETWORK. INFINITE POSSIBILITIES.",
   /** The site is served on www; the bare domain only redirects there. */
-  domain: "infounions.com",
+  domain: "infounize.com",
+  /**
+   * The address before the name change. The site keeps using it until
+   * NEXT_PUBLIC_SITE_URL is set to the new one, and forwards from it afterwards.
+   */
+  formerDomain: "infounions.com",
 } as const;

@@ -1,5 +1,5 @@
 /**
- * Official InfoUnions logo components.
+ * Official InfoUnize logo components.
  *
  * The shapes, colours, text and proportions are copied unchanged from the
  * original files in /public/brand. Two web optimisations only:
@@ -28,8 +28,8 @@ export function LogoHorizontal({
   showTagline?: boolean;
   title?: string;
 }) {
-  // Original artboard is 600×160; content spans roughly x 40–480, y 30–130.
-  const viewBox = showTagline ? "36 26 452 96" : "36 26 452 80";
+  // Original artboard is 600×160; the content spans x 40–412, y 30–130.
+  const viewBox = "36 26 384 108";
   return (
     <svg viewBox={viewBox} className={className} role="img" aria-label={title} xmlns="http://www.w3.org/2000/svg">
       <title>{title}</title>

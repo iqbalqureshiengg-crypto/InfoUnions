@@ -11,7 +11,7 @@ export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: "About Us",
-  description: "InfoUnions is a technology leadership ecosystem connecting decision-makers, innovators and solution providers.",
+  description: "InfoUnize is a technology leadership ecosystem connecting decision-makers, innovators and solution providers.",
   alternates: { canonical: "/about" },
 };
 
@@ -30,7 +30,7 @@ export default async function AboutPage() {
   const { about } = await getSiteSettings();
   return (
     <>
-      <PageHero eyebrow="About InfoUnions" title="Uniting the people who shape enterprise technology" description={about.who_we_are} />
+      <PageHero eyebrow="About InfoUnize" title="Uniting the people who shape enterprise technology" description={about.who_we_are} />
 
       <Section>
         <div className="grid gap-12 lg:grid-cols-12">
@@ -70,7 +70,7 @@ export default async function AboutPage() {
       <Section>
         <div className="grid items-center gap-12 lg:grid-cols-2">
           <div>
-            <SectionHeading eyebrow="Our industry ecosystem" title="One network. Infinite possibilities." description="InfoUnions brings together the full spectrum of the enterprise technology community." />
+            <SectionHeading eyebrow="Our industry ecosystem" title="One network. Infinite possibilities." description="InfoUnize brings together the full spectrum of the enterprise technology community." />
             <div className="flex flex-wrap gap-2">
               <ButtonLink href="/community#apply">Join the Community</ButtonLink>
               <ButtonLink href="/partner" variant="outline">Partner With Us</ButtonLink>

@@ -27,5 +27,5 @@ export async function GET(request: NextRequest) {
       inquiryStatusLabel(r.status), r.forwarded_at, (r.assignee as { full_name: string | null; email: string } | null)?.full_name ?? (r.assignee as { email: string } | null)?.email ?? "",
     ]),
   );
-  return csvResponse(`infounions-inquiries-${new Date().toISOString().slice(0, 10)}.csv`, csv);
+  return csvResponse(`infounize-inquiries-${new Date().toISOString().slice(0, 10)}.csv`, csv);
 }

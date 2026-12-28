@@ -62,7 +62,7 @@ export default async function EventPage({ params }: Props) {
           ? "https://schema.org/MixedEventAttendanceMode"
           : "https://schema.org/OfflineEventAttendanceMode",
     location: { "@type": "Place", name: event.venue, address: [event.venueAddress, event.city].filter(Boolean).join(", ") },
-    organizer: { "@type": "Organization", name: "InfoUnions", url: siteUrl },
+    organizer: { "@type": "Organization", name: "InfoUnize", url: siteUrl },
   };
 
   return (
@@ -149,7 +149,7 @@ export default async function EventPage({ params }: Props) {
               {contactEmail && <li className="flex gap-2"><Mail className="mt-0.5 h-4 w-4 text-brand" /> <a href={`mailto:${contactEmail}`} className="hover:text-brand">{contactEmail}</a></li>}
               {contactPhone && <li className="flex gap-2"><Phone className="mt-0.5 h-4 w-4 text-brand" /> {contactPhone}</li>}
               {!contactEmail && !contactPhone && (
-                <li className="flex gap-2"><Mail className="mt-0.5 h-4 w-4 text-brand" /> <Link href="/contact" className="hover:text-brand">Contact the InfoUnions team</Link></li>
+                <li className="flex gap-2"><Mail className="mt-0.5 h-4 w-4 text-brand" /> <Link href="/contact" className="hover:text-brand">Contact the InfoUnize team</Link></li>
               )}
             </ul>
           </section>
@@ -163,7 +163,7 @@ export default async function EventPage({ params }: Props) {
             {canRegister ? (
               <>
                 <h2 className="text-xl font-bold">Register your interest</h2>
-                <p className="mb-6 mt-2 text-sm text-muted">Places are limited and confirmed by the InfoUnions team.</p>
+                <p className="mb-6 mt-2 text-sm text-muted">Places are limited and confirmed by the InfoUnize team.</p>
                 <EventRegistrationForm
                   events={registrable.some((e) => e.id === event.id) ? registrable : [{ id: event.id, title: event.title, startsAt: event.startsAt, city: event.city }, ...registrable]}
                   defaultEventId={event.id}

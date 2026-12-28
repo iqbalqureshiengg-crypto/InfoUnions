@@ -148,7 +148,7 @@ export default async function VendorPage({ params }: Props) {
             <ShieldCheck className="h-7 w-7 text-brand" />
             <h2 className="mt-4 text-lg font-bold text-white">Interested in {vendor.name}?</h2>
             <p className="mb-5 mt-2 text-sm leading-6 text-white/70">
-              Send a business inquiry. The InfoUnions team reviews it and connects you with the provider. Your details stay private until then.
+              Send a business inquiry. The InfoUnize team reviews it and connects you with the provider. Your details stay private until then.
             </p>
             {inquiry}
           </div>

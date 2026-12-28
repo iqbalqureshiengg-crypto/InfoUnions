@@ -69,7 +69,7 @@ Emails sent by the site: buyer inquiry confirmation, admin new-inquiry alert, ve
 
 ```
 RESEND_API_KEY=re_...
-EMAIL_FROM=InfoUnions <noreply@infounions.com>
+EMAIL_FROM=InfoUnize <noreply@infounions.com>
 EMAIL_REPLY_TO=hello@infounions.com
 ADMIN_NOTIFICATION_EMAIL=you@infounions.com,leads@infounions.com
 ```

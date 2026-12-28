@@ -34,7 +34,7 @@ export async function saveArticle(articleId: string | null, _: FormState, fd: Fo
       excerpt: optStr(fd, "excerpt"),
       content,
       category_id: categoryId || null,
-      author_name: str(fd, "authorName") || "InfoUnions Editorial",
+      author_name: str(fd, "authorName") || "InfoUnize Editorial",
       status,
       is_featured: bool(fd, "isFeatured"),
       is_trending: bool(fd, "isTrending"),
