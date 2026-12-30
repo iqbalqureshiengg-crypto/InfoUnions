@@ -13,7 +13,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   const supabase = await createSessionClient();
   const can = (m: Parameters<typeof canAccess>[1]) => canAccess(admin.role, m);
 
-  const [newInquiries, pendingVendors, newApplications, newMessages, openRedemptions, disputedEnquiries, disputedMeetings, accessRequests, companyMoves, schema, newJobApplications] = await Promise.all([
+  const [newInquiries, pendingVendors, newApplications, newMessages, openRedemptions, disputedEnquiries, disputedMeetings, accessRequests, companyMoves, schema, newJobApplications, wantPremium, openMeetings] = await Promise.all([
     can("inquiries") ? supabase.from("vendor_inquiries").select("id", { count: "exact", head: true }).eq("status", "new") : null,
     can("marketplace") ? supabase.from("vendor_submissions").select("id", { count: "exact", head: true }).eq("status", "pending") : null,
     can("community") ? supabase.from("community_applications").select("id", { count: "exact", head: true }).eq("status", "new") : null,
@@ -25,11 +25,14 @@ export default async function AdminLayout({ children }: { children: React.ReactN
     can("rewards") && isServiceRoleConfigured() ? createServiceClient().from("member_change_requests").select("id", { count: "exact", head: true }).eq("status", "review") : null,
     supabase.from("reward_settings").select("company_check_months").maybeSingle(),
     can("careers") ? supabase.from("job_applications").select("id").eq("status", "new").limit(100) : null,
+    can("marketplace") ? supabase.from("vendor_plans").select("vendor_id").not("requested_at", "is", null).limit(100) : null,
+    can("inquiries") ? supabase.from("vendor_meetings").select("id", { count: "exact", head: true }).eq("status", "requested") : null,
   ]);
   // The new version is live but its database file hasn't been run. 42703 = the column isn't there.
   const missingFiles = [
     schema.error?.code === "42703" && { file: "20261225000001_keep_members_through_job_changes.sql", hidden: "personal email, job changes and access requests" },
     isMissingTable(newJobApplications?.error) && { file: "20261226000001_join_our_team.sql", hidden: "\"Join our team\" and job applications" },
+      isMissingTable(wantPremium?.error) && { file: "20261230000001_vendor_plans.sql", hidden: "vendor plans, visitor numbers and the contact details in new vendor requests" },
   ].filter((f) => f !== false);
 
   const rawGroups: NavGroup[] = [
@@ -38,7 +41,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
       title: "Marketplace & leads",
       items: [
         can("inquiries") && { href: "/admin/inquiries", label: "Vendor Inquiries / Leads", icon: "Inbox", badge: newInquiries?.count ?? 0 },
-        can("marketplace") && { href: "/admin/marketplace/vendors", label: "Vendors", icon: "Store" },
+        can("inquiries") && { href: "/admin/meetings", label: "Vendor Meetings", icon: "Handshake", badge: openMeetings?.count ?? 0 },
+        can("marketplace") && { href: "/admin/marketplace/vendors", label: "Vendors", icon: "Store", badge: wantPremium?.data?.length ?? 0 },
         can("marketplace") && { href: "/admin/marketplace/submissions", label: "Vendor Applications", icon: "ClipboardList", badge: pendingVendors?.count ?? 0 },
         can("marketplace") && { href: "/admin/marketplace/categories", label: "Categories", icon: "Tags" },
       ].filter(Boolean) as NavGroup["items"],

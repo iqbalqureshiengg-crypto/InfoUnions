@@ -65,6 +65,19 @@ export const INDUSTRIES = [
   "Telecom & Media", "Energy & Utilities", "Government & Public Sector", "Education", "Logistics & Transport", "Real Estate & Construction", "Other",
 ] as const;
 
+/** Stored as the lower end of the range. */
+export const COMPANY_SIZES = [
+  { value: "1", label: "Under 100" }, { value: "100", label: "100 to 499" }, { value: "500", label: "500 to 999" },
+  { value: "1000", label: "1,000 to 4,999" }, { value: "5000", label: "5,000 to 9,999" }, { value: "10000", label: "10,000 or more" },
+] as const;
+
+/** What a vendor on the Free plan learns about who is asking, e.g. "An Insurance company with 5,000+ users". */
+export function companyHint(m: { industry?: string | null; company_size?: number | null } | null | undefined) {
+  const industry = m?.industry && m.industry !== "Other" ? `${m.industry} ` : "";
+  const size = !m?.company_size ? "" : m.company_size === 1 ? " with under 100 users" : ` with ${m.company_size.toLocaleString("en-IN")}+ users`;
+  return `${/^[AEIOU]/.test(industry) ? "An" : "A"} ${industry}company${size}`;
+}
+
 export const AUDIENCE_LEVELS = [
   { value: "c_level", label: "C-Level (CIO, CISO, CTO)" },
   { value: "c1_level", label: "C-1 Level (VP, AVP, AGM)" },

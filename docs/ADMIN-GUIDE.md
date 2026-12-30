@@ -5,6 +5,8 @@ Sign in at **/admin/login**.
 - **Dashboard** — key numbers and the latest inquiries. A red banner means something isn't configured yet.
 - **Vendor Inquiries / Leads** — every business inquiry. Click an inquiry ID to see the buyer, requirement and history. Update the status, add internal notes, assign it to a colleague, and use **Forward Inquiry to Vendor** once it's qualified. **Export CSV** downloads the current filtered list.
 - **Vendors** — add or edit marketplace profiles. Only *Approved* vendors are visible. The "Private contact" box (business email for forwarded inquiries) is never shown publicly. Solutions: one per line, `Name | Description | category-slug`.
+- **Vendor plans** — open an approved vendor → *Plan and profile visits*. Everyone starts on Free. When a vendor asks for Premium you get an email and a badge on Vendors. Agree the price, choose Premium and, if you like, a last day. Their waiting requests then show full details, and those people are emailed. On Free, forwarded inquiries leave out who is asking and the full requirement, so don't add them in your message.
+- **Vendor Meetings** — every meeting request with the topic, preferred times and joining link, and whether the vendor can see who is asking. You get an email for each new request.
 - **Vendor Applications** — submissions from "List Your Company". Approve to create a live profile (then polish it), or reject. Nothing is published automatically.
 - **Categories** — marketplace technology categories and the groups they appear in.
 - **News & Articles** — write in simple formatting (`## Heading`, `**bold**`, `- list`). Save as Draft or Published; a future publish date schedules the article. Only one article can be "Featured".

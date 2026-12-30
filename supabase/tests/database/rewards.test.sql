@@ -46,6 +46,8 @@ insert into vendor_users (user_id, vendor_id, email, full_name)
   select vu2, '00000000-0000-4000-a000-000000000002'::uuid, 'sales@vendor2.test', 'V2' from ids;
 \set v1 '''00000000-0000-4000-a000-000000000001'''
 \set v2 '''00000000-0000-4000-a000-000000000002'''
+-- Arranging meetings needs Premium (see vendor-plans.test.sql).
+insert into vendor_plans (vendor_id, plan) values (:v1, 'premium'), (:v2, 'premium');
 grant select on ids to authenticated, anon, service_role;
 
 -- ---------------------------------------------------------------- off by default

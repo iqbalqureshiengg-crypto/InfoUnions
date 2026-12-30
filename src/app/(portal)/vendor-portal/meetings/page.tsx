@@ -4,7 +4,9 @@ import { ActionForm, SubmitButton, TextAreaField, TextField } from "@/components
 import { cancelVendorMeeting, confirmVendorMeeting, scheduleMeeting } from "@/app/actions/vendor-portal";
 import { isoToIstInput } from "@/lib/admin/helpers";
 import { requireVendorUser } from "@/lib/member-auth";
-import { MEETING_STATUS, meetingStatus } from "@/lib/rewards/config";
+import { companyHint, MEETING_STATUS, meetingStatus } from "@/lib/rewards/config";
+import { Locked } from "@/components/vendor/Locked";
+import { getVendorPlan } from "@/lib/vendor-plan";
 import { createServiceClient } from "@/lib/supabase/service";
 import { formatDate, formatDateTime } from "@/lib/utils";
 
@@ -12,14 +14,25 @@ export const metadata = { title: "Meetings" };
 
 export default async function VendorMeetings() {
   const vendor = await requireVendorUser();
+  const { premium } = await getVendorPlan(vendor.vendorId);
   const { data } = await createServiceClient().from("vendor_meetings")
-    .select("id, reference, topic, agenda, mode, preferred_times, scheduled_at, meeting_details, status, vendor_completed, cancel_reason, resolution_note, created_at, member:members(full_name, designation, company, email, phone)")
+    .select("id, reference, topic, agenda, mode, preferred_times, scheduled_at, meeting_details, status, vendor_completed, cancel_reason, resolution_note, created_at, contact_shared_at, member:members(full_name, designation, company, email, phone, industry, company_size)")
     .eq("vendor_id", vendor.vendorId).order("created_at", { ascending: false }).limit(200);
   return (
     <div className="space-y-6">
-      <PageTitle title="Meetings" description="Set a time for each request. After the meeting, confirm whether it took place. The member confirms separately, and we compare the two answers." />
+      <PageTitle title="Meetings" description={!premium ? "Companies that are interested in meeting you. Premium shows who is asking and lets you arrange the meeting." : "Set a time for each request. After the meeting, confirm whether it took place. The member confirms separately, and we compare the two answers."} />
       {data?.length ? data.map((m) => {
         const st = meetingStatus(m);
+        // Until the details are shared (Premium), only the industry and company size leave the server.
+        if (!m.contact_shared_at) return (
+          <Card key={m.id}>
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div><h2 className="font-bold">{companyHint(m.member)}</h2><p className="mt-1 text-xs text-muted">{m.reference} · requested {formatDate(m.created_at)}</p></div>
+              <Status value={st} label={MEETING_STATUS[st]} />
+            </div>
+            {st === "requested" && <><div className="mt-4"><Locked>They are interested in meeting you. See who it is, and arrange the meeting, with Premium.</Locked></div><CancelMeetingForm action={cancelVendorMeeting.bind(null, m.id)} /></>}
+          </Card>
+        );
         const canAnswer = m.vendor_completed === null && m.scheduled_at && ["awaiting", "confirmed_by_member", "disputed"].includes(st) && !m.resolution_note;
         return (
           <Card key={m.id}>

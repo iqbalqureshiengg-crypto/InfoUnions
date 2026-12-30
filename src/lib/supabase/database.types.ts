@@ -499,14 +499,14 @@ isOneToOne: true
                   ]
                 },"members": {
                   Row: {
-                    "approved_at": string | null,"approved_by": string | null,"city": string | null,"company": string | null,"company_check_sent_at": string | null,"company_confirmed_at": string,"created_at": string,"deleted_at": string | null,"deleted_email_hash": string | null,"deleted_other_hashes": (string)[] | null,"designation": string | null,"email": string,"email_verified_at": string | null,"full_name": string,"id": string,"industry": string | null,"leaderboard_visibility": string,"leadership_role": string | null,"linkedin_url": string | null,"marketing_consent": boolean | null,"marketing_consent_at": string | null,"personal_email": string | null,"phone": string | null,"referral_code": string,"signup_ip_hash": string | null,"status": string,"terms_accepted_at": string,"updated_at": string
+                    "approved_at": string | null,"approved_by": string | null,"city": string | null,"company": string | null,"company_check_sent_at": string | null,"company_confirmed_at": string,"company_size": number | null,"created_at": string,"deleted_at": string | null,"deleted_email_hash": string | null,"deleted_other_hashes": (string)[] | null,"designation": string | null,"email": string,"email_verified_at": string | null,"full_name": string,"id": string,"industry": string | null,"leaderboard_visibility": string,"leadership_role": string | null,"linkedin_url": string | null,"marketing_consent": boolean | null,"marketing_consent_at": string | null,"personal_email": string | null,"phone": string | null,"referral_code": string,"signup_ip_hash": string | null,"status": string,"terms_accepted_at": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"city"?: string | null,"company"?: string | null,"company_check_sent_at"?: string | null,"company_confirmed_at"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_email_hash"?: string | null,"deleted_other_hashes"?: (string)[] | null,"designation"?: string | null,"email": string,"email_verified_at"?: string | null,"full_name": string,"id": string,"industry"?: string | null,"leaderboard_visibility"?: string,"leadership_role"?: string | null,"linkedin_url"?: string | null,"marketing_consent"?: boolean | null,"marketing_consent_at"?: string | null,"personal_email"?: string | null,"phone"?: string | null,"referral_code"?: string,"signup_ip_hash"?: string | null,"status"?: string,"terms_accepted_at"?: string,"updated_at"?: string
+                    "approved_at"?: string | null,"approved_by"?: string | null,"city"?: string | null,"company"?: string | null,"company_check_sent_at"?: string | null,"company_confirmed_at"?: string,"company_size"?: number | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_email_hash"?: string | null,"deleted_other_hashes"?: (string)[] | null,"designation"?: string | null,"email": string,"email_verified_at"?: string | null,"full_name": string,"id": string,"industry"?: string | null,"leaderboard_visibility"?: string,"leadership_role"?: string | null,"linkedin_url"?: string | null,"marketing_consent"?: boolean | null,"marketing_consent_at"?: string | null,"personal_email"?: string | null,"phone"?: string | null,"referral_code"?: string,"signup_ip_hash"?: string | null,"status"?: string,"terms_accepted_at"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "approved_at"?: string | null,"approved_by"?: string | null,"city"?: string | null,"company"?: string | null,"company_check_sent_at"?: string | null,"company_confirmed_at"?: string,"created_at"?: string,"deleted_at"?: string | null,"deleted_email_hash"?: string | null,"deleted_other_hashes"?: (string)[] | null,"designation"?: string | null,"email"?: string,"email_verified_at"?: string | null,"full_name"?: string,"id"?: string,"industry"?: string | null,"leaderboard_visibility"?: string,"leadership_role"?: string | null,"linkedin_url"?: string | null,"marketing_consent"?: boolean | null,"marketing_consent_at"?: string | null,"personal_email"?: string | null,"phone"?: string | null,"referral_code"?: string,"signup_ip_hash"?: string | null,"status"?: string,"terms_accepted_at"?: string,"updated_at"?: string
+                    "approved_at"?: string | null,"approved_by"?: string | null,"city"?: string | null,"company"?: string | null,"company_check_sent_at"?: string | null,"company_confirmed_at"?: string,"company_size"?: number | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_email_hash"?: string | null,"deleted_other_hashes"?: (string)[] | null,"designation"?: string | null,"email"?: string,"email_verified_at"?: string | null,"full_name"?: string,"id"?: string,"industry"?: string | null,"leaderboard_visibility"?: string,"leadership_role"?: string | null,"linkedin_url"?: string | null,"marketing_consent"?: boolean | null,"marketing_consent_at"?: string | null,"personal_email"?: string | null,"phone"?: string | null,"referral_code"?: string,"signup_ip_hash"?: string | null,"status"?: string,"terms_accepted_at"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     
@@ -971,14 +971,14 @@ isOneToOne: false
                   ]
                 },"vendor_inquiries": {
                   Row: {
-                    "admin_notification_sent": boolean,"assigned_to": string | null,"budget": string | null,"buyer_company": string,"buyer_confirmation_sent": boolean,"buyer_designation": string,"buyer_email": string,"buyer_name": string,"buyer_phone": string,"category_id": string | null,"consent_at": string,"consent_given": boolean,"created_at": string,"forwarded_at": string | null,"forwarded_by": string | null,"forwarded_to_email": string | null,"id": string,"reference": string,"requirement": string,"solution_required": string,"status": string,"timeline": string | null,"updated_at": string,"vendor_id": string | null,"vendor_name_snapshot": string
+                    "admin_notification_sent": boolean,"assigned_to": string | null,"budget": string | null,"buyer_company": string,"buyer_confirmation_sent": boolean,"buyer_designation": string,"buyer_email": string,"buyer_name": string,"buyer_phone": string,"category_id": string | null,"consent_at": string,"consent_given": boolean,"contact_shared_at": string | null,"created_at": string,"forwarded_at": string | null,"forwarded_by": string | null,"forwarded_to_email": string | null,"id": string,"reference": string,"requirement": string,"solution_required": string,"status": string,"timeline": string | null,"updated_at": string,"vendor_id": string | null,"vendor_name_snapshot": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "admin_notification_sent"?: boolean,"assigned_to"?: string | null,"budget"?: string | null,"buyer_company": string,"buyer_confirmation_sent"?: boolean,"buyer_designation": string,"buyer_email": string,"buyer_name": string,"buyer_phone": string,"category_id"?: string | null,"consent_at"?: string,"consent_given": boolean,"created_at"?: string,"forwarded_at"?: string | null,"forwarded_by"?: string | null,"forwarded_to_email"?: string | null,"id"?: string,"reference"?: string,"requirement": string,"solution_required": string,"status"?: string,"timeline"?: string | null,"updated_at"?: string,"vendor_id"?: string | null,"vendor_name_snapshot": string
+                    "admin_notification_sent"?: boolean,"assigned_to"?: string | null,"budget"?: string | null,"buyer_company": string,"buyer_confirmation_sent"?: boolean,"buyer_designation": string,"buyer_email": string,"buyer_name": string,"buyer_phone": string,"category_id"?: string | null,"consent_at"?: string,"consent_given": boolean,"contact_shared_at"?: string | null,"created_at"?: string,"forwarded_at"?: string | null,"forwarded_by"?: string | null,"forwarded_to_email"?: string | null,"id"?: string,"reference"?: string,"requirement": string,"solution_required": string,"status"?: string,"timeline"?: string | null,"updated_at"?: string,"vendor_id"?: string | null,"vendor_name_snapshot": string
                   }
                   Update: {
-                    "admin_notification_sent"?: boolean,"assigned_to"?: string | null,"budget"?: string | null,"buyer_company"?: string,"buyer_confirmation_sent"?: boolean,"buyer_designation"?: string,"buyer_email"?: string,"buyer_name"?: string,"buyer_phone"?: string,"category_id"?: string | null,"consent_at"?: string,"consent_given"?: boolean,"created_at"?: string,"forwarded_at"?: string | null,"forwarded_by"?: string | null,"forwarded_to_email"?: string | null,"id"?: string,"reference"?: string,"requirement"?: string,"solution_required"?: string,"status"?: string,"timeline"?: string | null,"updated_at"?: string,"vendor_id"?: string | null,"vendor_name_snapshot"?: string
+                    "admin_notification_sent"?: boolean,"assigned_to"?: string | null,"budget"?: string | null,"buyer_company"?: string,"buyer_confirmation_sent"?: boolean,"buyer_designation"?: string,"buyer_email"?: string,"buyer_name"?: string,"buyer_phone"?: string,"category_id"?: string | null,"consent_at"?: string,"consent_given"?: boolean,"contact_shared_at"?: string | null,"created_at"?: string,"forwarded_at"?: string | null,"forwarded_by"?: string | null,"forwarded_to_email"?: string | null,"id"?: string,"reference"?: string,"requirement"?: string,"solution_required"?: string,"status"?: string,"timeline"?: string | null,"updated_at"?: string,"vendor_id"?: string | null,"vendor_name_snapshot"?: string
                   }
                   Relationships: [
                     {
@@ -1009,14 +1009,14 @@ isOneToOne: false
                   ]
                 },"vendor_meetings": {
                   Row: {
-                    "agenda": string | null,"cancel_reason": string | null,"cancelled_by": string | null,"created_at": string,"id": string,"meeting_details": string | null,"member_completed": boolean | null,"member_id": string,"member_note": string | null,"member_responded_at": string | null,"mode": string,"outcome": string | null,"preferred_times": string | null,"reference": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"scheduled_at": string | null,"status": string,"topic": string,"transaction_id": string | null,"updated_at": string,"vendor_completed": boolean | null,"vendor_id": string,"vendor_note": string | null,"vendor_responded_at": string | null
+                    "agenda": string | null,"cancel_reason": string | null,"cancelled_by": string | null,"contact_shared_at": string | null,"created_at": string,"id": string,"meeting_details": string | null,"member_completed": boolean | null,"member_id": string,"member_note": string | null,"member_responded_at": string | null,"mode": string,"outcome": string | null,"preferred_times": string | null,"reference": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"scheduled_at": string | null,"status": string,"topic": string,"transaction_id": string | null,"updated_at": string,"vendor_completed": boolean | null,"vendor_id": string,"vendor_note": string | null,"vendor_responded_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "agenda"?: string | null,"cancel_reason"?: string | null,"cancelled_by"?: string | null,"created_at"?: string,"id"?: string,"meeting_details"?: string | null,"member_completed"?: boolean | null,"member_id": string,"member_note"?: string | null,"member_responded_at"?: string | null,"mode": string,"outcome"?: string | null,"preferred_times"?: string | null,"reference"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"scheduled_at"?: string | null,"status"?: string,"topic": string,"transaction_id"?: string | null,"updated_at"?: string,"vendor_completed"?: boolean | null,"vendor_id": string,"vendor_note"?: string | null,"vendor_responded_at"?: string | null
+                    "agenda"?: string | null,"cancel_reason"?: string | null,"cancelled_by"?: string | null,"contact_shared_at"?: string | null,"created_at"?: string,"id"?: string,"meeting_details"?: string | null,"member_completed"?: boolean | null,"member_id": string,"member_note"?: string | null,"member_responded_at"?: string | null,"mode": string,"outcome"?: string | null,"preferred_times"?: string | null,"reference"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"scheduled_at"?: string | null,"status"?: string,"topic": string,"transaction_id"?: string | null,"updated_at"?: string,"vendor_completed"?: boolean | null,"vendor_id": string,"vendor_note"?: string | null,"vendor_responded_at"?: string | null
                   }
                   Update: {
-                    "agenda"?: string | null,"cancel_reason"?: string | null,"cancelled_by"?: string | null,"created_at"?: string,"id"?: string,"meeting_details"?: string | null,"member_completed"?: boolean | null,"member_id"?: string,"member_note"?: string | null,"member_responded_at"?: string | null,"mode"?: string,"outcome"?: string | null,"preferred_times"?: string | null,"reference"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"scheduled_at"?: string | null,"status"?: string,"topic"?: string,"transaction_id"?: string | null,"updated_at"?: string,"vendor_completed"?: boolean | null,"vendor_id"?: string,"vendor_note"?: string | null,"vendor_responded_at"?: string | null
+                    "agenda"?: string | null,"cancel_reason"?: string | null,"cancelled_by"?: string | null,"contact_shared_at"?: string | null,"created_at"?: string,"id"?: string,"meeting_details"?: string | null,"member_completed"?: boolean | null,"member_id"?: string,"member_note"?: string | null,"member_responded_at"?: string | null,"mode"?: string,"outcome"?: string | null,"preferred_times"?: string | null,"reference"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"scheduled_at"?: string | null,"status"?: string,"topic"?: string,"transaction_id"?: string | null,"updated_at"?: string,"vendor_completed"?: boolean | null,"vendor_id"?: string,"vendor_note"?: string | null,"vendor_responded_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1039,6 +1039,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"vendor_plans": {
+                  Row: {
+                    "plan": string,"premium_until": string | null,"requested_at": string | null,"requested_by": string | null,"updated_at": string,"updated_by": string | null,"vendor_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "plan"?: string,"premium_until"?: string | null,"requested_at"?: string | null,"requested_by"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vendor_id": string
+                  }
+                  Update: {
+                    "plan"?: string,"premium_until"?: string | null,"requested_at"?: string | null,"requested_by"?: string | null,"updated_at"?: string,"updated_by"?: string | null,"vendor_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vendor_plans_vendor_id_fkey"
+      columns: ["vendor_id"]
+isOneToOne: true
+      referencedRelation: "vendors"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"vendor_private": {
                   Row: {
                     "business_email": string | null,"contact_designation": string | null,"contact_person": string | null,"contact_phone": string | null,"internal_notes": string | null,"updated_at": string,"vendor_id": string
@@ -1055,6 +1075,32 @@ isOneToOne: false
       foreignKeyName: "vendor_private_vendor_id_fkey"
       columns: ["vendor_id"]
 isOneToOne: true
+      referencedRelation: "vendors"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"vendor_profile_views": {
+                  Row: {
+                    "day": string,"member_id": string | null,"vendor_id": string,"visitor": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "day"?: string,"member_id"?: string | null,"vendor_id": string,"visitor": string
+                  }
+                  Update: {
+                    "day"?: string,"member_id"?: string | null,"vendor_id"?: string,"visitor"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "vendor_profile_views_member_id_fkey"
+      columns: ["member_id"]
+isOneToOne: false
+      referencedRelation: "members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "vendor_profile_views_vendor_id_fkey"
+      columns: ["vendor_id"]
+isOneToOne: false
       referencedRelation: "vendors"
       referencedColumns: ["id"]
     }
@@ -1180,6 +1226,7 @@ isOneToOne: false
 "category_id": string | null,
 "consent_at": string,
 "consent_given": boolean,
+"contact_shared_at": string | null,
 "created_at": string,
 "forwarded_at": string | null,
 "forwarded_by": string | null,
@@ -1421,6 +1468,18 @@ isOneToOne: false
 { Args: { "p_category_slug"?: string,"p_limit"?: number,"p_location"?: string,"p_offset"?: number,"p_query"?: string,"p_sort"?: string }; Returns: {
               "total_count": number,"vendor_id": string
             }[]
+                           },
+"vendor_is_premium":
+{ Args: { "p_vendor": string }; Returns: boolean
+                           },
+"vendor_record_view":
+{ Args: { "p_user"?: string,"p_vendor": string,"p_visitor": string }; Returns: undefined
+                           },
+"vendor_set_plan":
+{ Args: { "p_actor": string,"p_plan": string,"p_until": string,"p_vendor": string }; Returns: Json
+                           },
+"vendor_view_stats":
+{ Args: { "p_days"?: number,"p_vendor": string }; Returns: Json
                            }
           }
           Enums: {

@@ -21,9 +21,11 @@ export async function VendorPortalAccess({ vendorId }: { vendorId: string }) {
           ))}
         </ul>
       )}
-      <ActionForm action={inviteVendorUser.bind(null, vendorId)} spamProtection={false} className="grid items-start gap-4 sm:grid-cols-[1fr_1fr_auto]">
+      <ActionForm action={inviteVendorUser.bind(null, vendorId)} spamProtection={false}>
+        <div className="grid items-start gap-4 sm:grid-cols-[1fr_1fr_auto]">
         <TextField name="full_name" label="Name" required /><TextField name="email" type="email" label="Work email" required />
         <div className="sm:pt-7"><SubmitButton variant="dark" pendingLabel="Sending…">Send invitation</SubmitButton></div>
+        </div>
       </ActionForm>
     </Panel>
   );

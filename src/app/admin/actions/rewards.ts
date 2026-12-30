@@ -17,6 +17,7 @@ import { BRAND, type AdminModule } from "@/lib/constants";
 import { AUDIENCE_LEVELS, CAMPAIGN_CATEGORIES, MEETING_STATUS, outcomeText, points, PROFILE_FIELDS, REDEMPTION_STATUS, REWARDS, TIE_BREAKERS } from "@/lib/rewards/config";
 import { decryptBankDetails, type BankDetails } from "@/lib/rewards/crypto";
 import { applyChange } from "@/lib/membership";
+import { getVendorPlan } from "@/lib/vendor-plan";
 import { callRewards, failed, type CreditResult, type RewardsFunction } from "@/lib/rewards/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { email as emailSchema, url as urlSchema } from "@/lib/validation";
@@ -288,9 +289,11 @@ export async function releaseEnquiry(inquiryId: string, _: FormState): Promise<F
     if (!res.ok) return failed(res);
     const sent = await sendEmail({
       to: contacts.map((c) => c.email),
-      ...accountNotice({ subject: `New enquiry ${e.inquiry?.reference}`, heading: "You have a new enquiry", intro: `A member of the ${BRAND.name} community has sent you an enquiry. Open the vendor portal to read it and confirm whether it is genuine.`, cta: { label: "Open vendor portal", href: `${siteUrl}/vendor-portal` } }),
+      ...accountNotice({ subject: `New enquiry ${e.inquiry?.reference}`, heading: "You have a new enquiry", intro: `A member of the ${BRAND.name} community has sent you an enquiry. Open the vendor portal to read it and confirm whether it is genuine.`, cta: { label: "Open vendor portal", href: `${siteUrl}/vendor-portal/enquiries` } }),
     });
-    const told = await tellBuyerDetailsShared(inquiryId);
+    const { premium } = await getVendorPlan(e.vendor_id);
+    if (premium) await db.from("vendor_inquiries").update({ contact_shared_at: new Date().toISOString() }).eq("id", inquiryId).is("contact_shared_at", null);
+    const told = premium ? await tellBuyerDetailsShared(inquiryId) : " This vendor is on the Free plan, so they see the industry, company size and solution needed, not who is asking.";
     revalidatePath("/admin", "layout");
     return ok((sent.ok ? "The vendor can now see this enquiry and has been emailed." : `The vendor can now see this enquiry in the portal. The email to them ${describeEmailResult(sent)}.`) + told);
   });
@@ -652,5 +655,38 @@ export async function setVendorUserActive(vendorId: string, userId: string, acti
     await callRewards("rewards_audit", { p_actor: admin.id, p_actor_type: "staff", p_action: active ? "vendor_user_enabled" : "vendor_user_disabled", p_entity_type: "vendor_users", p_entity_id: userId, p_member: null, p_reason: null, p_details: {} });
     revalidatePath(`/admin/marketplace/vendors/${vendorId}`);
     return ok(active ? "Access restored." : "Access removed.");
+  });
+}
+
+/** Free or Premium. Going Premium opens the details of requests that are still open, and tells each person. */
+export async function setVendorPlan(vendorId: string, _: FormState, fd: FormData): Promise<FormState> {
+  return adminAction("marketplace", async ({ admin }) => {
+    const plan = str(fd, "plan");
+    const until = optStr(fd, "premium_until");
+    if (plan !== "free" && plan !== "premium") return err("Choose a plan.");
+    if (until && !/^\d{4}-\d{2}-\d{2}$/.test(until)) return err(FIX, { premium_until: "Choose a date." });
+    const db = createServiceClient();
+    const { data, error } = await db.rpc("vendor_set_plan", { p_vendor: vendorId, p_plan: plan, p_until: until as string, p_actor: admin.id });
+    if (error) return err(error.message);
+    const opened = data as { meetings: string[]; inquiries: string[] };
+    let untold = 0;
+    for (const id of opened.inquiries) if ((await tellBuyerDetailsShared(id)).includes("couldn't")) untold++;
+    const { data: meetings } = opened.meetings.length ? await db.from("vendor_meetings").select("topic, member:members(email), vendor:vendors(name)").in("id", opened.meetings) : { data: [] };
+    for (const m of meetings ?? []) {
+      const sent = m.member && (await sendEmail({
+        to: m.member.email,
+        ...accountNotice({
+          subject: `${m.vendor?.name} can now arrange your meeting`,
+          heading: `${m.vendor?.name} can now arrange your meeting`,
+          intro: "As you agreed when you asked for the meeting, they can now see your name, designation, company, email and phone number, and will suggest a time. If you've changed your mind, you can cancel it from your account.",
+          rows: [["Topic", m.topic]],
+          cta: { label: "View your meetings", href: `${siteUrl}/account/meetings` },
+        }),
+      }));
+      if (!sent || !sent.ok) untold++;
+    }
+    revalidatePath("/admin", "layout");
+    const n = opened.meetings.length + opened.inquiries.length;
+    return ok(`${plan === "premium" ? "Premium saved." : "This vendor is on the Free plan."}${n ? ` ${n} open ${n === 1 ? "request now shows" : "requests now show"} the full contact details.${untold ? ` ${untold} of the people couldn't be told by email.` : " The people have been told by email."}` : ""}`);
   });
 }

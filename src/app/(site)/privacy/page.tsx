@@ -11,11 +11,12 @@ We collect only what you give us, plus a record of what you do in your member ac
 
 - **Send a business inquiry.** We collect: name, work email, phone, company, designation, your requirement. We use it to review it and, if our team approves it, share it with the solution provider you chose.
 - **Register for an event.** We collect: name, email, phone, company, designation, attendance. We use it to manage your registration and contact you about that event.
-- **Create a member account.** We collect: name, work email, phone, company, designation, and any profile details you add. We use it to run your account and the rewards programme, and prevent misuse.
+- **Create a member account.** We collect: name, work email, phone, company, designation, and any profile details you add, such as your industry and company size. We use it to run your account and the rewards programme, and prevent misuse.
 - **Add a personal email to your account (optional).** We use it to let you sign in, to send password links and account notices, and to ask whether you've changed jobs. We don't send offers to it, and vendors don't receive it.
 - **Ask to join, or change company, without an official email.** We collect: a personal email, your LinkedIn profile link, and your phone, company and designation. Our team opens your LinkedIn profile to confirm who you are and where you work. We don't copy or store anything else from LinkedIn. If you join this way your personal email is your main address, so it is the one we and vendors use in the cases described below.
 - **Earn or redeem points.** We collect: activity in your account; bank or delivery details if you redeem. We use it to verify points and deliver rewards.
 - **Ask for a vendor meeting.** We collect: the details in your profile and what you want to discuss. We use it to pass your request to that vendor.
+- **Look at a solution provider's profile.** We count visits so that providers can see how many people looked. We never tell them who. If you are signed in, we keep which profiles you opened for up to 13 months, so that we can count community members. Otherwise we keep only a code that changes every day.
 - **Apply to list a company or join the community.** We collect: the details in the form. We use it to review your application and contact you about it.
 - **Apply to join our team.** We collect: name, email, phone, city, what you tell us about yourself, and your CV or LinkedIn profile link. We use it to consider you for a job, now or when a suitable role opens, and to contact you about it. Only our administrators can open it.
 - **Subscribe to the newsletter.** We collect: email address. We use it to send you ${BRAND.name} news and event updates.
@@ -37,8 +38,8 @@ We compare phone numbers, LinkedIn links and email addresses between accounts to
 
 We share your details with a vendor only in two cases, and you agree to it on the form each time:
 
-- **You send an inquiry.** Our team reviews it first. If we pass it on, the vendor receives your name, designation, company, email, phone number and requirement, and we email you to say so.
-- **You ask for a meeting.** The vendor sees the same contact details and your topic straight away.
+- **You send an inquiry.** Our team reviews it first. If we pass it on, the vendor learns what you are looking for, your budget and timeline, and, if you are a member, your industry and company size. Vendors on our paid plan also receive your name, designation, company, email, phone number and full requirement, and we email you when that happens.
+- **You ask for a meeting.** The vendor sees your industry and company size. Vendors on our paid plan also see your name, designation, company, email, phone number and what you want to discuss. If a vendor joins the paid plan while your request is open, they see these from then on, and we email you.
 
 Members can see which vendors have their details in their account under [Privacy](/account/privacy). We don't sell personal data, and we never publish buyer contact details.
 

@@ -19,7 +19,7 @@ export const CONSENT = {
   companyCheck: `I agree that the ${BRAND.name} team may look at my LinkedIn profile to confirm my new company. See our ${PRIVACY}.`,
   enquiry: (vendor: string) =>
     `I agree that ${BRAND.name} may store this inquiry and, after review, share my contact details and requirement with ${vendor} so they can respond. See our ${PRIVACY}.`,
-  meeting: "I agree to share my name, designation, company, email and phone number with this vendor so they can arrange the meeting.",
+  meeting: "I agree to share my industry and company size with this vendor and, once they can arrange meetings here, my name, designation, company, email and phone number too.",
   event: `I agree that ${BRAND.name} may store my details to manage this registration and contact me about the event. See our ${PRIVACY}.`,
   vendorListing: `I confirm the information is accurate and I'm authorised to represent this company. I understand the listing will only be published after ${BRAND.name} approves it. See our [Terms](/terms) and ${PRIVACY}.`,
   community: `I agree that ${BRAND.name} may store my details to review this application and contact me. See our ${PRIVACY}.`,

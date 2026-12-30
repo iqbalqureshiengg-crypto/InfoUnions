@@ -11,14 +11,14 @@ import { adminRecipients, sendEmail } from "@/lib/email/send";
 import { accountNotice, adminGenericAlert } from "@/lib/email/templates";
 import { getCurrentMember, isWaiting } from "@/lib/member-auth";
 import { applyChange, changeForToken, requestEmailChange, sendChangeNotice } from "@/lib/membership";
-import { points, REWARDS, type Member } from "@/lib/rewards/config";
+import { companyHint, points, REWARDS, type Member } from "@/lib/rewards/config";
 import { encryptBankDetails, isEncryptionConfigured } from "@/lib/rewards/crypto";
 import { callRewards, failed, type CreditResult } from "@/lib/rewards/server";
 import { rateLimit } from "@/lib/security";
 import { createSessionClient } from "@/lib/supabase/server";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
 import type { Json } from "@/lib/supabase/database.types";
-import { bankDetailsSchema, companyByEmailSchema, companyByReviewSchema, deliverySchema, fieldErrors, formToObject, isWorkEmail, marketingAnswer, meetingRequestSchema, memberProfileSchema, personalEmailSchema } from "@/lib/validation";
+import { bankDetailsSchema, companyByEmailSchema, companyByReviewSchema, companyFactsSchema, deliverySchema, fieldErrors, formToObject, isWorkEmail, marketingAnswer, meetingRequestSchema, memberProfileSchema, personalEmailSchema } from "@/lib/validation";
 import type { FormState } from "@/lib/types";
 
 const VALIDATION: FormState = { status: "error", message: "Please correct the highlighted fields." };
@@ -43,7 +43,7 @@ export async function saveProfile(_: FormState, fd: FormData): Promise<FormState
       full_name: p.fullName, phone: p.phone,
       // Once set, the company changes only under Company & email, where the new employer is checked.
       ...(!(member.company && member.company_confirmed_at) && { company: p.company }), designation: p.designation, leadership_role: p.leadershipRole,
-      industry: p.industry, city: p.city, linkedin_url: p.linkedinUrl, leaderboard_visibility: p.leaderboardVisibility,
+      industry: p.industry, ...(member.company_size !== undefined && { company_size: p.companySize }), city: p.city, linkedin_url: p.linkedinUrl, leaderboard_visibility: p.leaderboardVisibility,
     }).eq("id", member.id);
     if (error) {
       console.error("[profile] save failed", error.message);
@@ -170,24 +170,45 @@ export async function disputeEnquiry(inquiryId: string, _: FormState, fd: FormDa
 
 export async function requestMeeting(_: FormState, fd: FormData): Promise<FormState> {
   return asMember(["meeting", 10, 86400], async (member) => {
-    const parsed = meetingRequestSchema.safeParse(formToObject(fd));
-    if (!parsed.success) return { ...VALIDATION, fieldErrors: fieldErrors(parsed.error) };
+    const form = formToObject(fd);
+    const parsed = meetingRequestSchema.safeParse(form);
+    // Vendors on the Free plan are told these instead of the company's name.
+    const facts = member.company_size === undefined || (member.industry && member.company_size) ? null : companyFactsSchema.safeParse(form);
+    if (!parsed.success || facts?.success === false) return { ...VALIDATION, fieldErrors: { ...(!parsed.success && fieldErrors(parsed.error)), ...(facts?.success === false && fieldErrors(facts.error)) } };
     const m = parsed.data;
+    if (facts?.success) await createServiceClient().from("members").update({ industry: facts.data.industry, company_size: facts.data.companySize }).eq("id", member.id);
+    const hint = companyHint(facts?.success ? { industry: facts.data.industry, company_size: facts.data.companySize } : member);
     const res = await callRewards("rewards_request_meeting", { p_member: member.id, p_vendor: m.vendorId, p_topic: m.topic, p_agenda: m.agenda, p_mode: m.mode, p_preferred: m.preferredTimes });
     if (!res.ok) return failed(res);
     await recordConsent({ purpose: "meeting", email: member.email, notice: CONSENT.meeting, source: "meeting_form", memberId: member.id, reference: String(res.data) });
     const { data: contacts } = await createServiceClient().from("vendor_users").select("email").eq("vendor_id", m.vendorId).eq("is_active", true);
+    const [{ data: request }, { data: vendor }] = await Promise.all([
+      createServiceClient().from("vendor_meetings").select("contact_shared_at").eq("id", String(res.data)).maybeSingle(),
+      createServiceClient().from("vendors").select("name").eq("id", m.vendorId).maybeSingle(),
+    ]);
+    // Providers on the Free plan learn only the industry and size of the company.
+    const shared = Boolean(request?.contact_shared_at);
     const sent = await sendEmail({
       to: (contacts ?? []).map((c) => c.email),
       ...accountNotice({
-        subject: `Meeting request from ${member.company ?? member.full_name}`,
-        heading: "New meeting request",
-        intro: `${member.full_name} would like to meet your team. Open the vendor portal to choose a time.`,
-        rows: [["Name", member.full_name], ["Designation", member.designation], ["Company", member.company], ["Topic", m.topic], ["Preferred times", m.preferredTimes]],
-        cta: { label: "Open vendor portal", href: `${siteUrl}/vendor-portal/meetings` },
+        subject: shared ? `New lead: meeting request from ${member.company ?? member.full_name}` : `New lead: ${hint.replace(/^A/, "a")} wants to meet you`,
+        heading: "You have a new lead",
+        intro: shared ? `${member.full_name} would like to meet your team. Open the vendor portal to choose a time.` : `${hint} is interested in meeting you. Sign in to view the request. Premium shows who is asking and lets you arrange the meeting.`,
+        rows: !shared ? undefined : [["Name", member.full_name], ["Designation", member.designation], ["Company", member.company], ["Topic", m.topic], ["Preferred times", m.preferredTimes]],
+        cta: { label: "View your lead", href: `${siteUrl}/vendor-portal/meetings` },
+      }),
+    });
+    await sendEmail({
+      to: adminRecipients(),
+      ...adminGenericAlert({
+        title: `Meeting request for ${vendor?.name ?? "a vendor"}`,
+        intro: shared ? "The vendor can see who is asking and will suggest a time." : "This vendor is on the Free plan, so they see only the industry and company size and can't arrange the meeting yet.",
+        rows: [["Member", [member.full_name, member.designation].filter(Boolean).join(", ")], ["Company", member.company], ["Vendor sees", shared ? "Full details" : hint], ["Topic", m.topic], ["Preferred times", m.preferredTimes]],
+        adminUrl: `${siteUrl}/admin/meetings`,
       }),
     });
     refresh();
+    if (!shared) return { status: "success", message: "Request saved. For now the vendor sees only your industry and company size. We'll share your contact details once they can arrange meetings here, and tell you by email." };
     return { status: "success", message: `${sent.ok ? "Request sent. The vendor has been emailed and will suggest a time." : "Request saved. The vendor will see it in their portal."} They can now see your name, designation, company, email and phone number.` };
   });
 }

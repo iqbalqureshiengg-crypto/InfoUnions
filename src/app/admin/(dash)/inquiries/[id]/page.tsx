@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Mail, Phone, Building2, Send } from "lucide-react";
 import { AdminHeader, ConfigWarning, Panel, StatusPill } from "@/components/admin/AdminUI";
@@ -7,6 +8,7 @@ import { requireAdminPage } from "@/lib/auth";
 import { createSessionClient } from "@/lib/supabase/server";
 import { isEmailConfigured } from "@/lib/email/send";
 import { INQUIRY_STATUSES, inquiryStatusLabel } from "@/lib/constants";
+import { getVendorPlan } from "@/lib/vendor-plan";
 import { formatDateTime } from "@/lib/utils";
 import { addInquiryNote, assignInquiry, forwardInquiry, updateInquiryStatus } from "@/app/admin/actions/inquiries";
 
@@ -42,6 +44,7 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
     inq.vendor_id ? db.from("vendor_private").select("business_email").eq("vendor_id", inq.vendor_id).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const vendor = inq.vendor as { name: string; slug: string; status: string } | null;
+  const shared = Boolean(inq.contact_shared_at) || (inq.vendor_id ? (await getVendorPlan(inq.vendor_id)).premium : false);
   const category = inq.category as { name: string } | null;
   const emailReady = isEmailConfigured();
   const vendorEmail = priv?.business_email ?? null;
@@ -138,9 +141,10 @@ export default async function InquiryDetail({ params }: { params: Promise<{ id: 
             {!emailReady && <ConfigWarning>Email isn&apos;t configured, so forwarding is disabled. Nothing will be sent.</ConfigWarning>}
             {!vendorEmail && <ConfigWarning>This vendor has no registered business email. Add it on the vendor&apos;s page.</ConfigWarning>}
             <p className="mb-4 text-sm text-muted">
-              Sends the buyer&apos;s requirement and contact details to <strong className="text-ink">{vendorEmail ?? "—"}</strong> and sets the status to “Forwarded to Vendor”.
+              Sends the buyer&apos;s {shared ? "requirement and contact details" : "solution required, budget and timeline"} to <strong className="text-ink">{vendorEmail ?? "—"}</strong> and sets the status to “Forwarded to Vendor”.
               {inq.forwarded_at && " This inquiry has already been forwarded once."}
             </p>
+            {!shared && inq.vendor_id && <p className="mb-4 rounded-lg bg-paper px-4 py-3 text-sm">This vendor is on the Free plan, so the buyer&apos;s name, company, contact details and full requirement are left out. Don&apos;t add them to your message. <Link href={`/admin/marketplace/vendors/${inq.vendor_id}`} className="font-semibold text-brand hover:underline">Change the plan</Link></p>}
             {emailReady && vendorEmail && (
               <ActionForm action={forwardInquiry.bind(null, id)} spamProtection={false} className="space-y-3">
                 <TextAreaField name="note" label="Message to the vendor" rows={3} />

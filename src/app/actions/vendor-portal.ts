@@ -4,8 +4,8 @@
 import { revalidatePath } from "next/cache";
 import { istToIso } from "@/lib/admin/helpers";
 import { siteUrl } from "@/lib/env";
-import { sendEmail } from "@/lib/email/send";
-import { accountNotice } from "@/lib/email/templates";
+import { adminRecipients, sendEmail } from "@/lib/email/send";
+import { accountNotice, adminGenericAlert } from "@/lib/email/templates";
 import { getCurrentVendorUser, type VendorUser } from "@/lib/member-auth";
 import { callRewards, failed } from "@/lib/rewards/server";
 import { rateLimit } from "@/lib/security";
@@ -92,5 +92,18 @@ export async function confirmVendorMeeting(meetingId: string, _: FormState, fd: 
     const res = await callRewards("rewards_confirm_meeting", { p_meeting: uuid(meetingId), p_side: "vendor", p_actor: vendor.userId, p_completed: answer === "yes", p_note: String(fd.get("note") ?? "").slice(0, 1000) });
     if (!res.ok) return failed(res);
     return { status: "success", message: "Thank you, your answer is saved." };
+  });
+}
+
+export async function requestPremium(_: FormState): Promise<FormState> {
+  void _;
+  return asVendor(async (vendor) => {
+    const { error } = await createServiceClient().from("vendor_plans").upsert({ vendor_id: vendor.vendorId, requested_at: new Date().toISOString(), requested_by: `${vendor.fullName} (${vendor.email})` });
+    if (error) {
+      console.error("[vendor-plan] request failed", error.message);
+      return { status: "error", message: "Your request couldn't be saved. Please try again." };
+    }
+    await sendEmail({ to: adminRecipients(), ...adminGenericAlert({ title: `${vendor.vendorName} wants Premium`, intro: "A provider asked for the Premium plan in the vendor portal. Agree the price with them, then switch it on from their page.", rows: [["Vendor", vendor.vendorName], ["Asked by", vendor.fullName], ["Email", vendor.email]], adminUrl: `${siteUrl}/admin/marketplace/vendors/${vendor.vendorId}` }) });
+    return { status: "success", message: "Thank you. Our team will contact you." };
   });
 }
