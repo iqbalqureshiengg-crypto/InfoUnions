@@ -125,28 +125,28 @@ export function adminNewInquiry(d: InquiryEmailData & { adminUrl: string }): Ema
 }
 
 /** 3. Vendor inquiry notification (only after an admin approves forwarding) */
-export function vendorInquiryForward(d: InquiryEmailData & { note?: string | null }): Email {
+export function vendorInquiryForward(d: Omit<InquiryEmailData, "buyerName" | "buyerEmail" | "buyerPhone" | "buyerDesignation" | "buyerCompany" | "requirement"> & { contact: { name: string; designation: string; company: string; email: string; phone: string; requirement: string } | null; hint: string; note?: string | null }): Email {
   const heading = `A qualified business inquiry for ${d.vendorName}`;
-  const intro = `InfoUnize has reviewed the following inquiry from an enterprise buyer interested in your solutions. Please contact the buyer directly using the details below.`;
+  const intro = `InfoUnize has reviewed the following inquiry from an enterprise buyer interested in your solutions. ${d.contact ? "Please contact the buyer directly using the details below." : "Who they are, their contact details and the full requirement are part of our Premium plan. To get them, please contact our team."}`;
   const rows: Row[] = [
     ["InfoUnize reference", d.reference],
-    ["Buyer name", d.buyerName],
-    ["Designation", d.buyerDesignation],
-    ["Company", d.buyerCompany],
-    ["Work email", d.buyerEmail],
-    ["Phone", d.buyerPhone],
+    ["Buyer name", d.contact?.name],
+    ["Designation", d.contact?.designation],
+    ["Company", d.contact?.company ?? d.hint],
+    ["Work email", d.contact?.email],
+    ["Phone", d.contact?.phone],
     ["Solution required", d.solutionRequired],
-    ["Requirement", d.requirement],
+    ["Requirement", d.contact?.requirement],
     ["Estimated budget", d.budget],
     ["Expected timeline", d.timeline],
     ["Message from InfoUnize", d.note ?? null],
   ];
-  const footnote =
+  const footnote = !d.contact ? "Quote the InfoUnize reference when you contact us." :
     "This buyer consented to being contacted about this requirement. Please use these details only to respond to this inquiry and handle them in line with applicable data protection laws. Quote the InfoUnize reference in your reply.";
   return {
     subject: `[InfoUnize] Business inquiry ${d.reference}: ${d.solutionRequired}`,
-    html: layout({ preheader: heading, heading, intro, rows, footnote }),
-    text: plain(heading, intro, rows, footnote),
+    html: layout({ preheader: heading, heading, intro, rows, footnote, cta: d.contact ? undefined : { label: "Contact our team", href: `${siteUrl}/contact` } }),
+    text: plain(heading, intro, rows, d.contact ? footnote : `Contact our team: ${siteUrl}/contact\n\n${footnote}`),
   };
 }
 

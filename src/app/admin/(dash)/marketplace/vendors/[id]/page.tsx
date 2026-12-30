@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { AdminHeader, ConfigWarning } from "@/components/admin/AdminUI";
 import { VendorPortalAccess } from "@/components/admin/VendorPortalAccess";
+import { VendorPlanPanel } from "@/components/admin/VendorPlanPanel";
 import { VendorForm } from "@/components/admin/VendorForm";
 import { requireAdminPage } from "@/lib/auth";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -44,7 +45,7 @@ export default async function EditVendor({ params, searchParams }: { params: Pro
           solutionsText: (sols ?? []).map((s) => [s.name, s.description ?? "", (s.category as { slug: string } | null)?.slug ?? ""].join(" | ").replace(/( \| )+$/, "")).join("\n"),
         }}
       />
-      {v.status === "approved" && !v.is_sample && <VendorPortalAccess vendorId={id} />}
+      {v.status === "approved" && !v.is_sample && <><VendorPlanPanel vendorId={id} /><VendorPortalAccess vendorId={id} /></>}
     </>
   );
 }

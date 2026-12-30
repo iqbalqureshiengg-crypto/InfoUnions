@@ -8,6 +8,8 @@ import { createSessionClient } from "@/lib/supabase/server";
 import { describeEmailResult, isEmailConfigured, sendEmail } from "@/lib/email/send";
 import { vendorInquiryForward } from "@/lib/email/templates";
 import { callRewards, isProgrammeOn } from "@/lib/rewards/server";
+import { getVendorPlan, maskContact } from "@/lib/vendor-plan";
+import { companyHint } from "@/lib/rewards/config";
 import { INQUIRY_STATUSES, inquiryStatusLabel } from "@/lib/constants";
 import type { FormState } from "@/lib/types";
 
@@ -115,19 +117,19 @@ export async function forwardInquiry(inquiryId: string, _: FormState, formData: 
   if (!to) return { status: "error", message: "This vendor has no registered business email. Add one on the vendor's admin page first." };
 
   const actorName = g.admin.fullName || g.admin.email;
+  // Providers on the Free plan get the solution needed, and the industry and size when a member asked.
+  const { premium } = await getVendorPlan(inq.vendor_id);
+  const shared = premium || Boolean(inq.contact_shared_at);
+  const { data: sender } = shared ? { data: null } : await db.from("enquiry_rewards").select("member:members(industry, company_size)").eq("inquiry_id", inquiryId).maybeSingle();
   const result = await sendEmail({
     to,
-    replyTo: inq.buyer_email,
+    ...(shared && { replyTo: inq.buyer_email }),
     ...vendorInquiryForward({
       reference: inq.reference,
       vendorName: inq.vendor_name_snapshot,
-      buyerName: inq.buyer_name,
-      buyerEmail: inq.buyer_email,
-      buyerPhone: inq.buyer_phone,
-      buyerCompany: inq.buyer_company,
-      buyerDesignation: inq.buyer_designation,
-      solutionRequired: inq.solution_required,
-      requirement: inq.requirement,
+      contact: shared ? { name: inq.buyer_name, designation: inq.buyer_designation, company: inq.buyer_company, email: inq.buyer_email, phone: inq.buyer_phone, requirement: inq.requirement } : null,
+      hint: companyHint(sender?.member),
+      solutionRequired: shared ? inq.solution_required : maskContact(inq.solution_required, [inq.buyer_name, inq.buyer_designation, inq.buyer_company]),
       budget: inq.budget,
       timeline: inq.timeline,
       categoryName: (inq.category as { name: string } | null)?.name ?? null,
@@ -151,7 +153,7 @@ export async function forwardInquiry(inquiryId: string, _: FormState, formData: 
   const now = new Date().toISOString();
   await db
     .from("vendor_inquiries")
-    .update({ status: "forwarded", forwarded_at: now, forwarded_by: g.admin.id, forwarded_to_email: to })
+    .update({ status: "forwarded", forwarded_at: now, forwarded_by: g.admin.id, forwarded_to_email: to, ...(shared && !inq.contact_shared_at && { contact_shared_at: now }) })
     .eq("id", inquiryId);
   await db.from("inquiry_events").insert({
     inquiry_id: inquiryId,
@@ -162,7 +164,7 @@ export async function forwardInquiry(inquiryId: string, _: FormState, formData: 
   });
   // If a rewards member sent this, the vendor can now confirm it in the vendor portal.
   if (await isProgrammeOn()) await callRewards("rewards_release_enquiry", { p_inquiry: inquiryId, p_actor: g.admin.id });
-  const told = await tellBuyerDetailsShared(inquiryId);
+  const told = shared ? await tellBuyerDetailsShared(inquiryId) : " This vendor is on the Free plan, so the buyer's details and full requirement were left out.";
   revalidatePath(`/admin/inquiries/${inquiryId}`);
   revalidatePath("/admin/inquiries");
   return { status: "success", message: `Inquiry forwarded to ${inq.vendor_name_snapshot} (${to}). Status set to “Forwarded to Vendor”.${told}` };

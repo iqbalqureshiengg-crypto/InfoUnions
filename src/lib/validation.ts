@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BUDGET_OPTIONS, CONTACT_KINDS, LEADERSHIP_ROLES, TIMELINE_OPTIONS } from "./constants";
-import { INDUSTRIES, MEMBER_ROLES } from "./rewards/config";
+import { COMPANY_SIZES, INDUSTRIES, MEMBER_ROLES } from "./rewards/config";
 import { isWorkEmail } from "./utils";
 
 export { isWorkEmail };
@@ -187,6 +187,10 @@ export const companyByReviewSchema = z.object({
   consent: z.literal("on", { error: "Please agree to continue." }),
 });
 
+const companySize = z.enum(COMPANY_SIZES.map((s) => s.value) as [string, ...string[]], { error: "Choose a size." }).transform(Number);
+/** Asked with the first meeting request when the profile doesn't have them. */
+export const companyFactsSchema = z.object({ industry: z.enum(INDUSTRIES, { error: "Choose an industry." }), companySize });
+
 export const memberProfileSchema = z.object({
   fullName: text("Full name", 2, 120),
   phone: z.union([z.literal(""), phone]).optional().transform((v) => v || null),
@@ -194,6 +198,7 @@ export const memberProfileSchema = z.object({
   designation: optionalText(120),
   leadershipRole: z.union([z.literal(""), z.enum(MEMBER_ROLES)]).optional().transform((v) => v || null),
   industry: z.union([z.literal(""), z.enum(INDUSTRIES)]).optional().transform((v) => v || null),
+  companySize: z.union([z.literal("").transform(() => null), companySize]).optional().transform((v) => v ?? null),
   city: optionalText(80),
   linkedinUrl: linkedin,
   leaderboardVisibility: z.enum(["named", "anonymous", "hidden"], { error: "Choose an option." }),

@@ -5,7 +5,7 @@ import { CONSENT } from "@/lib/consent";
 import { ActionForm, SelectField, SubmitButton, TextAreaField, TextField } from "@/components/forms/FormKit";
 import { cancelMeeting, confirmMeeting, requestMeeting } from "@/app/actions/member";
 import { requireMember } from "@/lib/member-auth";
-import { MEETING_STATUS, meetingStatus, outcomeText, points } from "@/lib/rewards/config";
+import { COMPANY_SIZES, INDUSTRIES, MEETING_STATUS, meetingStatus, outcomeText, points } from "@/lib/rewards/config";
 import { getRewardsConfig } from "@/lib/rewards/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { formatDate, formatDateTime } from "@/lib/utils";
@@ -18,7 +18,7 @@ export default async function Meetings() {
   const [config, { data: meetings }, { data: vendorUsers }] = await Promise.all([
     getRewardsConfig(),
     db.from("vendor_meetings")
-      .select("id, reference, topic, mode, preferred_times, scheduled_at, meeting_details, status, member_completed, cancel_reason, resolution_note, outcome, created_at, vendor:vendors(name), transaction:reward_transactions(points)")
+      .select("id, reference, topic, mode, preferred_times, scheduled_at, meeting_details, status, member_completed, cancel_reason, resolution_note, outcome, created_at, contact_shared_at, vendor:vendors(name), transaction:reward_transactions(points)")
       .eq("member_id", member.id).order("created_at", { ascending: false }).limit(100),
     db.from("vendor_users").select("vendor:vendors(id, name, status)").eq("is_active", true),
   ]);
@@ -43,7 +43,7 @@ export default async function Meetings() {
               <div className="text-right">{canAnswer ? <Status value="awaiting" label={MEETING_STATUS.awaiting} /> : <Status value={st} label={MEETING_STATUS[st]} />}{m.transaction && <p className="mt-1 font-display text-sm font-bold">+{points(m.transaction.points)}</p>}</div>
             </div>
             {st === "scheduled" && m.meeting_details && <p className="mt-3 whitespace-pre-line break-words rounded-lg bg-paper px-4 py-3 text-sm">{m.meeting_details}</p>}
-            {st === "requested" && <p className="mt-3 text-sm text-muted">Waiting for the vendor to suggest a time.</p>}
+            {st === "requested" && <p className="mt-3 text-sm text-muted">{m.contact_shared_at ? "Waiting for the vendor to suggest a time." : "The vendor sees only your industry and company size for now, and can't suggest a time yet. You can cancel and ask another vendor."}</p>}
             {st === "confirmed_by_member" && <p className="mt-3 text-sm text-muted">You&apos;ve confirmed. Waiting for the vendor.</p>}
             {st === "disputed" && !canAnswer && <p className="mt-3 text-sm text-muted">The two answers don&apos;t match, so our team is reviewing this meeting.</p>}
             {st === "cancelled" && (m.resolution_note || m.cancel_reason) && <p className="mt-3 text-sm text-muted">{m.resolution_note || m.cancel_reason}</p>}
@@ -61,6 +61,12 @@ export default async function Meetings() {
               <SelectField name="vendorId" label="Vendor" required options={vendors.map(([value, label]) => ({ value, label }))} />
               <SelectField name="mode" label="Format" required options={[{ value: "virtual", label: "Virtual" }, { value: "in_person", label: "In person" }]} />
             </div>
+            {(member.company_size === null || (member.company_size && !member.industry)) && (
+              <div className="grid gap-5 sm:grid-cols-2">
+                <SelectField name="industry" label="Your company's industry" required defaultValue={member.industry ?? ""} options={INDUSTRIES.map((v) => ({ value: v, label: v }))} />
+                <SelectField name="companySize" label="People in your company" required defaultValue={String(member.company_size ?? "")} options={[...COMPANY_SIZES]} />
+              </div>
+            )}
             <TextField name="topic" label="Topic" required placeholder="e.g. Cloud security assessment" maxLength={160} />
             <TextAreaField name="agenda" label="What you'd like to discuss" required rows={4} />
             <TextField name="preferredTimes" label="Preferred days and times" placeholder="e.g. Weekday afternoons next week" maxLength={300} />

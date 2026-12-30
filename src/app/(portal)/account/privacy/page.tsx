@@ -8,7 +8,8 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Privacy" };
-const enquiry = "id, reference, vendor_name_snapshot, forwarded_at, reward:enquiry_rewards(released_at)" as const;
+// "*" so that this page keeps working until the plans migration has added contact_shared_at.
+const enquiry = "*, reward:enquiry_rewards(released_at)" as const;
 
 export default async function Privacy() {
   const member = await requireMember(true);
@@ -17,11 +18,11 @@ export default async function Privacy() {
     getWallet(member.id),
     // Every address the member has had. Before the job-change migration there is only one.
     (member.company_confirmed_at ? db.rpc("member_inquiries", { p_member: member.id }).select(enquiry) : db.from("vendor_inquiries").select(enquiry).eq("buyer_email", member.email)).order("created_at", { ascending: false }).limit(200),
-    db.from("vendor_meetings").select("id, reference, created_at, vendor:vendors(name)").eq("member_id", member.id).order("created_at", { ascending: false }).limit(200),
+    db.from("vendor_meetings").select("*, vendor:vendors(name)").eq("member_id", member.id).order("created_at", { ascending: false }).limit(200),
   ]);
   const shared = [
-    ...(enquiries ?? []).map((e) => ({ id: e.id, vendor: e.vendor_name_snapshot, why: `Enquiry ${e.reference}`, at: e.forwarded_at ?? e.reward?.released_at ?? null })),
-    ...(meetings ?? []).map((m) => ({ id: m.id, vendor: m.vendor?.name ?? "", why: `Meeting request ${m.reference}`, at: m.created_at as string | null })),
+    ...(enquiries ?? []).map((e) => ({ id: e.id, vendor: e.vendor_name_snapshot, why: `Enquiry ${e.reference}`, at: e.contact_shared_at === undefined ? e.forwarded_at ?? e.reward?.released_at ?? null : e.contact_shared_at })),
+    ...(meetings ?? []).map((m) => ({ id: m.id, vendor: m.vendor?.name ?? "", why: `Meeting request ${m.reference}`, at: m.contact_shared_at === undefined ? m.created_at : m.contact_shared_at })),
   ].filter((s): s is typeof s & { at: string } => Boolean(s.at)).sort((a, b) => b.at.localeCompare(a.at));
 
   return (
@@ -48,7 +49,7 @@ export default async function Privacy() {
             </ul>
             <p className="mt-3 text-xs leading-5 text-muted">They received your name, designation, company, email and phone number, with what you asked them. To have a vendor remove your details, contact them directly.</p>
           </>
-        ) : <Empty>No vendor has your details from us. We share them only when you send an enquiry that our team approves, or ask for a meeting.</Empty>}
+        ) : <Empty>No vendor has your details from us. We share them only when you send an enquiry that our team approves, or ask for a meeting. Some vendors see only your industry and company size.</Empty>}
       </Card>
 
       <Card title="Delete your account" id="delete">

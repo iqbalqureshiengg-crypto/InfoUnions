@@ -33,6 +33,9 @@ CVs are stored privately, and only the administrator role can open applications.
 - Forwarding an inquiry, or releasing it to the vendor portal, emails the buyer once to say which vendor has their details. The result is in the inquiry's history.
 - Members see every vendor that has their details under **My account → Privacy**.
 
+- On the Free plan a vendor gets only the industry and company size, so no such email is sent. The person is emailed when the vendor moves to Premium and their details are opened.
+- Vendors see how many members looked at their profile, never who. We store which profiles a signed-in member opened for up to 13 months, and delete it with the account.
+
 ## Deleting an account
 
 Members do this themselves under **My account → Privacy**, with their password. It can't be undone.
@@ -48,6 +51,7 @@ It is refused while an approved reward is still being paid, and for logins that 
 
 ## For your privacy lawyer
 
+- charging vendors for the contact details of people who asked to meet them, and the meeting consent that covers it
 - the wording in `src/lib/consent.ts` and on `/privacy`
 - how long to keep job applications, the consent history, the activity log (it can contain reasons typed by staff or members) and payee names
 - whether vendors need a written agreement about the details they receive

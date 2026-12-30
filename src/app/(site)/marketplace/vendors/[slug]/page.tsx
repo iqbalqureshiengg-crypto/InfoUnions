@@ -7,6 +7,7 @@ import { VendorLogo } from "@/components/ui/Media";
 import { Badge, SampleBadge } from "@/components/ui/Badge";
 import { NotRated } from "@/components/marketplace/VendorCard";
 import { InquiryDialog } from "@/components/forms/InquiryForm";
+import { CountView } from "@/components/marketplace/CountView";
 import { Markdown } from "@/components/news/Markdown";
 import { getVendorBySlug } from "@/lib/data/marketplace";
 import { websiteHost } from "@/lib/utils";
@@ -43,6 +44,7 @@ export default async function VendorPage({ params }: Props) {
 
   return (
     <>
+      {!vendor.isSample && <CountView vendorId={vendor.id} />}
       <section className="border-b border-line bg-paper">
         <Container className="py-10 sm:py-14">
           <Link href="/marketplace/search" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-ink">
