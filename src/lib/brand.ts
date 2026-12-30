@@ -23,5 +23,5 @@ export const BRAND = {
 /** Shown when a page is shared on LinkedIn or WhatsApp, unless the page or Admin → Settings names another picture. */
 export const SHARE_IMAGE = { url: "/brand/infounize-share.png", width: 1200, height: 630, alt: BRAND.name };
 
-/** Working name for the planned user circles. Change it here to change it everywhere. */
-export const CIRCLES_NAME = "StackTalk";
+/** Working name for the planned user circles. Change it here to change it everywhere; "User Circles" also fits. */
+export const CIRCLES_NAME = "StackSabha";
