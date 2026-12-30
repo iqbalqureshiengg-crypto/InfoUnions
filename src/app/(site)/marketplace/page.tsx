@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight, FileSearch, Handshake, MousePointerClick, ShieldCheck } from "lucide-react";
 import { Container, Eyebrow, Section, SectionHeading } from "@/components/ui/Layout";
 import { MarketplaceSearchBar } from "@/components/marketplace/SearchBar";
+import { CirclesTeaser } from "@/components/marketplace/CirclesTeaser";
 import { VendorCard } from "@/components/marketplace/VendorCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -79,6 +80,8 @@ export default async function MarketplacePage() {
           })}
         </div>
       </Section>
+
+      <CirclesTeaser />
 
       <Section tone="paper">
         <SectionHeading
