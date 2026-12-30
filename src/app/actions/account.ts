@@ -25,7 +25,7 @@ import { looksLikeSpam, rateLimit } from "@/lib/security";
 import { createSessionClient } from "@/lib/supabase/server";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
 import { email as emailSchema, fieldErrors, formToObject, isWorkEmail, accessRequestSchema, memberRegistrationSchema, newPassword } from "@/lib/validation";
-import { BRAND } from "@/lib/constants";
+import { BRAND, isDemoLogin } from "@/lib/constants";
 import type { FormState } from "@/lib/types";
 
 const err = (message: string): FormState => ({ status: "error", message });
@@ -156,7 +156,7 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
     findMemberByEmail(parsed.data).then((data) => ({ data })),
     db.from("vendor_users").select("user_id").eq("email", parsed.data).limit(1).maybeSingle(),
   ]);
-  if (member || vendor) {
+  if (!isDemoLogin(parsed.data) && (member || vendor)) {
     const login = member ? await loginEmail(member.id) : parsed.data;
     const link = login ? await db.auth.admin.generateLink({ type: "recovery", email: login }) : null;
     if (link?.data?.properties) {
@@ -178,6 +178,7 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
 
 /** Where a signed-in person belongs. Creates the member profile when an existing login joins the community. */
 async function openAccount(user: User, wanted: "member" | "vendor"): Promise<"member" | "vendor" | null> {
+  if (wanted === "member" && isDemoLogin(user.email)) return null; // never a member, so never in reports
   const db = createServiceClient();
   const [{ data: member }, { data: vendor }] = await Promise.all([
     db.from("members").select("*").eq("id", user.id).maybeSingle(),

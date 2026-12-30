@@ -82,6 +82,8 @@ scripts/               create-admin, generate-seed
 - `vendor_plans` holds the plan. Nobody can read it except the admin and sales roles. `src/lib/vendor-plan.ts` is the only place that decides what a plan means in the app, and anything unknown counts as Free.
 - `vendor_meetings.contact_shared_at` and `vendor_inquiries.contact_shared_at` say when a person's details went to the vendor. While it is empty the vendor pages and emails get only the industry and company size. The details are removed on the server, never hidden with styling.
 - `vendor_set_plan()` switches the plan and opens requests that are still waiting. `rewards_schedule_meeting()` refuses to arrange a meeting whose details aren't shared.
+- Members offer two or three exact times with a request (`src/lib/meeting-times.ts`), kept in `vendor_meetings.preferred_times`. The vendor confirms one, or sets another if none works.
+- `src/lib/waiting-meetings.ts` sends the email after a week without a date. `src/instrumentation.ts` runs it every six hours, and `rewards_claim_waiting_meetings()` marks each request, so nobody is emailed twice.
 - `/api/vendor-view` counts profile visits in `vendor_profile_views`: one row per visitor per day, with a code that changes daily. No function or page tells a vendor who looked, on any plan.
 
 ## Data model

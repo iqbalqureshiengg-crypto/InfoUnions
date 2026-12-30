@@ -8,6 +8,7 @@ import { requireMember } from "@/lib/member-auth";
 import { COMPANY_SIZES, INDUSTRIES, MEETING_STATUS, meetingStatus, outcomeText, points } from "@/lib/rewards/config";
 import { getRewardsConfig } from "@/lib/rewards/server";
 import { createServiceClient } from "@/lib/supabase/service";
+import { OFFERED_FIELDS, OFFERED_REQUIRED, offeredRange, offeredTimesText } from "@/lib/meeting-times";
 import { formatDate, formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Vendor meetings" };
@@ -23,6 +24,7 @@ export default async function Meetings() {
     db.from("vendor_users").select("vendor:vendors(id, name, status)").eq("is_active", true),
   ]);
   const vendors = [...new Map((vendorUsers ?? []).filter((v) => v.vendor?.status === "approved").map((v) => [v.vendor!.id, v.vendor!.name]))].sort((a, b) => a[1].localeCompare(b[1]));
+  const range = offeredRange();
   const activity = config?.activities.find((a) => a.key === "vendor_meeting");
   return (
     <div className="space-y-6">
@@ -43,7 +45,8 @@ export default async function Meetings() {
               <div className="text-right">{canAnswer ? <Status value="awaiting" label={MEETING_STATUS.awaiting} /> : <Status value={st} label={MEETING_STATUS[st]} />}{m.transaction && <p className="mt-1 font-display text-sm font-bold">+{points(m.transaction.points)}</p>}</div>
             </div>
             {st === "scheduled" && m.meeting_details && <p className="mt-3 whitespace-pre-line break-words rounded-lg bg-paper px-4 py-3 text-sm">{m.meeting_details}</p>}
-            {st === "requested" && <p className="mt-3 text-sm text-muted">{m.contact_shared_at ? "Waiting for the vendor to suggest a time." : "The vendor sees only your industry and company size for now, and can't suggest a time yet. You can cancel and ask another vendor."}</p>}
+            {st === "requested" && <p className="mt-3 text-sm text-muted">{m.contact_shared_at ? "Waiting for the vendor to confirm a time." : "The vendor sees only your industry and company size for now, and can't confirm a time yet. You can cancel and ask another vendor."}</p>}
+            {st === "requested" && m.preferred_times && <p className="mt-2 text-sm"><strong>You offered:</strong> {offeredTimesText(m.preferred_times)}</p>}
             {st === "confirmed_by_member" && <p className="mt-3 text-sm text-muted">You&apos;ve confirmed. Waiting for the vendor.</p>}
             {st === "disputed" && !canAnswer && <p className="mt-3 text-sm text-muted">The two answers don&apos;t match, so our team is reviewing this meeting.</p>}
             {st === "cancelled" && (m.resolution_note || m.cancel_reason) && <p className="mt-3 text-sm text-muted">{m.resolution_note || m.cancel_reason}</p>}
@@ -69,7 +72,13 @@ export default async function Meetings() {
             )}
             <TextField name="topic" label="Topic" required placeholder="e.g. Cloud security assessment" maxLength={160} />
             <TextAreaField name="agenda" label="What you'd like to discuss" required rows={4} />
-            <TextField name="preferredTimes" label="Preferred days and times" placeholder="e.g. Weekday afternoons next week" maxLength={300} />
+            <fieldset>
+              <legend className="font-semibold">When can you meet?</legend>
+              <p className="mt-1 text-sm text-muted">Offer two or three times, in India time (IST), at least 24 hours from now. The vendor confirms one of them.</p>
+              <div className="mt-4 grid gap-5 sm:grid-cols-3">
+                {OFFERED_FIELDS.map((name, i) => <TextField key={name} name={name} type="datetime-local" label={`Option ${i + 1}`} required={i < OFFERED_REQUIRED} {...range} />)}
+              </div>
+            </fieldset>
             <ConsentField text={CONSENT.meeting} />
             <SubmitButton pendingLabel="Sending…">Send request</SubmitButton>
           </ActionForm>

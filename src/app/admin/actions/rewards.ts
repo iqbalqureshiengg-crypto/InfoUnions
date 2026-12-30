@@ -13,14 +13,15 @@ import type { AdminUser } from "@/lib/auth";
 import { siteUrl } from "@/lib/env";
 import { describeEmailResult, isEmailConfigured, sendEmail } from "@/lib/email/send";
 import { accountNotice } from "@/lib/email/templates";
-import { BRAND, type AdminModule } from "@/lib/constants";
+import { BRAND, DEMO_LOGINS, type AdminModule } from "@/lib/constants";
 import { AUDIENCE_LEVELS, CAMPAIGN_CATEGORIES, MEETING_STATUS, outcomeText, points, PROFILE_FIELDS, REDEMPTION_STATUS, REWARDS, TIE_BREAKERS } from "@/lib/rewards/config";
 import { decryptBankDetails, type BankDetails } from "@/lib/rewards/crypto";
 import { applyChange } from "@/lib/membership";
 import { getVendorPlan } from "@/lib/vendor-plan";
 import { callRewards, failed, type CreditResult, type RewardsFunction } from "@/lib/rewards/server";
 import { createServiceClient } from "@/lib/supabase/service";
-import { email as emailSchema, url as urlSchema } from "@/lib/validation";
+import { DEMO_COMPANY } from "@/lib/sample-data";
+import { email as emailSchema, newPassword, url as urlSchema } from "@/lib/validation";
 import type { FormState } from "@/lib/types";
 
 const err = (message: string, fieldErrors?: Record<string, string>): FormState => ({ status: "error", message, fieldErrors });
@@ -678,7 +679,7 @@ export async function setVendorPlan(vendorId: string, _: FormState, fd: FormData
         ...accountNotice({
           subject: `${m.vendor?.name} can now arrange your meeting`,
           heading: `${m.vendor?.name} can now arrange your meeting`,
-          intro: "As you agreed when you asked for the meeting, they can now see your name, designation, company, email and phone number, and will suggest a time. If you've changed your mind, you can cancel it from your account.",
+          intro: "As you agreed when you asked for the meeting, they can now see your name, designation, company, email and phone number, and can choose one of your times. If you've changed your mind, you can cancel it from your account.",
           rows: [["Topic", m.topic]],
           cta: { label: "View your meetings", href: `${siteUrl}/account/meetings` },
         }),
@@ -688,5 +689,49 @@ export async function setVendorPlan(vendorId: string, _: FormState, fd: FormData
     revalidatePath("/admin", "layout");
     const n = opened.meetings.length + opened.inquiries.length;
     return ok(`${plan === "premium" ? "Premium saved." : "This vendor is on the Free plan."}${n ? ` ${n} open ${n === 1 ? "request now shows" : "requests now show"} the full contact details.${untold ? ` ${untold} of the people couldn't be told by email.` : " The people have been told by email."}` : ""}`);
+  });
+}
+
+/**
+ * Creates or updates the two demo logins. Their vendors are samples that are never
+ * approved, so the public can't see them, and the portal shows samplePortal() to them.
+ */
+export async function saveDemoLogins(_: FormState, fd: FormData): Promise<FormState> {
+  return adminAction("marketplace", async ({ admin }) => {
+    const password = newPassword.safeParse(String(fd.get("password") ?? ""));
+    if (!password.success) return err(FIX, { password: password.error.issues[0].message });
+    const db = createServiceClient();
+    for (const d of DEMO_LOGINS) {
+      const { data: vendor, error } = await db.from("vendors").upsert({ slug: d.slug, name: DEMO_COMPANY, status: "pending", is_sample: true, short_description: "Demo of the vendor portal. Not on the marketplace." }, { onConflict: "slug" }).select("id").single();
+      if (error) return err(error.message);
+      const { error: planError } = await db.from("vendor_plans").upsert({ vendor_id: vendor.id, plan: d.plan, premium_until: null, requested_at: null });
+      if (planError) return err(planError.message);
+
+      const made = await db.auth.admin.createUser({ email: d.email, password: password.data, email_confirm: true });
+      let userId = made.data.user?.id;
+      if (!userId) {
+        // It exists already: find it and give it the new password.
+        userId = (await db.auth.admin.generateLink({ type: "recovery", email: d.email })).data.user?.id;
+        if (!userId) return err("The demo login couldn't be created. Please try again.");
+        const { error: passwordError } = await db.auth.admin.updateUserById(userId, { password: password.data });
+        if (passwordError) return err(passwordError.message);
+      }
+      const { error: userError } = await db.from("vendor_users").upsert({ user_id: userId, vendor_id: vendor.id, email: d.email, full_name: "Demo login", is_active: true });
+      if (userError) return err(userError.message);
+    }
+    await callRewards("rewards_audit", { p_actor: admin.id, p_actor_type: "staff", p_action: "demo_logins_on", p_entity_type: "vendor_users", p_entity_id: "demo", p_member: null, p_reason: null, p_details: {} });
+    revalidatePath("/admin/marketplace/vendors");
+    return ok("The demo logins are ready.");
+  });
+}
+
+export async function stopDemoLogins(_: FormState): Promise<FormState> {
+  void _;
+  return adminAction("marketplace", async ({ admin }) => {
+    const { error } = await createServiceClient().from("vendor_users").update({ is_active: false }).in("email", DEMO_LOGINS.map((d) => d.email));
+    if (error) return err(error.message);
+    await callRewards("rewards_audit", { p_actor: admin.id, p_actor_type: "staff", p_action: "demo_logins_off", p_entity_type: "vendor_users", p_entity_id: "demo", p_member: null, p_reason: null, p_details: {} });
+    revalidatePath("/admin/marketplace/vendors");
+    return ok("The demo logins are switched off.");
   });
 }

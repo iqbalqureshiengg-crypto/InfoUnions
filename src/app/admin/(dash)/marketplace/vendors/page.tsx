@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { AdminHeader, FilterBar, StatusPill, Table, Td, filterInput } from "@/components/admin/AdminUI";
+import { DemoLogins } from "@/components/admin/DemoLogins";
 import { SampleBadge } from "@/components/ui/Badge";
 import { requireAdminPage } from "@/lib/auth";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -46,6 +47,7 @@ export default async function VendorsAdmin({ searchParams }: { searchParams: Pro
           </tr>
         ))}
       </Table>
+      <DemoLogins />
     </>
   );
 }

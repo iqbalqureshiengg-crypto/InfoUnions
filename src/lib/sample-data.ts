@@ -562,3 +562,51 @@ export const SAMPLE_VENDORS: Vendor[] = vendorInputs.map((v) => ({
   isSample: true,
   createdAt: v.createdAt,
 }));
+
+// ---------------------------------------------------------------------------
+// Vendor portal demo, for showing the portal to providers in sales meetings.
+// Never saved in the database, so it can't reach reports, emails or the
+// marketplace. Everyone in it is made up.
+// ---------------------------------------------------------------------------
+export const DEMO_COMPANY = "Example Technologies";
+
+const DEMO_VISITORS = [3, 5, 4, 2, 1, 6, 8, 7, 5, 9, 4, 2, 7, 10, 12, 9, 11, 5, 3, 8, 13, 12, 15, 10, 6, 4, 14, 17, 16, 12];
+const person = (name: string, designation: string, company: string, industry: string, company_size: number, n: number) => ({
+  full_name: `${name} (Sample)`, designation, company, industry, company_size, email: `${name.toLowerCase()}@example.com`, phone: `+91 00000 0000${n}`,
+});
+const DEMO_PEOPLE = [
+  person("Aarav", "Chief Information Officer", "Example Bank", "Banking & Financial Services", 5000, 1),
+  person("Meera", "Chief Information Security Officer", "Example Insurance", "Insurance", 1000, 2),
+  person("Kabir", "Head of IT Infrastructure", "Example Motors", "Manufacturing", 10000, 3),
+  person("Diya", "Chief Technology Officer", "Example Hospitals", "Healthcare & Pharma", 500, 4),
+];
+
+/** Dates follow today, so the demo never looks old. On Free the same rules hide the same details as for a real vendor. */
+export function samplePortal(premium: boolean) {
+  const now = Date.now();
+  const at = (days: number) => new Date(now + days * 86400_000).toISOString();
+  const shared = (days: number) => (premium ? at(days) : null);
+  const [bank, insurance, motors, hospital] = DEMO_PEOPLE;
+  const meeting = { agenda: null as string | null, preferred_times: null as string | null, scheduled_at: null as string | null, meeting_details: null as string | null, status: "requested", vendor_completed: null as boolean | null, cancel_reason: null as string | null, resolution_note: null as string | null };
+  const enquiry = (p: (typeof DEMO_PEOPLE)[number], id: string, days: number, status: string, solution: string, requirement: string, budget: string | null, timeline: string | null) => ({
+    inquiry_id: id, status, released_at: at(days) as string | null, rejection_reason: null as string | null, resolution_note: null as string | null,
+    member: { industry: p.industry as string | null, company_size: p.company_size as number | null },
+    inquiry: { reference: `SAMPLE-${id.slice(-2)}`, buyer_name: p.full_name, buyer_designation: p.designation, buyer_company: p.company, buyer_email: p.email, buyer_phone: p.phone, solution_required: solution, requirement, budget, timeline, contact_shared_at: shared(days) },
+  });
+  return {
+    isSample: true as const,
+    stats: {
+      days: DEMO_VISITORS.map((visitors, i) => ({ day: new Date(now + 5.5 * 3600_000 - (DEMO_VISITORS.length - 1 - i) * 86400_000).toISOString().slice(0, 10), visitors })),
+      visitors: DEMO_VISITORS.reduce((a, b) => a + b, 0),
+      members: 14,
+    },
+    meetings: [
+      { ...meeting, id: "sample-meeting-1", reference: "SAMPLE-M1", mode: "virtual", topic: "Cloud security assessment", agenda: "We are moving core applications to the cloud and want to compare approaches.", preferred_times: ([[3, "05:30"], [4, "09:30"], [6, "06:00"]] as const).map(([d, t]) => `${at(d).slice(0, 10)}T${t}:00.000Z`).join(","), created_at: at(-1), contact_shared_at: shared(-1), member: bank },
+      { ...meeting, id: "sample-meeting-2", reference: "SAMPLE-M2", mode: "in_person", topic: "Identity and access management", agenda: "Single sign-on for our plants and dealer network.", created_at: at(-3), contact_shared_at: shared(-3), member: motors, ...(premium && { status: "scheduled", scheduled_at: `${at(4).slice(0, 10)}T05:30:00.000Z`, meeting_details: "Sample address, Mumbai" }) },
+    ],
+    enquiries: [
+      enquiry(insurance, "sample-enquiry-01", -2, "under_review", "Data protection platform", "We need to classify and protect customer data across our policy and claims systems.", "₹25 lakh to ₹50 lakh", "Within 3 months"),
+      enquiry(hospital, "sample-enquiry-02", -9, premium ? "validated" : "under_review", "Endpoint security", "Endpoint protection for hospital workstations and shared devices.", null, "Within 6 months"),
+    ],
+  };
+}

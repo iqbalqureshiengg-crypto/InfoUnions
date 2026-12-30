@@ -35,7 +35,7 @@ export async function requireMember(evenWaiting = false): Promise<Member> {
 }
 export const isWaiting = (m: Member) => m.status === "pending" || m.status === "rejected";
 
-export type VendorUser = { userId: string; vendorId: string; vendorName: string; email: string; fullName: string };
+export type VendorUser = { userId: string; vendorId: string; vendorName: string; email: string; fullName: string; /** A demo login: see samplePortal(). */ isDemo: boolean };
 
 /** The signed-in vendor portal user. Read with the service client because vendors have no direct database access. */
 export const getCurrentVendorUser = cache(async (): Promise<VendorUser | null> => {
@@ -43,11 +43,11 @@ export const getCurrentVendorUser = cache(async (): Promise<VendorUser | null> =
   if (!user || !isServiceRoleConfigured()) return null;
   const { data } = await createServiceClient()
     .from("vendor_users")
-    .select("user_id, vendor_id, email, full_name, is_active, vendor:vendors(name, status)")
+    .select("user_id, vendor_id, email, full_name, is_active, vendor:vendors(name, status, is_sample)")
     .eq("user_id", user.id)
     .maybeSingle();
-  if (!data?.is_active || data.vendor?.status !== "approved") return null;
-  return { userId: data.user_id, vendorId: data.vendor_id, vendorName: data.vendor.name, email: data.email, fullName: data.full_name };
+  if (!data?.is_active || !data.vendor || (data.vendor.status !== "approved" && !data.vendor.is_sample)) return null;
+  return { userId: data.user_id, vendorId: data.vendor_id, vendorName: data.vendor.name, email: data.email, fullName: data.full_name, isDemo: data.vendor.is_sample };
 });
 
 export async function requireVendorUser(): Promise<VendorUser> {

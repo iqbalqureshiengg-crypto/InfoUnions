@@ -220,7 +220,6 @@ export const meetingRequestSchema = z.object({
   topic: text("Topic", 5, 160),
   agenda: text("What you'd like to discuss", 20, 2000),
   mode: z.enum(["in_person", "virtual"], { error: "Choose a format." }),
-  preferredTimes: optionalText(300),
   consent: z.literal("on", { error: "Please agree to continue." }),
 });
 
