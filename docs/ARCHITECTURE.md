@@ -51,7 +51,8 @@ scripts/               create-admin, generate-seed
 - In the InfoPoints part the points of light land on the real `MemberCardVisual`, found by its `data-member-card` attribute. If that card's layout changes, update `card()` in `particles.ts` to match.
 - Events, articles, categories, points and the main text all come from the database. The headline and texts are edited in Admin → Settings.
 - Without 3D support the page shows a still picture. Visitors who ask their device for less motion get a calmer version, and everyone can pause it.
-- three.js is pinned to 0.128. Newer versions calculate light and colour differently, so upgrading means adjusting the look by eye.
+- three.js stays on 0.137, the first version without CVE-2022-0177. Much newer versions (0.152 onwards) calculate light and colour differently, so upgrading further means adjusting the look by eye.
+- `overrides` in package.json moves `postal-mime` (used by `resend` only to read incoming email, which this site does not do) to a patched version. Remove it once `resend` itself asks for 4.2.1 or newer.
 
 ## Security model
 

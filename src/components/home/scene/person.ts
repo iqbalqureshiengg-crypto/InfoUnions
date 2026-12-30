@@ -45,7 +45,7 @@ export function createPerson(buffer: ArrayBuffer, loadTexture: (file: string, co
     geometry.setAttribute("normal", normal(part.normals[0]));
     geometry.morphAttributes.position = [position(part.positions[1]), position(part.positions[2])];
     geometry.morphAttributes.normal = [normal(part.normals[1]), normal(part.normals[2])];
-    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ ...looks[part.name], morphTargets: true, morphNormals: true }));
+    const mesh = new THREE.Mesh(geometry, new THREE.MeshStandardMaterial(looks[part.name]));
     mesh.castShadow = mesh.receiveShadow = true;
     mesh.frustumCulled = false;
     morphed.push(mesh);
