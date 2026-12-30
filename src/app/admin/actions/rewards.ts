@@ -679,7 +679,7 @@ export async function setVendorPlan(vendorId: string, _: FormState, fd: FormData
         ...accountNotice({
           subject: `${m.vendor?.name} can now arrange your meeting`,
           heading: `${m.vendor?.name} can now arrange your meeting`,
-          intro: "As you agreed when you asked for the meeting, they can now see your name, designation, company, email and phone number, and will suggest a time. If you've changed your mind, you can cancel it from your account.",
+          intro: "As you agreed when you asked for the meeting, they can now see your name, designation, company, email and phone number, and can choose one of your times. If you've changed your mind, you can cancel it from your account.",
           rows: [["Topic", m.topic]],
           cta: { label: "View your meetings", href: `${siteUrl}/account/meetings` },
         }),

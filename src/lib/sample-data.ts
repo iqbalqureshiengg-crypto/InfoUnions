@@ -601,7 +601,7 @@ export function samplePortal(premium: boolean) {
       members: 14,
     },
     meetings: [
-      { ...meeting, id: "sample-meeting-1", reference: "SAMPLE-M1", mode: "virtual", topic: "Cloud security assessment", agenda: "We are moving core applications to the cloud and want to compare approaches.", preferred_times: "Weekday afternoons next week", created_at: at(-1), contact_shared_at: shared(-1), member: bank },
+      { ...meeting, id: "sample-meeting-1", reference: "SAMPLE-M1", mode: "virtual", topic: "Cloud security assessment", agenda: "We are moving core applications to the cloud and want to compare approaches.", preferred_times: ([[3, "05:30"], [4, "09:30"], [6, "06:00"]] as const).map(([d, t]) => `${at(d).slice(0, 10)}T${t}:00.000Z`).join(","), created_at: at(-1), contact_shared_at: shared(-1), member: bank },
       { ...meeting, id: "sample-meeting-2", reference: "SAMPLE-M2", mode: "in_person", topic: "Identity and access management", agenda: "Single sign-on for our plants and dealer network.", created_at: at(-3), contact_shared_at: shared(-3), member: motors, ...(premium && { status: "scheduled", scheduled_at: `${at(4).slice(0, 10)}T05:30:00.000Z`, meeting_details: "Sample address, Mumbai" }) },
     ],
     enquiries: [
