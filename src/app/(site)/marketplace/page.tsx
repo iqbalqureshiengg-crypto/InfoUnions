@@ -82,7 +82,7 @@ export default async function MarketplacePage() {
 
       <Section tone="paper">
         <SectionHeading
-          eyebrow="Recently added"
+          eyebrow={recent.length ? "Recently added" : "Now open"}
           title="Technology providers"
           action={<ButtonLink href="/marketplace/search" variant="outline">View all providers</ButtonLink>}
         />
@@ -94,8 +94,8 @@ export default async function MarketplacePage() {
           </div>
         ) : (
           <EmptyState
-            title="Provider profiles are coming soon"
-            description="We're reviewing the first technology providers for the marketplace."
+            title="Be among the first companies listed"
+            description="OEMs and solution providers can apply now. We review every application before a profile goes live."
             action={<ButtonLink href="/marketplace/list-your-company">List your company</ButtonLink>}
           />
         )}

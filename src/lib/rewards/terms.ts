@@ -28,9 +28,7 @@ ${REWARDS.programme} recognises IT and cybersecurity professionals for taking pa
 
 ### Events
 
-| Event for | In person | Virtual |
-| --- | --- | --- |
-${AUDIENCE_LEVELS.map((l) => `| ${l.label} | ${pts(`event_physical_${l.value}`)} | ${pts(`event_virtual_${l.value}`)} |`).join("\n")}
+${AUDIENCE_LEVELS.map((l) => `- **${l.label}:** ${pts(`event_physical_${l.value}`)} in person, ${pts(`event_virtual_${l.value}`)} virtual`).join("\n")}
 
 Points follow verified attendance, not registration. Virtual events have a minimum attendance time, ${s.virtual_min_minutes} minutes unless the event says otherwise. An event may set its own points, shown on the event.
 

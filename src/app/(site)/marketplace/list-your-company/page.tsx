@@ -25,7 +25,7 @@ export default async function ListYourCompanyPage() {
   return (
     <>
       <PageHero
-        eyebrow="For solution providers"
+        eyebrow="For OEMs and solution providers"
         title="Get Your Technology Solutions Discovered."
         description="Apply to list your company on the InfoUnize Marketplace. Our team reviews every application before a profile is published."
       />
