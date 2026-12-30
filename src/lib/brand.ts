@@ -19,3 +19,6 @@ export const BRAND = {
    */
   formerDomain: "infounions.com",
 } as const;
+
+/** Shown when a page is shared on LinkedIn or WhatsApp, unless the page or Admin → Settings names another picture. */
+export const SHARE_IMAGE = { url: "/brand/infounize-share.png", width: 1200, height: 630, alt: BRAND.name };

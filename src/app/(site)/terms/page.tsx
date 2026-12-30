@@ -9,7 +9,7 @@ By using this website you agree to use it lawfully and not to misuse its forms, 
 
 ## Content
 
-Articles and insights are provided for general information and do not constitute professional advice. Content labelled **Sample** is demonstration content only.
+Articles and insights are provided for general information and do not constitute professional advice.
 
 ## Marketplace listings
 

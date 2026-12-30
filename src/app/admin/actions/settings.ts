@@ -26,16 +26,25 @@ export async function saveSettings(section: keyof SiteSettings, _: FormState, fd
 export async function removeSampleContent(_: FormState, fd: FormData): Promise<FormState> {
   return adminAction("settings", async ({ db }) => {
     if (str(fd, "confirm") !== "DELETE SAMPLES") return { status: "error", fieldErrors: { confirm: "Type DELETE SAMPLES to confirm." } };
+    // Deleting an event deletes its registrations too. If somebody registered for a sample event, hide it instead.
+    const { data: samples, error: readError } = await db.from("events").select("id, event_registrations(count)").eq("is_sample", true);
+    if (readError) return { status: "error", message: readError.message };
+    const keep = (samples ?? []).filter((e) => (e.event_registrations[0]?.count ?? 0) > 0).map((e) => e.id);
+    if (keep.length) {
+      const { error } = await db.from("events").update({ status: "draft", registration_open: false, is_featured: false }).in("id", keep);
+      if (error) return { status: "error", message: error.message };
+    }
+    const remove = (samples ?? []).map((e) => e.id).filter((id) => !keep.includes(id));
     const results = await Promise.all([
       db.from("articles").delete().eq("is_sample", true).select("id"),
-      db.from("events").delete().eq("is_sample", true).select("id"),
+      db.from("events").delete().in("id", remove).select("id"),
       db.from("vendors").delete().eq("is_sample", true).select("id"),
     ]);
     const err = results.find((r) => r.error);
     if (err?.error) return { status: "error", message: err.error.message };
     revalidatePublic();
     const [a, e, v] = results.map((r) => r.data?.length ?? 0);
-    return { status: "success", message: `Removed ${a} sample articles, ${e} sample events and ${v} sample vendors.` };
+    return { status: "success", message: `Removed ${a} sample articles, ${e} sample events and ${v} sample vendors.${keep.length ? ` ${keep.length} sample events were hidden, not deleted, because people have registered for them.` : ""}` };
   });
 }
 

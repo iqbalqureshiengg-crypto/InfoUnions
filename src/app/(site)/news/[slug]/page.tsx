@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "@/lib/brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
@@ -39,7 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       description,
       publishedTime: article.publishedAt ?? undefined,
       authors: [article.authorName],
-      ...(article.featuredImageUrl ? { images: [article.featuredImageUrl] } : {}),
+      images: [article.featuredImageUrl || SHARE_IMAGE],
     },
   };
 }

@@ -98,7 +98,7 @@ export const DEFAULT_SETTINGS: SiteSettings = {
     linkedin: "https://www.linkedin.com/company/infounions/",
     x: "",
     youtube: "",
-    instagram: "https://www.instagram.com/infounions/",
+    instagram: "https://www.instagram.com/infounize/",
     facebook: "https://www.facebook.com/people/InfoUnions/61597439942395/",
   },
   seo: {

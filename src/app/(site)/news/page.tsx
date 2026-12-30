@@ -99,8 +99,8 @@ export default async function NewsPage({ searchParams }: Props) {
               </div>
             ) : (
               <EmptyState
-                title="No articles found"
-                description={q || category ? "Try a different search or category." : "New articles will be published soon."}
+                title={q || category ? "No articles found" : "Our first articles are being prepared"}
+                description={q || category ? "Try a different search or category." : "Subscribe to our newsletter and we'll let you know when they're out."}
                 action={(q || category) && <Link href="/news" className={buttonClasses("outline", "sm")}>Clear filters</Link>}
               />
             )}

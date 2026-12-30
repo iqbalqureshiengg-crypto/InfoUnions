@@ -119,9 +119,9 @@ export default async function EventsPage({ searchParams }: Props) {
           </div>
         ) : (
           <EmptyState
-            title={when === "past" ? "No past events found" : "No upcoming events found"}
-            description={filtering ? "Try different filters." : "New events will be announced soon. Subscribe to our newsletter to hear first."}
-            action={filtering && <Link href="/events" className={buttonClasses("outline", "sm")}>Clear filters</Link>}
+            title={when === "past" ? "No past events found" : filtering ? "No upcoming events found" : "Our first events will be announced soon"}
+            description={filtering ? "Try different filters." : "Join the community or subscribe to our newsletter to hear first."}
+            action={filtering ? <Link href="/events" className={buttonClasses("outline", "sm")}>Clear filters</Link> : <Link href="/community#apply" className={buttonClasses("primary", "sm")}>Join the community</Link>}
           />
         )}
         <Pagination page={list.page} totalPages={list.totalPages} basePath="/events" params={{ when: when === "past" ? "past" : undefined, type, city, q }} />

@@ -28,9 +28,7 @@ ${REWARDS.programme} recognises IT and cybersecurity professionals for taking pa
 
 ### Events
 
-| Event for | In person | Virtual |
-| --- | --- | --- |
-${AUDIENCE_LEVELS.map((l) => `| ${l.label} | ${pts(`event_physical_${l.value}`)} | ${pts(`event_virtual_${l.value}`)} |`).join("\n")}
+${AUDIENCE_LEVELS.map((l) => `- **${l.label}:** ${pts(`event_physical_${l.value}`)} in person, ${pts(`event_virtual_${l.value}`)} virtual`).join("\n")}
 
 Points follow verified attendance, not registration. Virtual events have a minimum attendance time, ${s.virtual_min_minutes} minutes unless the event says otherwise. An event may set its own points, shown on the event.
 
@@ -61,7 +59,7 @@ Points are added only after an activity is verified. We don't award points for f
 - Bank details are stored encrypted, seen only by authorised administrators and deleted when a request is closed.
 - Points can't be sold, transferred or combined between members.
 
-**Taxes.** Rewards may be taxable for you or your employer, and we may have to deduct tax or ask for documents. *This section needs professional confirmation before redemptions open.*
+**Taxes.** Rewards may be taxable for you or your employer, and we may have to deduct tax or ask for documents.
 
 ## Expiry
 
@@ -77,7 +75,7 @@ If a vendor rejects an enquiry or a meeting is recorded wrongly, you can ask for
 
 ## Changes and closure
 
-We may change activities, points, limits or rewards, or pause or end the programme. We'll publish changes on this page. *The notice period and what happens to unused points if the programme ends need to be decided before launch.*
+We may change activities, points, limits or rewards, or pause or end the programme. We'll publish changes on this page.
 
 ## Privacy
 

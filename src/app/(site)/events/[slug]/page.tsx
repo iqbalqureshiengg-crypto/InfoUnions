@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SHARE_IMAGE } from "@/lib/brand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { CalendarDays, ChevronLeft, Clock, Mail, MapPin, Monitor, Phone, Users } from "lucide-react";
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: event.summary ?? undefined,
     alternates: { canonical: `/events/${event.slug}` },
     robots: event.isSample ? { index: false } : undefined,
-    openGraph: { title: event.title, description: event.summary ?? undefined, ...(event.bannerUrl ? { images: [event.bannerUrl] } : {}) },
+    openGraph: { title: event.title, description: event.summary ?? undefined, images: [event.bannerUrl || SHARE_IMAGE] },
   };
 }
 

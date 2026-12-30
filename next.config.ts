@@ -29,6 +29,17 @@ const nextConfig: NextConfig = {
   // background every few minutes and immediately after an admin edits content.
   cacheComponents: false,
   poweredByHeader: false,
+  // Page scripts are normally named after their folder, e.g. "(site)/events/[slug]/page.js".
+  // Some networks rewrite the brackets on the way to the server, which then can't find
+  // the file and the page doesn't load. Plain names avoid that.
+  webpack(config, { dev, isServer }) {
+    const original = config.output.filename;
+    if (!dev && !isServer && typeof original === "string") {
+      config.output.filename = ({ chunk }: { chunk?: { name?: string } }) =>
+        chunk?.name ? original.replace("[name]", chunk.name.replace(/[()[\]]/g, "_")) : original;
+    }
+    return config;
+  },
   experimental: {
     serverActions: {
       // Vendor logos and article images are uploaded through Server Actions.

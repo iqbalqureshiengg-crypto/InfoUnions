@@ -67,7 +67,7 @@ export default async function SettingsPage() {
           </Panel>
         ))}
         <Panel title="Remove sample content">
-          <p className="mb-4 text-sm text-muted">Permanently deletes every article, event and vendor marked as <strong>Sample</strong>. Do this before launch. Your own content is not affected.</p>
+          <p className="mb-4 text-sm text-muted">Permanently deletes every article, event and vendor marked as <strong>Sample</strong>. Sample events that somebody has registered for are hidden instead, so the registrations are kept. Your own content is not affected.</p>
           <ActionForm action={removeSampleContent} spamProtection={false} className="flex flex-wrap items-end gap-4">
             <TextField name="confirm" label="Type DELETE SAMPLES to confirm" required />
             <SubmitButton pendingLabel="Removing…">Remove sample content</SubmitButton>

@@ -19,7 +19,8 @@ export type HomeSceneProps = {
   /** Left out until the rewards programme is switched on. */
   points: { wordmark: ReactNode; text: string; card: ReactNode } | null;
   articles: SceneArticle[];
-  join: { eyebrow: string; title: string; text: string };
+  /** href: where technology leaders sign up. */
+  join: { eyebrow: string; title: string; text: string; href: string };
 };
 
 const searchHref = (slug: string) => `/marketplace/search?category=${slug}`;
@@ -92,8 +93,8 @@ export function HomeScene({ hero, categories, events, points, articles, join }: 
           <div data-fade className={styles.fade}>
             <p className={styles.lead}>{hero.text}</p>
             <div className={styles.buttons}>
-              <Link className={styles.button} href="/marketplace">Explore marketplace</Link>
-              <Link className={cn(styles.button, styles.light)} href="/events">See events</Link>
+              <Link className={styles.button} href={join.href}>Join as a member</Link>
+              <Link className={cn(styles.button, styles.light)} href="/marketplace/list-your-company">List your company</Link>
             </div>
           </div>
         </div>
@@ -232,7 +233,7 @@ export function HomeScene({ hero, categories, events, points, articles, join }: 
         <h2>{join.title}</h2>
         <p className={styles.lead}>{join.text}</p>
         <div className={styles.buttons}>
-          <Link className={styles.button} href="/community#apply">Apply to join</Link>
+          <Link className={styles.button} href={join.href}>Join as a member</Link>
           <Link className={cn(styles.button, styles.light)} href="/marketplace/list-your-company">List your company</Link>
         </div>
       </section>
