@@ -5,6 +5,7 @@ import { ButtonLink } from "@/components/ui/Button";
 import { Container, Section, SectionHeading } from "@/components/ui/Layout";
 import { HomeScene, type SceneEvent } from "@/components/home/scene/HomeScene";
 import { JoinTeamSection } from "@/components/careers/JoinTeamSection";
+import { CirclesTeaser } from "@/components/marketplace/CirclesTeaser";
 import { NewsletterForm } from "@/components/forms/NewsletterForm";
 import { getSiteSettings } from "@/lib/data/settings";
 import { getLatestArticles } from "@/lib/data/articles";
@@ -119,6 +120,8 @@ export default async function HomePage() {
           ))}
         </div>
       </Section>
+
+      <CirclesTeaser />
 
       {/* Join the ecosystem */}
       <Section tone="paper">
