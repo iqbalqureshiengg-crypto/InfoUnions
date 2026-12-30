@@ -1,6 +1,7 @@
 import { ArrowRight, EyeOff, MessagesSquare, ShieldCheck } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container, Eyebrow } from "@/components/ui/Layout";
+import { BRAND, CIRCLES_NAME } from "@/lib/brand";
 import { isProgrammeOn } from "@/lib/rewards/server";
 
 const plans = [
@@ -23,9 +24,12 @@ export async function CirclesTeaser() {
       <div className="bg-grid-dark absolute inset-0" aria-hidden />
       <Container className="relative grid items-center gap-12 lg:grid-cols-12">
         <div className="lg:col-span-7">
-          <Eyebrow light>Coming soon: user circles</Eyebrow>
-          <h2 className="mt-4 text-3xl font-bold leading-tight text-white sm:text-5xl"><span className="inline-block">Already use it?</span> <span className="inline-block">Get more from it.</span></h2>
-          <p className="mt-5 max-w-xl text-lg leading-8 text-white/75">
+          <Eyebrow light>Coming soon</Eyebrow>
+          <h2 className="mt-4 text-4xl font-bold leading-tight text-white sm:text-6xl">
+            {CIRCLES_NAME} <span className="inline-block text-xl font-medium tracking-normal text-white/60 sm:text-2xl">by {BRAND.name}</span>
+          </h2>
+          <p className="mt-4 font-display text-xl font-semibold sm:text-2xl">Already use it? Get more from it.</p>
+          <p className="mt-4 max-w-xl text-lg leading-8 text-white/75">
             We&apos;re planning private circles where IT and security leaders who use the same technology can help each other make the most of it.
           </p>
           <ul className="mt-7 space-y-3 text-white/90">
