@@ -2,7 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Montserrat } from "next/font/google";
 import "./globals.css";
 import { googleSiteVerification, siteUrl } from "@/lib/env";
-import { BRAND } from "@/lib/brand";
+import { BRAND, SHARE_IMAGE } from "@/lib/brand";
 import { getSiteSettings } from "@/lib/data/settings";
 import { OrganizationJsonLd } from "@/components/seo/OrganizationJsonLd";
 
@@ -21,12 +21,10 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       type: "website",
       siteName: BRAND.name,
-      title: seo.site_title,
-      description: seo.site_description,
       locale: "en_IN",
-      ...(seo.og_image_url ? { images: [seo.og_image_url] } : {}),
+      images: [seo.og_image_url || SHARE_IMAGE],
     },
-    twitter: { card: "summary_large_image", title: seo.site_title, description: seo.site_description },
+    twitter: { card: "summary_large_image" },
   };
 }
 

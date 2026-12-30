@@ -7,6 +7,9 @@ import { getJobOpenings } from "@/lib/data/careers";
 import { isProgrammeOn } from "@/lib/rewards/server";
 import { gaMeasurementId, isSupabaseConfigured } from "@/lib/env";
 
+// Every page shows the contact details and social links from Admin → Settings, so none may be kept for longer than this.
+export const revalidate = 300;
+
 export default async function SiteLayout({ children }: { children: React.ReactNode }) {
   const [settings, rewards, openings] = await Promise.all([getSiteSettings(), isProgrammeOn(), getJobOpenings()]);
   return (
