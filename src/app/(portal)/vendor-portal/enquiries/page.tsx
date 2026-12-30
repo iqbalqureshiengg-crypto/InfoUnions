@@ -6,23 +6,20 @@ import { companyHint, ENQUIRY_STATUS } from "@/lib/rewards/config";
 import { getRewardsConfig } from "@/lib/rewards/server";
 import { Locked } from "@/components/vendor/Locked";
 import { getVendorPlan, maskContact } from "@/lib/vendor-plan";
-import { createServiceClient } from "@/lib/supabase/service";
+import { getPortalEnquiries } from "@/lib/vendor-portal-data";
 import { formatDate } from "@/lib/utils";
 
 export const metadata = { title: "Enquiries" };
 
 export default async function VendorEnquiries() {
   const vendor = await requireVendorUser();
-  // Only enquiries our team has released: buyers were promised a review before their contact details are shared.
-  const [{ premium }, config, { data }] = await Promise.all([
+  const [{ premium }, config, data] = await Promise.all([
     getVendorPlan(vendor.vendorId),
     getRewardsConfig(),
-    createServiceClient().from("enquiry_rewards")
-      .select("inquiry_id, status, released_at, rejection_reason, resolution_note, member:members(industry, company_size), inquiry:vendor_inquiries(reference, buyer_name, buyer_designation, buyer_company, buyer_email, buyer_phone, solution_required, requirement, budget, timeline, contact_shared_at)")
-      .eq("vendor_id", vendor.vendorId).not("released_at", "is", null).order("released_at", { ascending: false }).limit(200),
+    getPortalEnquiries(vendor),
   ]);
   // Until the details are shared (Premium), they are removed here and never reach the page.
-  const visible = (data ?? []).map(({ inquiry: i, member, ...e }) => {
+  const visible = data.map(({ inquiry: i, member, ...e }) => {
     if (!i || i.contact_shared_at) return { ...e, inquiry: i, hint: "", contact: i && { name: i.buyer_name, designation: i.buyer_designation, email: i.buyer_email, phone: i.buyer_phone } };
     const solution = maskContact(i.solution_required, [i.buyer_name, i.buyer_designation, i.buyer_company]);
     return { ...e, inquiry: { reference: i.reference, solution_required: solution, budget: i.budget, timeline: i.timeline, requirement: "", buyer_company: "" }, hint: companyHint(member), contact: null };

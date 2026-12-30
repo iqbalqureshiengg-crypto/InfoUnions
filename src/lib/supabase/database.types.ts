@@ -1009,14 +1009,14 @@ isOneToOne: false
                   ]
                 },"vendor_meetings": {
                   Row: {
-                    "agenda": string | null,"cancel_reason": string | null,"cancelled_by": string | null,"contact_shared_at": string | null,"created_at": string,"id": string,"meeting_details": string | null,"member_completed": boolean | null,"member_id": string,"member_note": string | null,"member_responded_at": string | null,"mode": string,"outcome": string | null,"preferred_times": string | null,"reference": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"scheduled_at": string | null,"status": string,"topic": string,"transaction_id": string | null,"updated_at": string,"vendor_completed": boolean | null,"vendor_id": string,"vendor_note": string | null,"vendor_responded_at": string | null
+                    "agenda": string | null,"cancel_reason": string | null,"cancelled_by": string | null,"contact_shared_at": string | null,"created_at": string,"id": string,"meeting_details": string | null,"member_completed": boolean | null,"member_id": string,"member_note": string | null,"member_responded_at": string | null,"mode": string,"outcome": string | null,"preferred_times": string | null,"reference": string,"resolution_note": string | null,"resolved_at": string | null,"resolved_by": string | null,"scheduled_at": string | null,"status": string,"topic": string,"transaction_id": string | null,"updated_at": string,"vendor_completed": boolean | null,"vendor_id": string,"vendor_note": string | null,"vendor_responded_at": string | null,"waiting_email_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "agenda"?: string | null,"cancel_reason"?: string | null,"cancelled_by"?: string | null,"contact_shared_at"?: string | null,"created_at"?: string,"id"?: string,"meeting_details"?: string | null,"member_completed"?: boolean | null,"member_id": string,"member_note"?: string | null,"member_responded_at"?: string | null,"mode": string,"outcome"?: string | null,"preferred_times"?: string | null,"reference"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"scheduled_at"?: string | null,"status"?: string,"topic": string,"transaction_id"?: string | null,"updated_at"?: string,"vendor_completed"?: boolean | null,"vendor_id": string,"vendor_note"?: string | null,"vendor_responded_at"?: string | null
+                    "agenda"?: string | null,"cancel_reason"?: string | null,"cancelled_by"?: string | null,"contact_shared_at"?: string | null,"created_at"?: string,"id"?: string,"meeting_details"?: string | null,"member_completed"?: boolean | null,"member_id": string,"member_note"?: string | null,"member_responded_at"?: string | null,"mode": string,"outcome"?: string | null,"preferred_times"?: string | null,"reference"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"scheduled_at"?: string | null,"status"?: string,"topic": string,"transaction_id"?: string | null,"updated_at"?: string,"vendor_completed"?: boolean | null,"vendor_id": string,"vendor_note"?: string | null,"vendor_responded_at"?: string | null,"waiting_email_at"?: string | null
                   }
                   Update: {
-                    "agenda"?: string | null,"cancel_reason"?: string | null,"cancelled_by"?: string | null,"contact_shared_at"?: string | null,"created_at"?: string,"id"?: string,"meeting_details"?: string | null,"member_completed"?: boolean | null,"member_id"?: string,"member_note"?: string | null,"member_responded_at"?: string | null,"mode"?: string,"outcome"?: string | null,"preferred_times"?: string | null,"reference"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"scheduled_at"?: string | null,"status"?: string,"topic"?: string,"transaction_id"?: string | null,"updated_at"?: string,"vendor_completed"?: boolean | null,"vendor_id"?: string,"vendor_note"?: string | null,"vendor_responded_at"?: string | null
+                    "agenda"?: string | null,"cancel_reason"?: string | null,"cancelled_by"?: string | null,"contact_shared_at"?: string | null,"created_at"?: string,"id"?: string,"meeting_details"?: string | null,"member_completed"?: boolean | null,"member_id"?: string,"member_note"?: string | null,"member_responded_at"?: string | null,"mode"?: string,"outcome"?: string | null,"preferred_times"?: string | null,"reference"?: string,"resolution_note"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"scheduled_at"?: string | null,"status"?: string,"topic"?: string,"transaction_id"?: string | null,"updated_at"?: string,"vendor_completed"?: boolean | null,"vendor_id"?: string,"vendor_note"?: string | null,"vendor_responded_at"?: string | null,"waiting_email_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -1332,6 +1332,11 @@ isOneToOne: false
                            },
 "rewards_claim_search":
 { Args: { "p_category": string,"p_member": string,"p_query": string }; Returns: Json
+                           },
+"rewards_claim_waiting_meetings":
+{ Args: { "p_limit"?: number }; Returns: {
+              "category_slug": string,"full_name": string,"id": string,"reference": string,"send_to": string,"suggestions": Json,"topic": string,"vendor": string
+            }[]
                            },
 "rewards_confirm_meeting":
 { Args: { "p_actor": string,"p_completed": boolean,"p_meeting": string,"p_note": string,"p_side": string }; Returns: string

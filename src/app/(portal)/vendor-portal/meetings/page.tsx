@@ -7,7 +7,7 @@ import { requireVendorUser } from "@/lib/member-auth";
 import { companyHint, MEETING_STATUS, meetingStatus } from "@/lib/rewards/config";
 import { Locked } from "@/components/vendor/Locked";
 import { getVendorPlan } from "@/lib/vendor-plan";
-import { createServiceClient } from "@/lib/supabase/service";
+import { getPortalMeetings } from "@/lib/vendor-portal-data";
 import { formatDate, formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Meetings" };
@@ -15,13 +15,11 @@ export const metadata = { title: "Meetings" };
 export default async function VendorMeetings() {
   const vendor = await requireVendorUser();
   const { premium } = await getVendorPlan(vendor.vendorId);
-  const { data } = await createServiceClient().from("vendor_meetings")
-    .select("id, reference, topic, agenda, mode, preferred_times, scheduled_at, meeting_details, status, vendor_completed, cancel_reason, resolution_note, created_at, contact_shared_at, member:members(full_name, designation, company, email, phone, industry, company_size)")
-    .eq("vendor_id", vendor.vendorId).order("created_at", { ascending: false }).limit(200);
+  const data = await getPortalMeetings(vendor);
   return (
     <div className="space-y-6">
       <PageTitle title="Meetings" description={!premium ? "Companies that are interested in meeting you. Premium shows who is asking and lets you arrange the meeting." : "Set a time for each request. After the meeting, confirm whether it took place. The member confirms separately, and we compare the two answers."} />
-      {data?.length ? data.map((m) => {
+      {data.length ? data.map((m) => {
         const st = meetingStatus(m);
         // Until the details are shared (Premium), only the industry and company size leave the server.
         if (!m.contact_shared_at) return (

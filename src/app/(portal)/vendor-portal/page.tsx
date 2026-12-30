@@ -4,19 +4,12 @@ import { Card, Empty, PageTitle, Stat } from "@/components/account/AccountUI";
 import { Locked } from "@/components/vendor/Locked";
 import { VisitorChart } from "@/components/vendor/VisitorChart";
 import { requireVendorUser } from "@/lib/member-auth";
-import { createServiceClient } from "@/lib/supabase/service";
-import { getVendorPlan, getViewStats, STATS_DAYS, withoutNumbers, type ChartDay } from "@/lib/vendor-plan";
+import { getPortalOverview } from "@/lib/vendor-portal-data";
+import { getVendorPlan, STATS_DAYS, withoutNumbers, type ChartDay } from "@/lib/vendor-plan";
 
 export default async function VendorOverview() {
   const vendor = await requireVendorUser();
-  const db = createServiceClient();
-  const since = new Date(new Date().getTime() - STATS_DAYS * 86400_000).toISOString();
-  const [{ premium }, stats, { count: enquiries }, { count: meetings }] = await Promise.all([
-    getVendorPlan(vendor.vendorId),
-    getViewStats(vendor.vendorId),
-    db.from("enquiry_rewards").select("inquiry_id", { count: "exact", head: true }).eq("vendor_id", vendor.vendorId).gte("released_at", since),
-    db.from("vendor_meetings").select("id", { count: "exact", head: true }).eq("vendor_id", vendor.vendorId).gte("created_at", since),
-  ]);
+  const [{ premium }, { stats, enquiries, meetings }] = await Promise.all([getVendorPlan(vendor.vendorId), getPortalOverview(vendor)]);
   const max = Math.max(1, ...(stats?.days.map((d) => d.visitors) ?? []));
   const days: ChartDay[] = !stats ? [] : premium ? stats.days.map((d) => ({ ...d, level: (d.visitors / max) * 100 })) : withoutNumbers(stats.days);
   return (
@@ -25,8 +18,8 @@ export default async function VendorOverview() {
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat icon={Eye} label="Visitors" value={premium ? stats?.visitors ?? 0 : <Lock className="my-1 h-6 w-6 text-muted" role="img" aria-label="Hidden on the Free plan" />} hint={premium ? "Each person counted once a day" : "Exact number in Premium"} />
         <Stat icon={Users} label="CXOs who looked" value={stats?.members ?? 0} hint="Signed-in community members" />
-        <Stat icon={Inbox} label="Enquiries" value={enquiries ?? 0} hint={<Link href="/vendor-portal/enquiries" className="font-semibold text-brand">View</Link>} />
-        <Stat icon={CalendarClock} label="Meeting requests" value={meetings ?? 0} hint={<Link href="/vendor-portal/meetings" className="font-semibold text-brand">View</Link>} />
+        <Stat icon={Inbox} label="Enquiries" value={enquiries} hint={<Link href="/vendor-portal/enquiries" className="font-semibold text-brand">View</Link>} />
+        <Stat icon={CalendarClock} label="Meeting requests" value={meetings} hint={<Link href="/vendor-portal/meetings" className="font-semibold text-brand">View</Link>} />
       </div>
       <Card title="Visitors per day">
         {stats?.visitors ? (

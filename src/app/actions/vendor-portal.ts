@@ -18,6 +18,7 @@ const uuid = (v: unknown) => (typeof v === "string" && /^[0-9a-f-]{36}$/i.test(v
 async function asVendor(fn: (vendor: VendorUser) => Promise<FormState>): Promise<FormState> {
   const vendor = await getCurrentVendorUser();
   if (!vendor) return { status: "error", message: "Please sign in again." };
+  if (vendor.isDemo) return { status: "error", message: "This is a demo, so nothing is saved or sent." };
   if (!(await rateLimit(`vendor-portal:${vendor.userId}`, 120, 3600))) return { status: "error", message: "That's a lot in a short time. Please try again later." };
   const result = await fn(vendor);
   if (result.status === "success") revalidatePath("/vendor-portal", "layout");

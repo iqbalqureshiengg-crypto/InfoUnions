@@ -3,7 +3,7 @@ import { AdminHeader, FilterBar, StatusPill, Table, Td, filterInput } from "@/co
 import { requireAdminPage } from "@/lib/auth";
 import { MEETING_STATUS, meetingStatus } from "@/lib/rewards/config";
 import { createSessionClient } from "@/lib/supabase/server";
-import { firstParam, formatDateTime } from "@/lib/utils";
+import { firstParam, formatDate, formatDateTime } from "@/lib/utils";
 
 export const metadata = { title: "Vendor meetings" };
 const PILL: Record<string, string> = { requested: "new", awaiting: "under_review", disputed: "under_review", scheduled: "in_progress", verified: "approved", cancelled: "cancelled" };
@@ -39,7 +39,7 @@ export default async function MeetingsAdmin({ searchParams }: { searchParams: Pr
               <Td className="text-xs"><Link href={`/admin/marketplace/vendors/${m.vendor?.id}`} className="text-sm font-semibold hover:text-brand">{m.vendor?.name}</Link><br />{m.contact_shared_at ? "Sees the contact details" : <span className="text-brand">Sees only industry and size</span>}</Td>
               <Td className="max-w-72 text-xs"><strong>{m.topic}</strong>{m.agenda && <p className="mt-1 whitespace-pre-wrap break-words text-muted">{m.agenda}</p>}</Td>
               <Td className="max-w-56 text-xs">{m.mode === "virtual" ? "Virtual" : "In person"}<br />{m.scheduled_at ? <><strong>{formatDateTime(m.scheduled_at)}</strong>{m.meeting_details && <p className="mt-1 whitespace-pre-wrap break-words text-muted">{m.meeting_details}</p>}</> : m.preferred_times ? `Prefers: ${m.preferred_times}` : "No preference given"}</Td>
-              <Td><StatusPill status={PILL[st] ?? "read"} label={MEETING_STATUS[st]} />{m.cancel_reason && <p className="mt-1 max-w-40 text-xs text-muted">{m.cancel_reason}</p>}</Td>
+              <Td><StatusPill status={PILL[st] ?? "read"} label={MEETING_STATUS[st]} />{st === "requested" && m.waiting_email_at && <p className="mt-1 max-w-40 text-xs text-muted">Member told on {formatDate(m.waiting_email_at)} that there is no date yet</p>}{m.cancel_reason && <p className="mt-1 max-w-40 text-xs text-muted">{m.cancel_reason}</p>}</Td>
             </tr>
           );
         })}

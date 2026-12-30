@@ -1,4 +1,6 @@
-export { BRAND } from "./brand";
+import { BRAND } from "./brand";
+
+export { BRAND };
 
 export const MAIN_NAV = [
   { label: "Home", href: "/" },
@@ -111,6 +113,14 @@ export const ADMIN_ROLES = [
 ] as const;
 
 export type AdminRole = (typeof ADMIN_ROLES)[number]["value"];
+
+/** Vendor portal logins with made-up data, for sales meetings. No mailbox is needed: nothing is ever sent to them. */
+export const DEMO_LOGINS = [
+  { email: `demo-free@${BRAND.domain}`, slug: "demo-portal-free", plan: "free", label: "Free plan" },
+  { email: `demo-premium@${BRAND.domain}`, slug: "demo-portal-premium", plan: "premium", label: "Premium plan" },
+] as const;
+
+export const isDemoLogin = (email: string | null | undefined) => DEMO_LOGINS.some((d) => d.email === email?.toLowerCase());
 
 /** Which roles can open which admin module. Enforced on the server and in the database. */
 export const ROLE_ACCESS = {
