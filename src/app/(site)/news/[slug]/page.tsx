@@ -6,10 +6,12 @@ import { ChevronLeft } from "lucide-react";
 import { Container } from "@/components/ui/Layout";
 import { CoverImage } from "@/components/ui/Media";
 import { SampleBadge } from "@/components/ui/Badge";
+import { CoverSpin } from "@/components/news/CoverSpin";
 import { ArticleCard } from "@/components/news/ArticleCard";
 import { Markdown } from "@/components/news/Markdown";
 import { ShareButtons } from "@/components/news/ShareButtons";
 import { getArticleBySlug, getRelatedArticles } from "@/lib/data/articles";
+import { articleCover, COVER_FRAMES } from "@/lib/article-covers";
 import { siteUrl } from "@/lib/env";
 import { formatDate } from "@/lib/utils";
 
@@ -51,6 +53,7 @@ export default async function ArticlePage({ params }: Props) {
   if (!article) notFound();
   const related = await getRelatedArticles(article, 3);
   const url = `${siteUrl}/news/${article.slug}`;
+  const cover = articleCover(article.slug);
 
   const jsonLd = {
     "@context": "https://schema.org",
@@ -95,14 +98,17 @@ export default async function ArticlePage({ params }: Props) {
           </Container>
         </header>
         <Container className="max-w-5xl">
-          <CoverImage
-            src={article.featuredImageUrl}
-            alt={article.featuredImageAlt ?? article.title}
-            label={article.category?.name}
-            className="-mt-1 aspect-[21/9] rounded-2xl"
-            priority
-            sizes="(min-width: 1024px) 1024px, 100vw"
-          />
+          <div className="relative -mt-1 touch-pan-y overflow-hidden rounded-2xl">
+            <CoverImage
+              src={article.featuredImageUrl}
+              alt={article.featuredImageAlt ?? article.title}
+              label={article.category?.name}
+              className="aspect-[16/9] sm:aspect-[21/9]"
+              priority
+              sizes="(min-width: 1280px) 1216px, 100vw"
+            />
+            {cover && article.featuredImageUrl === cover.url && <CoverSpin folder={cover.frames} frames={COVER_FRAMES} />}
+          </div>
         </Container>
         <Container className="max-w-3xl py-12">
           <Markdown>{article.content}</Markdown>
