@@ -61,7 +61,7 @@ export default async function ArticlePage({ params }: Props) {
     author: { "@type": "Person", name: article.authorName },
     publisher: { "@type": "Organization", name: "InfoUnize" },
     mainEntityOfPage: url,
-    ...(article.featuredImageUrl ? { image: [article.featuredImageUrl] } : {}),
+    ...(article.featuredImageUrl ? { image: [new URL(article.featuredImageUrl, siteUrl).href] } : {}),
   };
 
   return (

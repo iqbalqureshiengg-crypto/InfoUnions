@@ -71,7 +71,7 @@ export default async function NewsPage({ searchParams }: Props) {
         {featured && (
           <article className="group mb-14 grid overflow-hidden rounded-2xl border border-line bg-white shadow-card lg:grid-cols-2">
             <Link href={`/news/${featured.slug}`} tabIndex={-1} aria-hidden>
-              <CoverImage src={featured.featuredImageUrl} alt={featured.featuredImageAlt ?? featured.title} label="Featured" className="aspect-[16/10] h-full" priority sizes="(min-width:1024px) 50vw, 100vw" />
+              <CoverImage src={featured.featuredImageUrl} alt={featured.featuredImageAlt ?? featured.title} label="Featured" className="aspect-[16/10] h-full w-full lg:aspect-auto" priority sizes="(min-width:1024px) 50vw, 100vw" />
             </Link>
             <div className="flex flex-col justify-center p-8 sm:p-12">
               <div className="flex items-center gap-2">

@@ -1,6 +1,7 @@
 import "server-only";
 import { readFailed } from "./read-error";
 import { cache } from "react";
+import { articleCover } from "@/lib/article-covers";
 import { isSupabaseConfigured } from "@/lib/env";
 import { createPublicClient } from "@/lib/supabase/public";
 import { DEFAULT_ARTICLE_CATEGORIES } from "@/lib/reference-data";
@@ -31,14 +32,15 @@ type ArticleRow = {
 };
 
 function mapArticle(row: ArticleRow): Article {
+  const cover = row.featured_image_url ? null : articleCover(row.slug);
   return {
     id: row.id,
     title: row.title,
     slug: row.slug,
     excerpt: row.excerpt,
     content: row.content,
-    featuredImageUrl: row.featured_image_url,
-    featuredImageAlt: row.featured_image_alt,
+    featuredImageUrl: row.featured_image_url ?? cover?.url ?? null,
+    featuredImageAlt: row.featured_image_alt ?? cover?.alt ?? null,
     category: row.category,
     authorName: row.author_name,
     publishedAt: row.published_at,
