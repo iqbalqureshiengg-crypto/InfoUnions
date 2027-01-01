@@ -19,8 +19,8 @@ export function SignInForm({ area, next }: { area: "member" | "vendor"; next?: s
   );
 }
 
-type RegisterProps = { referralCode?: string; programme: string; next?: string; /** Set for people who can't share an official address. */ access?: boolean; /** Whether the account can hold a second address. */ personalEmail?: boolean };
-export function RegisterForm({ referralCode, programme, next, access, personalEmail }: RegisterProps) {
+type RegisterProps = { referralCode?: string; programme: string; next?: string; /** Set for people who can't share an official address. */ access?: boolean; /** Whether the account can hold a second address. */ personalEmail?: boolean; /** Where people without an official address go. */ noWorkEmailHref?: string };
+export function RegisterForm({ referralCode, programme, next, access, personalEmail, noWorkEmailHref }: RegisterProps) {
   return (
     <ActionForm
       action={registerMember.bind(null, access ? "access" : "work")}
@@ -35,7 +35,13 @@ export function RegisterForm({ referralCode, programme, next, access, personalEm
       <TextField name="fullName" label="Full name" required autoComplete="name" />
       {access
         ? <TextField name="email" type="email" label="Personal email" required autoComplete="email" hint="You'll sign in with this address." />
-        : <TextField name="email" type="email" label="Official work email" required autoComplete="email" hint="Use the address you register for events with." />}
+        : (
+          <div>
+            <TextField name="email" type="email" label="Official work email" required autoComplete="email" hint="Use the address you register for events with." />
+            {/* Outside the field, because an error takes the place of its hint and that is when this is needed. */}
+            {noWorkEmailHref && <p className="mt-1.5 text-sm text-muted">Don&apos;t have a work email? <Link href={noWorkEmailHref} className="font-semibold text-brand hover:underline">Use your personal email instead</Link></p>}
+          </div>
+        )}
       {personalEmail && !access && (
         <TextField name="personalEmail" type="email" label="Personal email" autoComplete="off" hint={<>Keeps your account and points when you change jobs. <ConsentText linkClassName="underline">{CONSENT.personalEmail}</ConsentText></>} />
       )}

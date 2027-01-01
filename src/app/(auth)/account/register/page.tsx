@@ -24,10 +24,7 @@ export default async function Register({ searchParams }: { searchParams: Promise
       <h1 className="text-xl font-bold">Create your account</h1>
       <p className="mb-6 mt-1 text-sm text-muted">Already a member? <Link href={next ? `/account/login?next=${encodeURIComponent(next)}` : "/account/login"} className="font-semibold text-brand">Sign in</Link></p>
       {!config?.settings.programme_enabled && <div className="mb-6"><Notice>{REWARDS.programme} hasn&apos;t launched yet, so no points are being earned at the moment.</Notice></div>}
-      <RegisterForm personalEmail={ready} next={next || undefined} programme={REWARDS.programme} referralCode={ref && /^[a-z0-9]{4,12}$/i.test(ref) ? ref.toUpperCase() : undefined} />
-      {ready && config?.settings.require_work_email && (
-        <p className="mt-6 border-t border-line pt-5 text-sm text-muted">Can&apos;t share your official email? <Link href={`/account/request-access${carry && `?${carry}`}`} className="font-semibold text-brand">Request access</Link> with your LinkedIn profile instead.</p>
-      )}
+      <RegisterForm personalEmail={ready} noWorkEmailHref={ready && config?.settings.require_work_email ? `/account/request-access${carry && `?${carry}`}` : undefined} next={next || undefined} programme={REWARDS.programme} referralCode={ref && /^[a-z0-9]{4,12}$/i.test(ref) ? ref.toUpperCase() : undefined} />
     </>
   );
 }
