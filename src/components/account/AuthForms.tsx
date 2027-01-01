@@ -17,6 +17,7 @@ export function SignInForm({ area, next }: { area: "member" | "vendor"; next?: s
       <TextField name="password" type="password" label="Password" required autoComplete="current-password" />
       <SubmitButton pendingLabel="Signing in…" className="w-full">Sign in</SubmitButton>
       <p className="text-center text-sm"><Link href="/account/forgot-password" className="font-medium text-muted hover:text-brand">Forgot password?</Link></p>
+      {area === "member" && <p className="text-center text-sm text-muted">Joined but didn&apos;t get our email? <Link href="/account/forgot-password" className="font-semibold text-brand hover:underline">Send me a new link</Link></p>}
     </ActionForm>
   );
 }
@@ -28,7 +29,7 @@ export function RegisterForm({ referralCode, programme, next, access, personalEm
       action={registerMember.bind(null, access ? "access" : "work")}
       className="space-y-5"
       success={(state) => (
-        <SuccessPanel title="Check your inbox">
+        <SuccessPanel title="Check your inbox" action={<SendAgain email={String(state.data?.email ?? "")} personalHref={noWorkEmailHref} />}>
           <p>We&apos;ve sent an email to <strong className="text-ink">{String(state.data?.email ?? "")}</strong>. Open the link in it to confirm your address and choose a password.{access && " Our team looks at your request after that, and emails you."}</p>
         </SuccessPanel>
       )}
@@ -62,6 +63,20 @@ export function RegisterForm({ referralCode, programme, next, access, personalEm
       <ConsentField text={(access ? CONSENT.access : CONSENT.account)(programme)} />
       <SubmitButton pendingLabel="Sending…" className="w-full">{access ? "Request access" : "Create account"}</SubmitButton>
     </ActionForm>
+  );
+}
+
+/** Shown after signing up, because office mail filters sometimes hold the email back. */
+function SendAgain({ email, personalHref }: { email: string; personalHref?: string }) {
+  return (
+    <div className="border-t border-line pt-5 text-sm leading-6 text-ink-soft">
+      <p className="mb-4">Nothing after a few minutes? Check your spam folder.{personalHref && " Some office mail systems block new senders, so you can also join with your personal email."}</p>
+      <ActionForm action={requestPasswordReset}>
+        <input type="hidden" name="email" value={email} />
+        <SubmitButton pendingLabel="Sending…" variant="dark">Send the email again</SubmitButton>
+      </ActionForm>
+      {personalHref && <p className="mt-4"><Link href={personalHref} className="font-semibold text-brand hover:underline">Use my personal email instead</Link></p>}
+    </div>
   );
 }
 

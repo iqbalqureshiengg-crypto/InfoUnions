@@ -164,20 +164,23 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
     const login = member ? await loginEmail(member.id) : parsed.data;
     const link = login ? await db.auth.admin.generateLink({ type: "recovery", email: login }) : null;
     if (link?.data?.properties) {
-      await sendEmail({
+      // Someone who never opened the first email is still joining, so "reset" would make no sense to them.
+      const joining = member && !member.email_verified_at;
+      const sent = await sendEmail({
         // Never to an office inbox when there is a personal address: a former employer could open it.
         to: member ? securityAddress(member) : parsed.data,
         ...accountNotice({
-          subject: `Reset your ${BRAND.name} password`,
-          heading: "Choose a new password",
-          intro: "Use the button below to choose a new password for your account.",
-          cta: { label: "Choose a new password", href: linkTo("recovery", link.data.properties.hashed_token) },
+          subject: joining ? `Confirm your ${BRAND.name} account` : `Reset your ${BRAND.name} password`,
+          heading: joining ? "Confirm your email address" : "Choose a new password",
+          intro: joining ? "Here is your new link. Use the button below to confirm this is your email address and choose a password." : "Use the button below to choose a new password for your account.",
+          cta: { label: joining ? "Confirm and choose a password" : "Choose a new password", href: linkTo("recovery", link.data.properties.hashed_token) },
           footnote: "This link can be used once and expires soon. If you didn't ask for it, you can ignore this email and your password stays the same.",
         }),
       });
+      if (!sent.ok) return err("We couldn't send the email. Please try again in a few minutes.");
     }
   }
-  return { status: "success", message: "If that address has an account, a link to choose a new password is on its way. If you added a personal email address, the link goes there." };
+  return { status: "success", message: "If that address has an account, a link to choose a password is on its way. If you added a personal email address, the link goes there. If nothing arrives in a few minutes, check your spam folder." };
 }
 
 /** Where a signed-in person belongs. Creates the member profile when an existing login joins the community. */
@@ -256,7 +259,7 @@ export async function signInAccount(area: "member" | "vendor", _: FormState, for
   const owner = area === "member" ? await findMemberByEmail(email.data) : null;
   const login = owner && owner.email !== email.data ? await loginEmail(owner.id) : email.data;
   const { data, error } = await supabase.auth.signInWithPassword({ email: login ?? email.data, password });
-  if (error || !data.user) return err("Incorrect email or password. New here? Confirm your email first using the link we sent you.");
+  if (error || !data.user) return err("Incorrect email or password. If you haven't joined yet, create a free account first. If you joined but never chose a password, use “Send me a new link” below.");
   if (!(await openAccount(data.user, area))) {
     await supabase.auth.signOut();
     return err(area === "vendor" ? "This login doesn't have access to the vendor portal." : `This login can't open ${REWARDS.programme} right now.`);
