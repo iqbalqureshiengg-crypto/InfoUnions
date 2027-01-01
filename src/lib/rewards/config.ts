@@ -71,6 +71,12 @@ export const COMPANY_SIZES = [
   { value: "1000", label: "1,000 to 4,999" }, { value: "5000", label: "5,000 to 9,999" }, { value: "10000", label: "10,000 or more" },
 ] as const;
 
+/** Optional. An empty answer means "Prefer not to say". */
+export const GENDERS = [{ value: "female", label: "Female" }, { value: "male", label: "Male" }, { value: "other", label: "Other" }] as const;
+export type Gender = (typeof GENDERS)[number]["value"];
+export const isGender = (v: unknown): v is Gender => GENDERS.some((g) => g.value === v);
+export const genderLabel = (v: string | null | undefined) => GENDERS.find((g) => g.value === v)?.label ?? "";
+
 /** What a vendor on the Free plan learns about who is asking, e.g. "An Insurance company with 5,000+ users". */
 export function companyHint(m: { industry?: string | null; company_size?: number | null } | null | undefined) {
   const industry = m?.industry && m.industry !== "Other" ? `${m.industry} ` : "";

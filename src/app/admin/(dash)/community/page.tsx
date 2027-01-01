@@ -16,7 +16,7 @@ export default async function CommunityAdmin({ searchParams }: { searchParams: P
   const { data } = await q;
   return (
     <>
-      <AdminHeader title="Community applications" description="Review technology leaders who want to join the InfoUnize community." />
+      <AdminHeader title="Community applications" description="Sent through the old community form. New people now create a member account and appear under Members. Approving here only records your decision: it sends no email and creates no login." />
       <div className="mb-5 inline-flex flex-wrap rounded-lg border border-line bg-white p-1">
         {["all", "new", "reviewing", "approved", "declined"].map((s) => (
           <Link key={s} href={`/admin/community?status=${s}`} className={cn("rounded-md px-4 py-1.5 text-sm font-semibold capitalize", status === s ? "bg-ink text-white" : "text-stone")}>{s}</Link>

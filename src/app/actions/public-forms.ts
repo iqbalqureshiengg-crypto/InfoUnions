@@ -16,7 +16,6 @@ import { siteUrl } from "@/lib/env";
 import { looksLikeSpam, rateLimit } from "@/lib/security";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
 import {
-  communityApplicationSchema,
   contactSchema,
   eventRegistrationSchema,
   fieldErrors,
@@ -352,47 +351,6 @@ function matchesImageSignature(b: Uint8Array, ext: string) {
   if (ext === "jpg") return b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
   if (ext === "webp") return b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45;
   return false;
-}
-
-// ---------------------------------------------------------------------------
-// Community membership interest
-// ---------------------------------------------------------------------------
-export async function submitCommunityApplication(_: FormState, formData: FormData): Promise<FormState> {
-  const blocked = await guard(formData, "community", 3, 60 * 60 * 24);
-  if (blocked) return blocked;
-
-  const parsed = communityApplicationSchema.safeParse(formToObject(formData, ["interests"]));
-  if (!parsed.success) return { ...VALIDATION, fieldErrors: fieldErrors(parsed.error) };
-  const input = parsed.data;
-
-  const db = createServiceClient();
-  const { error } = await db.from("community_applications").insert({
-    full_name: input.fullName,
-    email: input.email,
-    phone: input.phone,
-    company: input.company,
-    designation: input.designation,
-    leadership_role: input.leadershipRole,
-    linkedin_url: input.linkedinUrl,
-    city: input.city,
-    interests: input.interests,
-    message: input.message,
-  });
-  if (error) {
-    console.error("[community] insert failed", error.message);
-    return SERVER_ERROR;
-  }
-  await recordConsent({ purpose: "community", email: input.email, notice: CONSENT.community, source: "community_form" });
-  await sendEmail({
-    to: adminRecipients(),
-    ...adminGenericAlert({
-      title: `New community application: ${input.fullName}`,
-      intro: "A technology leader has applied to join the InfoUnize community.",
-      rows: [["Name", input.fullName], ["Role", input.leadershipRole], ["Designation", input.designation], ["Organisation", input.company]],
-      adminUrl: `${siteUrl}/admin/community`,
-    }),
-  });
-  return { status: "success", message: "Application received." };
 }
 
 // ---------------------------------------------------------------------------

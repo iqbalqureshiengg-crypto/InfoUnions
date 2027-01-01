@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Award, Lightbulb, MessagesSquare, Mic, Network, Trophy, Users } from "lucide-react";
 import { Container, PageHero, Section, SectionHeading } from "@/components/ui/Layout";
-import { CommunityApplicationForm } from "@/components/forms/CommunityApplicationForm";
 import { EventCard } from "@/components/events/EventCard";
 import { ButtonLink } from "@/components/ui/Button";
 import { getUpcomingEvents } from "@/lib/data/events";
@@ -23,6 +23,12 @@ const highlights = [
   { icon: Lightbulb, title: "Knowledge Sharing", body: "Share lessons learned and learn from leaders who have done it." },
   { icon: Award, title: "Leadership Recognition", body: "Opportunities to speak, contribute and be recognised by peers." },
   { icon: Trophy, title: "Industry Awards", body: "Celebrating leaders and teams delivering real technology outcomes." },
+];
+
+const steps = [
+  { title: "Fill in one short form", body: "Your name, official email, phone, company, designation and city." },
+  { title: "Confirm your email", body: "Open the link we send you and choose a password. If it isn't in your inbox, please check spam." },
+  { title: "You're a member", body: "Sign in to complete your profile, register for events and connect with solution providers." },
 ];
 
 export default async function CommunityPage() {
@@ -64,24 +70,26 @@ export default async function CommunityPage() {
       )}
 
       <section id="apply" className="scroll-mt-24 py-16 sm:py-24">
-        <Container className="grid gap-12 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+        <Container className="grid items-center gap-12 lg:grid-cols-12">
+          <div className="lg:col-span-6">
             <SectionHeading
               eyebrow="Membership"
-              title="Apply to join the community"
-              description="Membership is by application and reviewed by the InfoUnize team to keep the community focused on senior technology leaders."
+              title="Join the community"
+              description="One member account is all you need. Create it with your official email and you're in."
             />
-            <ul className="space-y-3 text-sm text-ink-soft">
-              <li>• Applications are reviewed personally.</li>
-              <li>• There is no fee to apply.</li>
-              <li>• We&apos;ll contact you by email about next steps.</li>
-            </ul>
-          </div>
-          <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-line bg-white p-6 shadow-card sm:p-10">
-              <CommunityApplicationForm />
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+              <ButtonLink href="/account/register">Create your account</ButtonLink>
+              <p className="text-sm text-muted">Already a member? <Link href="/account/login" className="font-semibold text-brand hover:underline">Sign in</Link></p>
             </div>
           </div>
+          <ol className="space-y-6 rounded-2xl border border-line bg-white p-6 shadow-card sm:p-10 lg:col-span-6">
+            {steps.map((s, i) => (
+              <li key={s.title} className="flex gap-4">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-sm font-bold text-white">{i + 1}</span>
+                <div><h3 className="font-bold">{s.title}</h3><p className="mt-1 text-sm leading-6 text-muted">{s.body}</p></div>
+              </li>
+            ))}
+          </ol>
         </Container>
       </section>
     </>

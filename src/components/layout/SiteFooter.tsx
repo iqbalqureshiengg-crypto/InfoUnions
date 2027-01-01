@@ -64,7 +64,7 @@ export function SiteFooter({ settings, showRewards = false, showCareers = false 
             <div>
               <FooterColumn title="Get in touch">
                 <FooterLink href="/partner">Partner With Us</FooterLink>
-                <FooterLink href="/community#apply">Join the Community</FooterLink>
+                <FooterLink href="/account/register">Join the Community</FooterLink>
                 {showCareers && <FooterLink href="/careers">Join Our Team</FooterLink>}
                 <FooterLink href="/contact">Contact Us</FooterLink>
                 {showRewards && <FooterLink href="/rewards">{REWARDS.currency}</FooterLink>}

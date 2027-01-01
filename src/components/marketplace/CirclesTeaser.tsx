@@ -2,7 +2,6 @@ import { ArrowRight, EyeOff, MessagesSquare, ShieldCheck } from "lucide-react";
 import { ButtonLink } from "@/components/ui/Button";
 import { Container, Eyebrow } from "@/components/ui/Layout";
 import { BRAND, CIRCLES_NAME } from "@/lib/brand";
-import { isProgrammeOn } from "@/lib/rewards/server";
 
 const plans = [
   { icon: ShieldCheck, text: "Verified members only" },
@@ -17,8 +16,7 @@ const circles = [
 ];
 
 /** Announces the planned user circles. Nothing here is open yet, so it shows no members, numbers or product names. */
-export async function CirclesTeaser() {
-  const joinHref = (await isProgrammeOn()) ? "/account/register" : "/community#apply";
+export function CirclesTeaser() {
   return (
     <section id="user-circles" className="relative scroll-mt-24 overflow-hidden bg-ink py-16 text-white sm:py-24">
       <div className="bg-grid-dark absolute inset-0" aria-hidden />
@@ -39,7 +37,7 @@ export async function CirclesTeaser() {
               </li>
             ))}
           </ul>
-          <ButtonLink href={joinHref} size="lg" className="mt-9">
+          <ButtonLink href="/account/register" size="lg" className="mt-9">
             Join as a member <ArrowRight className="h-4 w-4" />
           </ButtonLink>
         </div>

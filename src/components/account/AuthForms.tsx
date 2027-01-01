@@ -4,7 +4,8 @@ import Link from "next/link";
 import { registerMember, requestPasswordReset, setPassword, signInAccount } from "@/app/actions/account";
 import { ConsentField, ConsentText, MarketingChoice } from "@/components/forms/ConsentFields";
 import { CONSENT } from "@/lib/consent";
-import { ActionForm, SubmitButton, SuccessPanel, TextField } from "@/components/forms/FormKit";
+import { GENDERS } from "@/lib/rewards/config";
+import { ActionForm, SubmitButton, SelectField, SuccessPanel, TextField } from "@/components/forms/FormKit";
 
 export function SignInForm({ area, next }: { area: "member" | "vendor"; next?: string }) {
   return (
@@ -42,6 +43,10 @@ export function RegisterForm({ referralCode, programme, next, access, personalEm
       <div className="grid gap-5 sm:grid-cols-2">
         <TextField name="company" label="Company" required autoComplete="organization" />
         <TextField name="designation" label="Designation" required autoComplete="organization-title" />
+      </div>
+      <div className="grid gap-5 sm:grid-cols-2">
+        <TextField name="city" label="City" required autoComplete="address-level2" hint="Helps us plan events near you." />
+        <SelectField name="gender" label="Gender" placeholder="Prefer not to say" options={[...GENDERS]} hint={<ConsentText linkClassName="underline">{CONSENT.gender}</ConsentText>} />
       </div>
       {access && <TextField name="linkedinUrl" label="LinkedIn profile" required placeholder="https://linkedin.com/in/your-name" hint="Our team uses it to confirm your role and company." />}
       <TextField name="referralCode" label="Referral code" defaultValue={referralCode} maxLength={12} autoComplete="off" />

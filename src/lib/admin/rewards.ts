@@ -1,6 +1,7 @@
 import "server-only";
 import { createServiceClient } from "@/lib/supabase/service";
 import { createSessionClient } from "@/lib/supabase/server";
+import { isGender } from "@/lib/rewards/config";
 import { callRewards } from "@/lib/rewards/server";
 import { sanitizeSearchTerm } from "@/lib/utils";
 
@@ -29,7 +30,7 @@ export async function getReport(range: { start: string; end: string }) {
   return res.ok ? (res.data as unknown as RewardsReport) : null;
 }
 
-export type MemberFilters = { q?: string; status?: string; page?: number };
+export type MemberFilters = { q?: string; status?: string; city?: string; gender?: string; page?: number };
 /** Shared by the members table and its export. */
 export async function queryMembers(f: MemberFilters, all = false) {
   const db = await createSessionClient();
@@ -45,8 +46,11 @@ export async function queryMembers(f: MemberFilters, all = false) {
   if (f.status === "manual") q = q.not("approved_at", "is", null);
   if (f.status === "check") q = q.eq("status", "active").not("company_check_sent_at", "is", null);
   q = f.status === "deleted" ? q.eq("status", "deleted") : q.neq("status", "deleted");
+  const city = sanitizeSearchTerm(f.city);
+  if (city) q = q.ilike("city", `%${city}%`);
+  if (isGender(f.gender)) q = q.eq("gender", f.gender);
   const term = sanitizeSearchTerm(f.q);
-  if (term) q = q.or(`full_name.ilike.%${term}%,email.ilike.%${term}%,company.ilike.%${term}%`);
+  if (term) q = q.or(`full_name.ilike.%${term}%,email.ilike.%${term}%,company.ilike.%${term}%,designation.ilike.%${term}%`);
   const { data, count, error } = await (all ? q.limit(10000) : q.range((page - 1) * size, page * size - 1));
   if (error) throw new Error(error.message);
   return { rows: data ?? [], total: count ?? 0, page, totalPages: Math.max(1, Math.ceil((count ?? 0) / size)) };

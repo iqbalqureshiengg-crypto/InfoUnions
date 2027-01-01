@@ -44,7 +44,7 @@ export async function saveProfile(_: FormState, fd: FormData): Promise<FormState
       full_name: p.fullName, phone: p.phone,
       // Once set, the company changes only under Company & email, where the new employer is checked.
       ...(!(member.company && member.company_confirmed_at) && { company: p.company }), designation: p.designation, leadership_role: p.leadershipRole,
-      industry: p.industry, ...(member.company_size !== undefined && { company_size: p.companySize }), city: p.city, linkedin_url: p.linkedinUrl, leaderboard_visibility: p.leaderboardVisibility,
+      industry: p.industry, ...(member.company_size !== undefined && { company_size: p.companySize }), city: p.city, ...(member.gender !== undefined && { gender: p.gender }), linkedin_url: p.linkedinUrl, leaderboard_visibility: p.leaderboardVisibility,
     }).eq("id", member.id);
     if (error) {
       console.error("[profile] save failed", error.message);

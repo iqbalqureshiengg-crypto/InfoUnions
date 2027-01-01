@@ -20,6 +20,10 @@ Run `supabase/migrations/20261224000001_consent_and_account_deletion.sql` in Sup
 - A member's personal email is used for sign-in, password links, account notices and the "do you still work there?" question. The contact list export has only the main address. For people approved without an official email, the main address is their personal one.
 - People who ask to join, or change company, without an official email agree that the team may look at their LinkedIn profile. Look only. Don't copy it into notes.
 
+## City and gender
+
+City is required at sign-up. Gender is optional, and "Prefer not to say" saves nothing. Both are for planning events (Admin → Members has a filter for each). Vendors never get the gender. Run `supabase/migrations/20270101000001_member_gender.sql` before deploying.
+
 ## Job applications
 
 CVs are stored privately, and only the administrator role can open applications. If an applicant asks to be forgotten, open **Admin → Join Our Team**, choose the application and delete it. That removes the CV too. Applications are not deleted automatically, so clear old ones regularly.

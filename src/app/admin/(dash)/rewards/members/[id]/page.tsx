@@ -8,7 +8,7 @@ import { adjustPoints, reverseTransaction, reviewFlag, setMemberStatus, stopCont
 import { AccessDecision, ChangeDecision, DuplicateNote } from "@/components/admin/MemberReview";
 import { actorNames, companyChanges, duplicateMatches } from "@/lib/admin/rewards";
 import { requireAdminPage } from "@/lib/auth";
-import { FLAG_KIND, points, signedPoints, TRANSACTION_KIND, verifiedBy } from "@/lib/rewards/config";
+import { FLAG_KIND, genderLabel, points, signedPoints, TRANSACTION_KIND, verifiedBy } from "@/lib/rewards/config";
 import { createSessionClient } from "@/lib/supabase/server";
 import { formatDate, formatDateTime, toInt } from "@/lib/utils";
 
@@ -82,7 +82,7 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
         </div>
         <div className="space-y-6">
           {!deleted && <Panel title="Profile">
-            <Facts rows={[["Verified by", m.email_verified_at ? verifiedBy(m) : null], ["Personal email", m.personal_email], ["Phone", m.phone], ["Company", m.company], ["Designation", m.designation], ["Role", m.leadership_role], ["Industry", m.industry], ["City", m.city], ["LinkedIn", m.linkedin_url && <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-brand">Open</a>], ["Joined", formatDate(m.created_at)], ["Company last confirmed", m.company_confirmed_at && formatDate(m.company_confirmed_at)], ["Earlier companies", changes.filter((c) => c.status === "done" && c.previous_company && c.previous_company !== c.company).map((c) => `${c.previous_company} (until ${formatDate(c.decided_at)})`).join(", ")], ["Referred by", referredBy?.referrer ? `${referredBy.referrer.full_name} (${referredBy.status})` : null], ["People referred", referrals ? String(referrals) : null]]} />
+            <Facts rows={[["Verified by", m.email_verified_at ? verifiedBy(m) : null], ["Personal email", m.personal_email], ["Phone", m.phone], ["Company", m.company], ["Designation", m.designation], ["Role", m.leadership_role], ["Industry", m.industry], ["City", m.city], ["Gender", genderLabel(m.gender)], ["LinkedIn", m.linkedin_url && <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-brand">Open</a>], ["Joined", formatDate(m.created_at)], ["Company last confirmed", m.company_confirmed_at && formatDate(m.company_confirmed_at)], ["Earlier companies", changes.filter((c) => c.status === "done" && c.previous_company && c.previous_company !== c.company).map((c) => `${c.previous_company} (until ${formatDate(c.decided_at)})`).join(", ")], ["Referred by", referredBy?.referrer ? `${referredBy.referrer.full_name} (${referredBy.status})` : null], ["People referred", referrals ? String(referrals) : null]]} />
           </Panel>}
           <Panel title="Permission to contact">
             {!deleted && <p className="text-sm">{m.marketing_consent === null ? <><strong>Not asked yet.</strong> They see the question when they next sign in. Don&apos;t contact them about events or offers until they say yes.</> : m.marketing_consent ? <><strong>Yes.</strong> You may contact them about events, community activities, offers and vendor services.{!m.email_verified_at && " Wait until they confirm their email address."}</> : <><strong>No.</strong> Only send messages they need, such as about an event they registered for.</>}</p>}

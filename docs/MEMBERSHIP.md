@@ -44,3 +44,7 @@ After 6 months (Rules & Settings, empty = never) members see the question in the
 - `src/lib/membership.ts` changes the Supabase login and then calls `members_apply_change`. If the second step fails, the login is put back.
 - `src/instrumentation.ts` starts the company check. `members_claim_company_checks` marks people as it hands them out, so several servers never email twice.
 - Tests: `supabase/tests/database/continuity.test.sql`.
+
+## One way to join
+
+Everyone joins through `/account/register`. The old form on the community page, whose entries are under **Admin → Community Applications**, was replaced in January 2027 because people filled it in and still had no login. Approving an old entry only records the decision. Send the person the sign-up link.
