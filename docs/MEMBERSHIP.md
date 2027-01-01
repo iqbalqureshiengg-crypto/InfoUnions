@@ -47,4 +47,4 @@ After 6 months (Rules & Settings, empty = never) members see the question in the
 
 ## One way to join
 
-Everyone joins through `/account/register`. The old form on the community page, whose entries are under **Admin → Community Applications**, was replaced in January 2027 because people filled it in and still had no login. Approving an old entry only records the decision. Send the person the sign-up link.
+Everyone joins through `/account/register`. The old form on the community page, whose entries are under **Admin → Community Applications**, was replaced in January 2027 because people filled it in and still had no login. Approving an old entry doesn't create a login. It gives you a personal link (`src/lib/application-invite.ts`) that opens the sign-up form with the person's own answers in it, for 14 days. They still give consent and confirm their email. The page shows who already has an account.

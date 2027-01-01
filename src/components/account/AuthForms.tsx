@@ -4,6 +4,8 @@ import Link from "next/link";
 import { registerMember, requestPasswordReset, setPassword, signInAccount } from "@/app/actions/account";
 import { ConsentField, ConsentText, MarketingChoice } from "@/components/forms/ConsentFields";
 import { CONSENT } from "@/lib/consent";
+import type { Invited } from "@/lib/application-invite";
+import { isWorkEmail } from "@/lib/utils";
 import { GENDERS } from "@/lib/rewards/config";
 import { ActionForm, SubmitButton, SelectField, SuccessPanel, TextField } from "@/components/forms/FormKit";
 
@@ -19,8 +21,8 @@ export function SignInForm({ area, next }: { area: "member" | "vendor"; next?: s
   );
 }
 
-type RegisterProps = { referralCode?: string; programme: string; next?: string; /** Set for people who can't share an official address. */ access?: boolean; /** Whether the account can hold a second address. */ personalEmail?: boolean; /** Where people without an official address go. */ noWorkEmailHref?: string };
-export function RegisterForm({ referralCode, programme, next, access, personalEmail, noWorkEmailHref }: RegisterProps) {
+type RegisterProps = { referralCode?: string; programme: string; next?: string; /** Set for people who can't share an official address. */ access?: boolean; /** Whether the account can hold a second address. */ personalEmail?: boolean; /** Where people without an official address go. */ noWorkEmailHref?: string; /** Answers from an earlier application. Consent is never filled in. */ known?: Invited };
+export function RegisterForm({ referralCode, programme, next, access, personalEmail, noWorkEmailHref, known }: RegisterProps) {
   return (
     <ActionForm
       action={registerMember.bind(null, access ? "access" : "work")}
@@ -32,12 +34,12 @@ export function RegisterForm({ referralCode, programme, next, access, personalEm
       )}
     >
       {next && <input type="hidden" name="next" value={next} />}
-      <TextField name="fullName" label="Full name" required autoComplete="name" />
+      <TextField name="fullName" label="Full name" required autoComplete="name" defaultValue={known?.fullName} />
       {access
-        ? <TextField name="email" type="email" label="Personal email" required autoComplete="email" hint="You'll sign in with this address." />
+        ? <TextField name="email" type="email" label="Personal email" required autoComplete="email" defaultValue={known && !isWorkEmail(known.email) ? known.email : undefined} hint="You'll sign in with this address." />
         : (
           <div>
-            <TextField name="email" type="email" label="Official work email" required autoComplete="email" hint="Use the address you register for events with." />
+            <TextField name="email" type="email" label="Official work email" required autoComplete="email" defaultValue={known?.email} hint="Use the address you register for events with." />
             {/* Outside the field, because an error takes the place of its hint and that is when this is needed. */}
             {noWorkEmailHref && <p className="mt-1.5 text-sm text-muted">Don&apos;t have a work email? <Link href={noWorkEmailHref} className="font-semibold text-brand hover:underline">Use your personal email instead</Link></p>}
           </div>
@@ -45,16 +47,16 @@ export function RegisterForm({ referralCode, programme, next, access, personalEm
       {personalEmail && !access && (
         <TextField name="personalEmail" type="email" label="Personal email" autoComplete="off" hint={<>Keeps your account and points when you change jobs. <ConsentText linkClassName="underline">{CONSENT.personalEmail}</ConsentText></>} />
       )}
-      <TextField name="phone" type="tel" label="Phone number" required autoComplete="tel" placeholder="+91" />
+      <TextField name="phone" type="tel" label="Phone number" required autoComplete="tel" placeholder="+91" defaultValue={known?.phone} />
       <div className="grid gap-5 sm:grid-cols-2">
-        <TextField name="company" label="Company" required autoComplete="organization" />
-        <TextField name="designation" label="Designation" required autoComplete="organization-title" />
+        <TextField name="company" label="Company" required autoComplete="organization" defaultValue={known?.company} />
+        <TextField name="designation" label="Designation" required autoComplete="organization-title" defaultValue={known?.designation} />
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
-        <TextField name="city" label="City" required autoComplete="address-level2" hint="Helps us plan events near you." />
+        <TextField name="city" label="City" required autoComplete="address-level2" defaultValue={known?.city} hint="Helps us plan events near you." />
         <SelectField name="gender" label="Gender" placeholder="Prefer not to say" options={[...GENDERS]} hint={<ConsentText linkClassName="underline">{CONSENT.gender}</ConsentText>} />
       </div>
-      {access && <TextField name="linkedinUrl" label="LinkedIn profile" required placeholder="https://linkedin.com/in/your-name" hint="Our team uses it to confirm your role and company." />}
+      {access && <TextField name="linkedinUrl" label="LinkedIn profile" required defaultValue={known?.linkedinUrl} placeholder="https://linkedin.com/in/your-name" hint="Our team uses it to confirm your role and company." />}
       <TextField name="referralCode" label="Referral code" defaultValue={referralCode} maxLength={12} autoComplete="off" />
       <MarketingChoice />
       <ConsentField text={(access ? CONSENT.access : CONSENT.account)(programme)} />
