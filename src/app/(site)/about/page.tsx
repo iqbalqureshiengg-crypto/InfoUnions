@@ -72,7 +72,7 @@ export default async function AboutPage() {
           <div>
             <SectionHeading eyebrow="Our industry ecosystem" title="One network. Infinite possibilities." description="InfoUnize brings together the full spectrum of the enterprise technology community." />
             <div className="flex flex-wrap gap-2">
-              <ButtonLink href="/community#apply">Join the Community</ButtonLink>
+              <ButtonLink href="/account/register">Join the Community</ButtonLink>
               <ButtonLink href="/partner" variant="outline">Partner With Us</ButtonLink>
             </div>
           </div>

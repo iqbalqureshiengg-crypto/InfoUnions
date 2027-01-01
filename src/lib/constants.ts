@@ -71,28 +71,6 @@ export const TIMELINE_OPTIONS = [
   "Just exploring",
 ] as const;
 
-export const LEADERSHIP_ROLES = [
-  "CIO",
-  "CISO",
-  "CTO",
-  "Chief Digital Officer",
-  "IT Director",
-  "Head of Information Security",
-  "Cybersecurity Leader",
-  "Digital Transformation Leader",
-  "Other Technology Leader",
-] as const;
-
-export const COMMUNITY_INTERESTS = [
-  "Executive Roundtables",
-  "Leadership Networking",
-  "Industry Discussions",
-  "Technology Summits",
-  "Knowledge Sharing",
-  "Speaking Opportunities",
-  "Industry Awards",
-] as const;
-
 /** Where someone can ask to work when no open role fits. */
 export const JOB_AREAS = ["Events & community", "News & content", "Marketplace & partnerships", "Marketing & design", "Technology", "Operations", "Something else"] as const;
 export const JOB_STATUSES = ["new", "reviewing", "shortlisted", "hired", "declined"] as const;

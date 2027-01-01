@@ -77,7 +77,6 @@ export default async function HomePage() {
     getRewardsConfig(),
   ]);
   const home = settings.homepage;
-  const joinHref = rewards?.settings.programme_enabled ? "/account/register" : "/community#apply";
   const featuredCategories = FEATURED_MARKETPLACE_CATEGORIES.map((slug) => categories.find((c) => c.slug === slug)).filter(
     (c): c is NonNullable<typeof c> => Boolean(c),
   );
@@ -104,7 +103,7 @@ export default async function HomePage() {
           meta: [a.category?.name, `${a.readingMinutes} min read`].filter(Boolean).join(", "),
           isSample: a.isSample,
         }))}
-        join={{ eyebrow: home.hero_eyebrow, title: home.hero_title, text: home.hero_description, href: joinHref }}
+        join={{ eyebrow: home.hero_eyebrow, title: home.hero_title, text: home.hero_description, href: "/account/register" }}
       />
 
       {/* Why us */}
@@ -132,7 +131,7 @@ export default async function HomePage() {
               <a.icon className="h-8 w-8 text-brand" />
               <h3 className="mt-5 text-xl font-bold">{a.title}</h3>
               <p className="mt-2 flex-1 text-sm leading-6 text-muted">{a.body}</p>
-              <ButtonLink href={a.href ?? joinHref} variant="dark" className="mt-6 self-start">
+              <ButtonLink href={a.href ?? "/account/register"} variant="dark" className="mt-6 self-start">
                 {a.cta} <ArrowRight className="h-4 w-4" />
               </ButtonLink>
             </div>

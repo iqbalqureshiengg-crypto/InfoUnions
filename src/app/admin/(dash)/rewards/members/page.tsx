@@ -17,7 +17,7 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
     <>
       <AdminHeader title="Members" description={`${points(r.total)} ${r.total === 1 ? "member matches" : "members match"} your filters.`} />
       <FilterBar action="/admin/rewards/members">
-        <label className="text-xs font-semibold text-muted">Search<br /><input name="q" defaultValue={f.q} placeholder="Name, email, company" className={`${filterInput} w-64`} /></label>
+        <label className="text-xs font-semibold text-muted">Search<br /><input name="q" defaultValue={f.q} placeholder="Name, email, company, designation" className={`${filterInput} w-72`} /></label>
         <label className="text-xs font-semibold text-muted">City<br /><input name="city" defaultValue={f.city} placeholder="e.g. Mumbai" className={`${filterInput} w-36`} /></label>
         <label className="text-xs font-semibold text-muted">Gender<br />
           <select name="gender" defaultValue={f.gender ?? ""} className={filterInput}><option value="">All</option>{GENDERS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}</select>

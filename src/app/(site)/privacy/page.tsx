@@ -17,7 +17,7 @@ We collect only what you give us, plus a record of what you do in your member ac
 - **Earn or redeem points.** We collect: activity in your account; bank or delivery details if you redeem. We use it to verify points and deliver rewards.
 - **Ask for a vendor meeting.** We collect: the details in your profile and what you want to discuss. We use it to pass your request to that vendor.
 - **Look at a solution provider's profile.** We count visits so that providers can see how many people looked. We never tell them who. If you are signed in, we keep which profiles you opened for up to 13 months, so that we can count community members. Otherwise we keep only a code that changes every day.
-- **Apply to list a company or join the community.** We collect: the details in the form. We use it to review your application and contact you about it.
+- **Apply to list a company.** We collect: the details in the form. We use it to review your application and contact you about it. We also keep applications to join the community sent before January 2027, when member accounts replaced that form.
 - **Apply to join our team.** We collect: name, email, phone, city, what you tell us about yourself, and your CV or LinkedIn profile link. We use it to consider you for a job, now or when a suitable role opens, and to contact you about it. Only our administrators can open it.
 - **Subscribe to the newsletter.** We collect: email address. We use it to send you ${BRAND.name} news and event updates.
 - **Send us a message.** We collect: the details in the form. We use it to reply to you.

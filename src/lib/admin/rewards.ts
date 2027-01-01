@@ -50,7 +50,7 @@ export async function queryMembers(f: MemberFilters, all = false) {
   if (city) q = q.ilike("city", `%${city}%`);
   if (isGender(f.gender)) q = q.eq("gender", f.gender);
   const term = sanitizeSearchTerm(f.q);
-  if (term) q = q.or(`full_name.ilike.%${term}%,email.ilike.%${term}%,company.ilike.%${term}%`);
+  if (term) q = q.or(`full_name.ilike.%${term}%,email.ilike.%${term}%,company.ilike.%${term}%,designation.ilike.%${term}%`);
   const { data, count, error } = await (all ? q.limit(10000) : q.range((page - 1) * size, page * size - 1));
   if (error) throw new Error(error.message);
   return { rows: data ?? [], total: count ?? 0, page, totalPages: Math.max(1, Math.ceil((count ?? 0) / size)) };

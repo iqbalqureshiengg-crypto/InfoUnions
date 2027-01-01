@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { BUDGET_OPTIONS, CONTACT_KINDS, LEADERSHIP_ROLES, TIMELINE_OPTIONS } from "./constants";
+import { BUDGET_OPTIONS, CONTACT_KINDS, TIMELINE_OPTIONS } from "./constants";
 import { COMPANY_SIZES, GENDERS, INDUSTRIES, MEMBER_ROLES, type Gender } from "./rewards/config";
 import { isWorkEmail } from "./utils";
 
@@ -78,26 +78,6 @@ export const vendorApplicationSchema = z.object({
   solutionsOffered: text("Solutions offered", 5, 2000),
   headquarters: text("Headquarters", 2, 160),
   consent: z.literal("on", { error: "Please confirm the information is accurate and agree to the terms." }),
-});
-
-export const communityApplicationSchema = z.object({
-  fullName: text("Full name", 2, 120),
-  email,
-  phone: z.string().trim().max(25).optional().transform((v) => v || null),
-  company: text("Organisation", 2, 160),
-  designation: text("Designation", 2, 120),
-  leadershipRole: z.enum(LEADERSHIP_ROLES, { error: "Select your leadership role." }),
-  linkedinUrl: z
-    .string()
-    .trim()
-    .max(300)
-    .optional()
-    .transform((v) => v || null)
-    .refine((v) => !v || /^https?:\/\/([a-z]+\.)?linkedin\.com\//i.test(v), "Enter a valid LinkedIn profile URL."),
-  city: optionalText(80),
-  interests: z.array(z.string().max(60)).max(10).default([]),
-  message: optionalText(2000),
-  consent: z.literal("on", { error: "Please agree to the privacy terms to continue." }),
 });
 
 export const newsletterSchema = z.object({ email, source: optionalText(60) });
