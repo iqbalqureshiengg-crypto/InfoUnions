@@ -60,7 +60,7 @@ export async function registerMember(route: "work" | "access", _: FormState, for
   const linkedinUrl = "linkedinUrl" in input ? input.linkedinUrl : null;
   const personalEmail = ready && "personalEmail" in input ? input.personalEmail : null;
   if (!access && config.settings.require_work_email && !isWorkEmail(input.email)) {
-    return { status: "error", fieldErrors: { email: "Please use your official work email. If you can't share it, use “Request access” below." } };
+    return { status: "error", fieldErrors: { email: "Please use your official work email. If you don't have one, use your personal email instead." } };
   }
 
   // Where to go once the account is ready, for example the quiz that brought them here.

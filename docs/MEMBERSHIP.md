@@ -16,7 +16,7 @@ Under **My account → Company & email**:
 - **Change company with a new official email.** They get a link at the new address. When they open it, the company changes and the old address stops working. Points, badges, events and enquiries stay.
 - **Change company without an official email.** They give their LinkedIn profile and the team decides. They need a confirmed personal email first.
 
-People who can't share an official email join through **Request access** on the sign-up page. They confirm a personal email, choose a password, and wait. They earn nothing until they are approved. If they confirm an official email while waiting, they are let in straight away.
+People who can't share an official email join through **Use your personal email instead**, under the work email field on the sign-up page. They confirm a personal email, choose a password, and wait. They earn nothing until they are approved. If they confirm an official email while waiting, they are let in straight away.
 
 ## What the team does
 
