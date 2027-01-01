@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { BUDGET_OPTIONS, CONTACT_KINDS, LEADERSHIP_ROLES, TIMELINE_OPTIONS } from "./constants";
-import { COMPANY_SIZES, INDUSTRIES, MEMBER_ROLES } from "./rewards/config";
+import { COMPANY_SIZES, GENDERS, INDUSTRIES, MEMBER_ROLES, type Gender } from "./rewards/config";
 import { isWorkEmail } from "./utils";
 
 export { isWorkEmail };
@@ -159,12 +159,16 @@ const outsideCompany = (personal: string | null | undefined, work: string) => !p
 const OUTSIDE = "Use an address outside your company, such as your Gmail.";
 const requiredLinkedin = linkedin.refine((v) => v !== null, "Enter your LinkedIn profile link.").transform((v) => v as string);
 
+const gender = z.union([z.literal(""), z.enum(GENDERS.map((g) => g.value) as [Gender, ...Gender[]])]).optional().transform((v) => v || null);
+
 const registration = z.object({
   fullName: text("Full name", 2, 120),
   email,
   phone,
   company: text("Company", 2, 160),
   designation: text("Designation", 2, 120),
+  city: text("City", 2, 80),
+  gender,
   referralCode: z.string().trim().toUpperCase().max(12).optional().transform((v) => v || null),
   marketing: marketingAnswer,
   consent: z.literal("on", { error: "Please agree to continue." }),
@@ -200,6 +204,7 @@ export const memberProfileSchema = z.object({
   industry: z.union([z.literal(""), z.enum(INDUSTRIES)]).optional().transform((v) => v || null),
   companySize: z.union([z.literal("").transform(() => null), companySize]).optional().transform((v) => v ?? null),
   city: optionalText(80),
+  gender,
   linkedinUrl: linkedin,
   leaderboardVisibility: z.enum(["named", "anonymous", "hidden"], { error: "Choose an option." }),
 });

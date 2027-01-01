@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Card, PageTitle, Progress } from "@/components/account/AccountUI";
 import { ActionForm, SelectField, SubmitButton, TextField } from "@/components/forms/FormKit";
+import { ConsentText } from "@/components/forms/ConsentFields";
+import { CONSENT } from "@/lib/consent";
 import { saveProfile } from "@/app/actions/member";
 import { requireMember } from "@/lib/member-auth";
-import { COMPANY_SIZES, INDUSTRIES, MEMBER_ROLES, points, PROFILE_FIELDS, type ProfileField } from "@/lib/rewards/config";
+import { COMPANY_SIZES, GENDERS, INDUSTRIES, MEMBER_ROLES, points, PROFILE_FIELDS, type ProfileField } from "@/lib/rewards/config";
 import { getProfilePercent } from "@/lib/rewards/member-data";
 import { getRewardsConfig } from "@/lib/rewards/server";
 
@@ -38,6 +40,8 @@ export default async function Profile() {
             {/* undefined = the plans migration hasn't been run yet */}
             {member.company_size !== undefined && <SelectField name="companySize" label="People in your company" defaultValue={String(member.company_size ?? "")} options={[...COMPANY_SIZES]} />}
             <TextField name="city" label="City" defaultValue={member.city ?? ""} autoComplete="address-level2" />
+            {/* undefined = the gender migration hasn't been run yet */}
+            {member.gender !== undefined && <SelectField name="gender" label="Gender" defaultValue={member.gender ?? ""} placeholder="Prefer not to say" options={[...GENDERS]} hint={<ConsentText linkClassName="underline">{CONSENT.gender}</ConsentText>} />}
             <TextField name="linkedinUrl" label="LinkedIn profile" defaultValue={member.linkedin_url ?? ""} placeholder="https://linkedin.com/in/your-name" className="sm:col-span-2" />
           </div>
         </Card>

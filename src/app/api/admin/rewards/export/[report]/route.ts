@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getReport, queryMembers, reportRange } from "@/lib/admin/rewards";
 import { AuthorizationError, requireAdminAction } from "@/lib/auth";
 import { csvResponse, toCsv } from "@/lib/csv";
-import { ENQUIRY_STATUS, MEETING_STATUS, meetingStatus, outcomeText, REDEMPTION_STATUS, TRANSACTION_KIND, verifiedBy } from "@/lib/rewards/config";
+import { ENQUIRY_STATUS, genderLabel, MEETING_STATUS, meetingStatus, outcomeText, REDEMPTION_STATUS, TRANSACTION_KIND, verifiedBy } from "@/lib/rewards/config";
 import { callRewards } from "@/lib/rewards/server";
 import { createSessionClient } from "@/lib/supabase/server";
 
@@ -62,13 +62,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     rows = (res.ok ? res.data : []).map((c) => [c.sponsor, c.campaign, c.category, c.status, ist(c.starts_at), ist(c.ends_at), c.points_budget, c.points_funded, c.rupee_budget, c.quizzes, c.participants, c.winners, c.gifts_delivered, c.gift_value]);
   } else if (report === "members") {
     const members = await queryMembers({}, true);
-    head = ["Name", "Email", "Phone", "Company", "Designation", "Status", "Email verified", "Verified by", "May contact", "Joined (IST)", "Available", "Earned", "Redeemed or on hold", "Reversed", "Expired"];
-    rows = members.rows.map((m) => [m.full_name, m.email, m.phone, m.company, m.designation, m.status, m.email_verified_at ? "Yes" : "No", m.email_verified_at ? verifiedBy(m) : "", m.marketing_consent === null ? "Not asked" : m.marketing_consent ? "Yes" : "No", ist(m.created_at), m.wallet?.available, m.wallet?.earned, m.wallet?.redeemed, m.wallet?.reversed, m.wallet?.expired]);
+    head = ["Name", "Email", "Phone", "Company", "Designation", "City", "Gender", "Status", "Email verified", "Verified by", "May contact", "Joined (IST)", "Available", "Earned", "Redeemed or on hold", "Reversed", "Expired"];
+    rows = members.rows.map((m) => [m.full_name, m.email, m.phone, m.company, m.designation, m.city, genderLabel(m.gender), m.status, m.email_verified_at ? "Yes" : "No", m.email_verified_at ? verifiedBy(m) : "", m.marketing_consent === null ? "Not asked" : m.marketing_consent ? "Yes" : "No", ist(m.created_at), m.wallet?.available, m.wallet?.earned, m.wallet?.redeemed, m.wallet?.reversed, m.wallet?.expired]);
   } else if (report === "contact-list") {
     // The only list to use for calls and emails about events and offers. Always export it fresh, so people who said stop aren't on it.
-    head = ["Name", "Email", "Phone", "Company", "Designation", "City", "Agreed on (IST)"];
-    rows = (await all((f, t) => db.from("members").select("id, full_name, email, phone, company, designation, city, marketing_consent_at").eq("status", "active").eq("marketing_consent", true).not("email_verified_at", "is", null).order("marketing_consent_at").order("id").range(f, t)))
-      .map((m) => [m.full_name, m.email, m.phone, m.company, m.designation, m.city, ist(m.marketing_consent_at)]);
+    head = ["Name", "Email", "Phone", "Company", "Designation", "City", "Gender", "Agreed on (IST)"];
+    rows = (await all((f, t) => db.from("members").select("id, full_name, email, phone, company, designation, city, gender, marketing_consent_at").eq("status", "active").eq("marketing_consent", true).not("email_verified_at", "is", null).order("marketing_consent_at").order("id").range(f, t)))
+      .map((m) => [m.full_name, m.email, m.phone, m.company, m.designation, m.city, genderLabel(m.gender), ist(m.marketing_consent_at)]);
   } else if (report === "activities" || report === "months") {
     const r = await getReport(range);
     if (!r) return NextResponse.json({ error: "Report not available" }, { status: 503 });

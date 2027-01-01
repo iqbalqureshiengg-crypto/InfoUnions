@@ -103,6 +103,7 @@ export async function registerMember(route: "work" | "access", _: FormState, for
     phone: input.phone,
     company: input.company,
     designation: input.designation,
+    city: input.city,
     signup_ip_hash: await ipHash(),
     terms_accepted_at: new Date().toISOString(),
     ...(ready && { status: access ? "pending" : "active" }),
@@ -112,7 +113,10 @@ export async function registerMember(route: "work" | "access", _: FormState, for
     console.error("[register] could not save member", error.message);
     return err("Something went wrong on our side. Please try again in a few minutes.");
   }
-  await recordConsent({ purpose: "account", email: input.email, notice: (access ? CONSENT.access : CONSENT.account)(REWARDS.programme), source: access ? "request_access" : "sign_up", memberId: userId });
+  // Optional, so a problem here never stops a sign-up.
+  const { error: genderError } = await db.from("members").update({ gender: input.gender }).eq("id", userId);
+  if (genderError) console.error("[register] could not save gender", genderError.message);
+  await recordConsent({ purpose: "account", email: input.email, notice: (access ? CONSENT.access : CONSENT.account)(REWARDS.programme) + (input.gender ? ` ${CONSENT.gender}` : ""), source: access ? "request_access" : "sign_up", memberId: userId });
   // Emailed once the official address is confirmed, so the form can't be used to send mail to strangers.
   if (personalEmail) {
     await callRewards("members_request_change", { p_member: userId, p_kind: "personal_email", p_email: personalEmail, p_company: null, p_designation: null, p_linkedin: null, p_note: null, p_token_hash: null, p_expires: null });

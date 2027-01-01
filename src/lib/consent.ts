@@ -16,6 +16,7 @@ export const CONSENT = {
   access: (programme: string) =>
     `I agree to the [${programme} terms](/rewards/terms) and the ${PRIVACY}, and will follow my employer's policy on gifts and rewards. I agree that the ${BRAND.name} team may look at my LinkedIn profile to confirm who I am and where I work.`,
   personalEmail: `Used to sign in, for password links and to ask whether you've changed jobs. We don't send offers to it or give it to vendors. See our ${PRIVACY}.`,
+  gender: `Our team uses your gender only to plan events, such as programmes for women leaders. We don't give it to vendors. See our ${PRIVACY}.`,
   companyCheck: `I agree that the ${BRAND.name} team may look at my LinkedIn profile to confirm my new company. See our ${PRIVACY}.`,
   enquiry: (vendor: string) =>
     `I agree that ${BRAND.name} may store this inquiry and, after review, share my contact details and requirement with ${vendor} so they can respond. See our ${PRIVACY}.`,
