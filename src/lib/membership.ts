@@ -15,6 +15,7 @@ import { accountNotice, adminGenericAlert } from "@/lib/email/templates";
 import type { Member } from "@/lib/rewards/config";
 import { callRewards } from "@/lib/rewards/server";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
+import { isWorkEmail } from "@/lib/utils";
 import type { Database } from "@/lib/supabase/database.types";
 
 export type ChangeRequest = Database["public"]["Tables"]["member_change_requests"]["Row"];
@@ -253,7 +254,7 @@ export async function usedByTeamOrVendor(ids: string[]) {
 
 /** Null when there is nothing to ask. Otherwise the address that is waiting to be confirmed, if any. */
 export async function personalEmailMissing(member: Member): Promise<{ waitingFor: string | null } | null> {
-  if (member.status !== "active" || !member.company_confirmed_at || member.personal_email || member.approved_at) return null;
+  if (member.status !== "active" || !member.company_confirmed_at || member.personal_email || member.approved_at || !isWorkEmail(member.email)) return null;
   const [open, others] = await Promise.all([openChanges(member.id), usedByTeamOrVendor([member.id])]);
   return others.size ? null : { waitingFor: open.find((c) => c.kind === "personal_email")?.email ?? null };
 }
@@ -279,6 +280,7 @@ export async function sendPersonalEmailReminders(staffId: string): Promise<numbe
     const { data: logs, error: unreadable } = await db.from("reward_audit_logs").select("member_id, created_at").eq("action", REMINDER.log).in("member_id", page.map((m) => m.id));
     if (unreadable) return count;
     const due = page.filter((m) => {
+      if (!isWorkEmail(m.email)) return false; // they already sign in with a personal address
       const mine = logs.filter((l) => l.member_id === m.id);
       return mine.length < REMINDER.most && !mine.some((l) => Date.parse(l.created_at) > Date.now() - REMINDER.againAfterDays * 86400_000);
     });
