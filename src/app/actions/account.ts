@@ -14,6 +14,7 @@ import { redirect } from "next/navigation";
 import type { User } from "@supabase/supabase-js";
 import { CONSENT } from "@/lib/consent";
 import { deletedEmailHash, recordConsent, setMarketingConsent } from "@/lib/consent-server";
+import { confirmLink, readConfirmLink } from "@/lib/confirm-link";
 import { siteUrl } from "@/lib/env";
 import { isEmailConfigured, sendEmail } from "@/lib/email/send";
 import { accountNotice } from "@/lib/email/templates";
@@ -32,8 +33,7 @@ const err = (message: string): FormState => ({ status: "error", message });
 const TRY_LATER = err("Too many attempts. Please wait a while and try again.");
 const NOT_READY = err("Accounts aren't available yet. (Website owner: the database, the rewards migrations and the email service must all be set up. See docs/REWARDS.md.)");
 
-const linkTo = (type: "signup" | "recovery" | "invite", token: string, next = "") =>
-  `${siteUrl}/account/set-password?type=${type}&token=${encodeURIComponent(token)}${next && `&next=${encodeURIComponent(next)}`}`;
+const resetLink = (token: string) => `${siteUrl}/account/set-password?type=recovery&token=${encodeURIComponent(token)}`;
 
 /** Used only to spot several accounts created from one place. The address itself is never stored. */
 async function ipHash() {
@@ -140,8 +140,8 @@ export async function registerMember(route: "work" | "access", _: FormState, for
       subject: `Confirm your ${BRAND.name} account`,
       heading: "Confirm your email address",
       intro: `Hello ${input.fullName}, welcome to ${BRAND.name}. Confirm this is your email address and choose a password ${access ? "to send your request to our team. We'll email you when they have looked at it" : "to finish creating your account"}.`,
-      cta: { label: "Confirm and choose a password", href: linkTo("signup", link.data.properties.hashed_token, next) },
-      footnote: "This link can be used once and expires soon. If you didn't register, you can ignore this email.",
+      cta: { label: "Confirm and choose a password", href: confirmLink({ id: userId, email: input.email }, { next }) },
+      footnote: "This link works for 7 days and can be used once. If you didn't register, you can ignore this email.",
     }),
   });
   return sent.ok ? done : err("Your details were saved, but we couldn't send the confirmation email. Please submit the form again in a few minutes.");
@@ -161,11 +161,12 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
     db.from("vendor_users").select("user_id").eq("email", parsed.data).limit(1).maybeSingle(),
   ]);
   if (!isDemoLogin(parsed.data) && (member || vendor)) {
+    // Someone who never opened the first email is still joining, so "reset" would make no sense to them.
+    const joining = member && !member.email_verified_at && (member.status === "active" || member.status === "pending");
     const login = member ? await loginEmail(member.id) : parsed.data;
-    const link = login ? await db.auth.admin.generateLink({ type: "recovery", email: login }) : null;
-    if (link?.data?.properties) {
-      // Someone who never opened the first email is still joining, so "reset" would make no sense to them.
-      const joining = member && !member.email_verified_at;
+    const link = login && !joining ? await db.auth.admin.generateLink({ type: "recovery", email: login }) : null;
+    const href = joining ? confirmLink(member) : link?.data?.properties && resetLink(link.data.properties.hashed_token);
+    if (href) {
       const sent = await sendEmail({
         // Never to an office inbox when there is a personal address: a former employer could open it.
         to: member ? securityAddress(member) : parsed.data,
@@ -173,8 +174,8 @@ export async function requestPasswordReset(_: FormState, formData: FormData): Pr
           subject: joining ? `Confirm your ${BRAND.name} account` : `Reset your ${BRAND.name} password`,
           heading: joining ? "Confirm your email address" : "Choose a new password",
           intro: joining ? "Here is your new link. Use the button below to confirm this is your email address and choose a password." : "Use the button below to choose a new password for your account.",
-          cta: { label: joining ? "Confirm and choose a password" : "Choose a new password", href: linkTo("recovery", link.data.properties.hashed_token) },
-          footnote: "This link can be used once and expires soon. If you didn't ask for it, you can ignore this email and your password stays the same.",
+          cta: { label: joining ? "Confirm and choose a password" : "Choose a new password", href },
+          footnote: joining ? "This link works for 7 days and can be used once. If you didn't ask for it, you can ignore this email." : "This link can be used once and expires soon. If you didn't ask for it, you can ignore this email and your password stays the same.",
         }),
       });
       if (!sent.ok) return err("We couldn't send the email. Please try again in a few minutes.");
@@ -225,14 +226,23 @@ export async function setPassword(_: FormState, formData: FormData): Promise<For
   if (!(await rateLimit("set-password", 15, 60 * 60))) return TRY_LATER;
   const type = String(formData.get("type") ?? "");
   const token = String(formData.get("token") ?? "");
-  if (!["signup", "recovery", "invite"].includes(type) || !token) return err("This link isn't complete. Please open it again from the email.");
+  if (!["confirm", "signup", "recovery", "invite"].includes(type) || !token) return err("This link isn't complete. Please open it again from the email.");
   const password = newPassword.safeParse(formData.get("password"));
   if (!password.success) return { status: "error", fieldErrors: { password: password.error.issues[0].message } };
   if (password.data !== formData.get("passwordConfirm")) return { status: "error", fieldErrors: { passwordConfirm: "The passwords don't match." } };
 
   const supabase = await createSessionClient();
-  const { data, error } = await supabase.auth.verifyOtp({ type: type as "signup" | "recovery" | "invite", token_hash: token });
-  if (error || !data.user) return err("This link has expired or was already used. Request a new one from “Forgot password”, or register again.");
+  const expired = err("This link has expired or was already used. If you've chosen a password before, sign in with it. Otherwise get a new link from “Forgot password”.");
+  const joining = type === "confirm" ? await readConfirmLink(token) : null;
+  if (type === "confirm" && !joining) return expired;
+  // Our own link is checked above. Supabase still needs one of its links to confirm the login.
+  const own = joining ? await createServiceClient().auth.admin.generateLink({ type: "recovery", email: joining.email }) : null;
+  const { data, error } = await supabase.auth.verifyOtp(own ? { type: "recovery", token_hash: own.data.properties?.hashed_token ?? "" } : { type: type as "signup" | "recovery" | "invite", token_hash: token });
+  if (error || !data.user) return expired;
+  if (joining?.staffId) {
+    const { error: logError } = await createServiceClient().from("reward_audit_logs").insert({ actor_id: joining.staffId, actor_type: "staff", action: "confirmed_by_team_link", entity_type: "members", entity_id: joining.id, member_id: joining.id, reason: "The person used a link the team sent, not one from their inbox." });
+    if (logError) console.error("[account] team link not logged", logError.message);
+  }
   const changed = await createServiceClient().auth.admin.updateUserById(data.user.id, { password: password.data });
   if (changed.error) {
     await supabase.auth.signOut();

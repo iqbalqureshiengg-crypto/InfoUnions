@@ -95,3 +95,10 @@ export async function actorNames(ids: Array<string | null>) {
     ...(team ?? []).map((t) => [t.id, t.full_name || t.email] as [string, string]),
   ]);
 }
+
+/** Members who confirmed with a link the team sent them, not one from their inbox. */
+export async function confirmedByTeamLink(ids?: string[]) {
+  const query = (await createSessionClient()).from("reward_audit_logs").select("member_id").eq("action", "confirmed_by_team_link");
+  const { data } = await (ids ? query.in("member_id", ids) : query);
+  return new Set((data ?? []).map((l) => l.member_id));
+}

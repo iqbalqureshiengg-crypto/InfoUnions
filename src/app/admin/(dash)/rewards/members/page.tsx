@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { AdminHeader, FilterBar, filterInput, StatusPill, Table, Td } from "@/components/admin/AdminUI";
 import { Pagination } from "@/components/ui/Pagination";
-import { queryMembers } from "@/lib/admin/rewards";
+import { confirmedByTeamLink, queryMembers } from "@/lib/admin/rewards";
 import { requireAdminPage } from "@/lib/auth";
 import { GENDERS, points, verifiedBy } from "@/lib/rewards/config";
 import { firstParam, formatDate, toInt } from "@/lib/utils";
@@ -13,6 +13,7 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
   const sp = await searchParams;
   const f = { q: firstParam(sp.q), status: firstParam(sp.status), city: firstParam(sp.city), gender: firstParam(sp.gender) };
   const r = await queryMembers({ ...f, page: toInt(firstParam(sp.page), 1) });
+  const teamLinks = await confirmedByTeamLink(r.rows.map((m) => m.id));
   return (
     <>
       <AdminHeader title="Members" description={`${points(r.total)} ${r.total === 1 ? "member matches" : "members match"} your filters.`} />
@@ -38,7 +39,7 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
               <Td className="font-semibold tabular-nums">{points(m.wallet?.available)}</Td>
               <Td className="tabular-nums">{points(m.wallet?.earned)}</Td>
               <Td className="text-xs">{m.marketing_consent === null ? "Not asked" : m.marketing_consent ? "Yes" : "No"}</Td>
-              <Td className="text-xs">{m.email_verified_at ? verifiedBy(m) : ""}</Td>
+              <Td className="text-xs">{m.email_verified_at ? verifiedBy(m, teamLinks.has(m.id)) : ""}</Td>
               <Td><div className="flex flex-wrap gap-1.5">{m.status === "pending" && m.email_verified_at ? <StatusPill status="new" label="Waiting" /> : m.status === "rejected" ? <StatusPill status="rejected" label="Declined" /> : m.status === "deleted" ? <StatusPill status="archived" label="Deleted" /> : m.status === "suspended" ? <StatusPill status="suspended" /> : m.email_verified_at ? <StatusPill status="approved" label="Active" /> : <StatusPill status="draft" label="Not confirmed" />}{flags > 0 && <StatusPill status="new" label={`${flags} to review`} />}</div></Td>
             </tr>
           );

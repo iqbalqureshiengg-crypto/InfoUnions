@@ -10,7 +10,7 @@ Do these in order. Until step 5 visitors see no change on the website.
    `supabase/migrations/20261223000001_rewards_schema.sql`, then `supabase/migrations/20261223000002_rewards_functions.sql`.
    They only add new tables and functions. Run each file once.
 2. **Set up email (Resend)**, see SETUP.md. Members confirm their address by email, so nobody can create an account without it.
-   Links in these emails work for as long as Supabase allows (Authentication → Email → "Email OTP expiration", one hour by default).
+   The link that confirms a new account works for 7 days. Password reset and vendor invitation links work for as long as Supabase allows (Authentication → Email → "Email OTP expiration", one hour by default).
 3. **Add a secret on the server** if you want to offer bank transfers. Create it with `openssl rand -hex 32` and save it as `REWARDS_ENCRYPTION_KEY` in Hostinger. Keep a safe copy: bank details saved with one key can't be opened with another. Without it, bank transfer isn't offered.
 4. **Check the rules** in Admin → Rules & Settings, and set up events and quizzes.
 5. Tick **Programme is on**. Links to the programme appear in the header, mobile menu and footer.

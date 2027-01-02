@@ -10,6 +10,7 @@ import { BRAND } from "@/lib/brand";
 import { siteUrl } from "@/lib/env";
 import { createServiceClient, isServiceRoleConfigured } from "@/lib/supabase/service";
 import { isWorkEmail } from "@/lib/utils";
+import { whatsappHref } from "@/lib/whatsapp";
 
 const DAYS = 14;
 const secret = () => process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || "";
@@ -22,12 +23,8 @@ export function inviteLink(a: Pick<Application, "id" | "email">) {
   return `${siteUrl}/account/${isWorkEmail(a.email) ? "register" : "request-access"}?invite=${payload}.${sign(payload)}`;
 }
 
-/** Opens WhatsApp with the message written. The sender can still change it. */
 export function whatsappInvite(a: Application, link: string) {
-  const digits = (a.phone ?? "").replace(/\D/g, "").replace(/^0+/, "");
-  const number = digits.length === 10 ? `91${digits}` : digits;
-  const text = `Hello ${a.full_name}, thank you for joining ${BRAND.name}! To set up your member login, please open this link. Your details are already filled in, so you only need to check them and confirm your email: ${link}`;
-  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
+  return whatsappHref(a.phone, `Hello ${a.full_name}, thank you for joining ${BRAND.name}! To set up your member login, please open this link. Your details are already filled in, so you only need to check them and confirm your email: ${link}`);
 }
 
 /** What the person told us before, or null if the link is wrong, old, or no longer approved. */

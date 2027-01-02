@@ -28,9 +28,9 @@ export type Meeting = Tables["vendor_meetings"]["Row"];
 /** False until the "keep members through job changes" database file has been run. The website works without it, minus those features. */
 export const continuityReady = (s: RewardSettings | undefined | null) => s?.company_check_months !== undefined;
 
-/** How we know who a member is. */
-export const verifiedBy = (m: Pick<Member, "email" | "approved_at" | "status">) =>
-  m.status === "pending" ? "Waiting for approval" : m.status === "rejected" ? "Not approved" : m.approved_at ? "Manually approved" : isWorkEmail(m.email) ? "Official email" : "Not checked";
+/** How we know who a member is. `teamLink`: they confirmed with a link the team sent, so the inbox was never checked. */
+export const verifiedBy = (m: Pick<Member, "email" | "approved_at" | "status">, teamLink = false) =>
+  m.status === "pending" ? "Waiting for approval" : m.status === "rejected" ? "Not approved" : m.approved_at ? "Manually approved" : teamLink ? "Link from the team" : isWorkEmail(m.email) ? "Official email" : "Not checked";
 
 /** What the website announces about an open quiz (from /api/quiz/live). */
 export type LiveQuiz = {

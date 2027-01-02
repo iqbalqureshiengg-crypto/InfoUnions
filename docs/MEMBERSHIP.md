@@ -48,3 +48,5 @@ After 6 months (Rules & Settings, empty = never) members see the question in the
 ## One way to join
 
 Everyone joins through `/account/register`. The old form on the community page, whose entries are under **Admin → Community Applications**, was replaced in January 2027 because people filled it in and still had no login. Approving an old entry doesn't create a login. It gives you a personal link (`src/lib/application-invite.ts`) that opens the sign-up form with the person's own answers in it, for 14 days. They still give consent and confirm their email. The page shows who already has an account.
+
+**When the confirmation email doesn't arrive.** The link in it works for 7 days (`src/lib/confirm-link.ts`), and people can ask for a new one after signing up, on the sign-in page or from "Forgot password". If a company's mail system holds our email back, open the person under **Admin → Members** and use **Send on WhatsApp**. Only do this when you know the number is theirs: nobody has then proved that the inbox belongs to them. The activity log records who sent the link that was used.
