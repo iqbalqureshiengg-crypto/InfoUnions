@@ -48,7 +48,7 @@ The log on their page keeps your name and note. With a personal email, the old o
 
 If they have already joined again with the new address, the form tells you. Ask them to delete that second account (My account → Privacy) and send the link again. Move any points it had with *Adjust points*.
 
-**How members are asked for a personal email.** The sign-up form has an optional field. Anyone without a confirmed one sees the question at the top of their account until they confirm it. To email those who haven't, open **Admin → Members**, choose the *No personal email* filter and press **Remind them by email**. Nobody gets it in their first 3 days, more than three times, or twice within 30 days. Nothing is sent unless you press the button.
+**How members are asked for a personal email.** Everyone who joins with an official email must give one at sign-up (while *Only accept work email addresses* is on in Rules & Settings). They get a link at it after confirming the official address. Anyone without a confirmed one, including members from before January 2027, sees the question at the top of their account until they confirm it. To email those who haven't, open **Admin → Members**, choose the *No personal email* filter and press **Remind them by email**. Nobody gets it in their first 3 days, more than three times, or twice within 30 days. Nothing is sent unless you press the button.
 
 ## "Do you still work there?"
 

@@ -63,6 +63,11 @@ export async function registerMember(route: "work" | "access", _: FormState, for
     return { status: "error", fieldErrors: { email: "Please use your official work email. If you don't have one, use your personal email instead." } };
   }
 
+  // Without one, a lost office inbox would lock the person out. The form marks it as required under the same condition.
+  if (!access && ready && config.settings.require_work_email && !personalEmail) {
+    return { status: "error", message: "Please correct the highlighted fields.", fieldErrors: { personalEmail: "Enter a personal email, such as your Gmail. It keeps your account yours when you change jobs." } };
+  }
+
   // Where to go once the account is ready, for example the quiz that brought them here.
   const next = safeNext(formData.get("next"), "");
   const db = createServiceClient();
