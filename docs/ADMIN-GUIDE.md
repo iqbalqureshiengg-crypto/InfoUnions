@@ -24,7 +24,7 @@ Only contact people about events and offers if they said yes. Get the list from 
 
 ## Approving members and job changes
 
-People who can't share an official email wait in **Reviews & Disputes**. See [MEMBERSHIP.md](MEMBERSHIP.md).
+People who can't share an official email wait in **Reviews & Disputes**. If a member left their company and can't sign in any more, open them in **Members** and use *They can't get into their account*. See [MEMBERSHIP.md](MEMBERSHIP.md).
 
 ## Rewards
 

@@ -62,17 +62,39 @@ async function sendConfirmLink(to: string, member: Member, kind: "personal_email
   });
 }
 
+/** Sent when the team moves the account of someone who can't open their old inbox any more. */
+async function sendMoveLink(to: string, member: Member, token: string) {
+  return sendEmail({
+    to,
+    ...accountNotice({
+      subject: `Get back into your ${BRAND.name} account`,
+      heading: "Get back into your account",
+      intro: `Hello ${member.full_name}, our team is moving your account to this email address. Choose a new password to finish. Your points, badges and history stay as they are.`,
+      cta: { label: "Choose a new password", href: `${siteUrl}/account/set-password?type=move&token=${encodeURIComponent(token)}` },
+      footnote: `This link works once, for ${LINK_HOURS} hours. If you didn't ask for it, you can ignore this email and nothing changes.`,
+    }),
+  });
+}
+
 type EmailChange = { kind: "personal_email" | "work_email"; email: string; company?: string; designation?: string };
+/**
+ * A link from the team opens without signing in, so it must never be mixed up
+ * with the ordinary one, which a mistyped address could receive. The stored hash
+ * is made differently, and covers the id of the staff member who sent it.
+ */
+const hashTeamToken = (token: string) => hashToken(`team:${token}`);
+
 /** Saves the request and emails the link. Nothing on the account changes until the link is used. */
-export async function requestEmailChange(member: Member, c: EmailChange): Promise<{ ok: true } | { ok: false; message: string }> {
+export async function requestEmailChange(member: Member, c: EmailChange, staff?: { id: string; note: string }): Promise<{ ok: true } | { ok: false; message: string }> {
   if (!isEmailConfigured()) return { ok: false, message: "We can't send emails right now, so this can't be changed. Please try again later." };
   const link = newLink();
+  const token = staff ? `${staff.id}.${link.token}` : link.token;
   const res = await callRewards("members_request_change", {
     p_member: member.id, p_kind: c.kind, p_email: c.email, p_company: c.company ?? null, p_designation: c.designation ?? null,
-    p_linkedin: null, p_note: null, p_token_hash: link.hash, p_expires: link.expires,
+    p_linkedin: null, p_note: staff?.note ?? null, p_token_hash: staff ? hashTeamToken(token) : link.hash, p_expires: link.expires,
   });
   if (!res.ok) return res;
-  const sent = await sendConfirmLink(c.email, member, c.kind, link.token);
+  const sent = await (staff ? sendMoveLink(c.email, member, token) : sendConfirmLink(c.email, member, c.kind, token));
   return sent.ok ? { ok: true } : { ok: false, message: "We couldn't send the confirmation email. Please try again in a few minutes." };
 }
 
@@ -88,6 +110,30 @@ export async function changeForToken(member: Member, token: string): Promise<Cha
   const { data } = await createServiceClient().from("member_change_requests").select("*")
     .eq("token_hash", hashToken(token)).eq("member_id", member.id).eq("status", "waiting").gt("expires_at", new Date().toISOString()).maybeSingle();
   return data;
+}
+
+/** The open move a link from the team belongs to, or null if it is wrong, old or already used. */
+export async function teamMove(token: string) {
+  if (!/^[0-9a-f-]{36}\./.test(token)) return null;
+  const { data } = await createServiceClient().from("member_change_requests").select("*, member:members(*)")
+    .eq("token_hash", hashTeamToken(token)).eq("status", "waiting").gt("expires_at", new Date().toISOString()).maybeSingle();
+  if (!data?.member || data.member.status !== "active") return null;
+  const { member, ...change } = data;
+  return { member, change, staff: { id: token.slice(0, 36), note: change.note ?? "" } };
+}
+
+/** Warns the addresses we already know, in case the person who contacted the team isn't the member. */
+export async function sendMoveWarning(member: Member) {
+  const to = [...new Set([member.email, member.personal_email])].filter((v): v is string => Boolean(v));
+  return Promise.all(to.map((address) => sendEmail({
+    to: address,
+    ...accountNotice({
+      subject: `Is this you? Your ${BRAND.name} account is being moved`,
+      heading: "Your account is being moved to another email address",
+      intro: `Hello ${member.full_name}, we were told that you can't open this inbox any more and want to use a different email address for your account.`,
+      footnote: "If this wasn't you, please reply to this email straight away.",
+    }),
+  })));
 }
 
 const TAKEN = "This address already belongs to another account. If both are yours, please contact us and we'll help.";
@@ -194,6 +240,67 @@ export async function sendCompanyChecks(): Promise<number> {
     if (sent.ok) count++;
     // Not sent: clear the mark so the next run tries again.
     else await createServiceClient().from("members").update({ company_check_sent_at: null }).eq("id", m.id);
+  }
+  return count;
+}
+
+/** Logins that are also used for the team or vendor area can't have a second address. */
+export async function usedByTeamOrVendor(ids: string[]) {
+  const db = createServiceClient();
+  const [{ data: team }, { data: vendors }] = await Promise.all([db.from("admin_users").select("id").in("id", ids), db.from("vendor_users").select("user_id").in("user_id", ids)]);
+  return new Set([...(team ?? []).map((t) => t.id), ...(vendors ?? []).map((v) => v.user_id)]);
+}
+
+/** Null when there is nothing to ask. Otherwise the address that is waiting to be confirmed, if any. */
+export async function personalEmailMissing(member: Member): Promise<{ waitingFor: string | null } | null> {
+  if (member.status !== "active" || !member.company_confirmed_at || member.personal_email || member.approved_at) return null;
+  const [open, others] = await Promise.all([openChanges(member.id), usedByTeamOrVendor([member.id])]);
+  return others.size ? null : { waitingFor: open.find((c) => c.kind === "personal_email")?.email ?? null };
+}
+
+const REMINDER = { log: "personal_email_reminder", firstAfterDays: 3, againAfterDays: 30, most: 3, perRun: 50 };
+
+/**
+ * Asks members who have only an official address to add a personal one, while they
+ * can still open that inbox. The activity log remembers who was asked and when.
+ * Switched off together with the "do you still work there?" question.
+ */
+export async function sendPersonalEmailReminders(): Promise<number> {
+  if (!isServiceRoleConfigured() || !isEmailConfigured()) return 0;
+  const db = createServiceClient();
+  const { data: settings } = await db.from("reward_settings").select("company_check_months").maybeSingle();
+  if (!settings?.company_check_months) return 0;
+  const ago = (days: number) => new Date(Date.now() - days * 86400_000).toISOString();
+  let count = 0;
+  for (let from = 0; count < REMINDER.perRun; from += 100) {
+    const { data: page } = await db.from("members").select("id, full_name, email")
+      .eq("status", "active").is("personal_email", null).is("approved_at", null).not("email_verified_at", "is", null).lt("created_at", ago(REMINDER.firstAfterDays))
+      .order("created_at").order("id").range(from, from + 99);
+    if (!page?.length) break;
+    const { data: logs, error: unreadable } = await db.from("reward_audit_logs").select("member_id, created_at").eq("action", REMINDER.log).in("member_id", page.map((m) => m.id));
+    if (unreadable) return count;
+    const due = page.filter((m) => {
+      const mine = logs.filter((l) => l.member_id === m.id);
+      return mine.length < REMINDER.most && !mine.some((l) => Date.parse(l.created_at) > Date.now() - REMINDER.againAfterDays * 86400_000);
+    });
+    const skip = due.length ? await usedByTeamOrVendor(due.map((m) => m.id)) : new Set<string>();
+    for (const m of due.filter((d) => !skip.has(d.id)).slice(0, REMINDER.perRun - count)) {
+      // Written first, and the log can't be changed: a problem here must never lead to the same email every few hours.
+      const { error } = await db.from("reward_audit_logs").insert({ actor_type: "system", action: REMINDER.log, entity_type: "members", entity_id: m.id, member_id: m.id });
+      if (error) return count;
+      const sent = await sendEmail({
+        to: m.email,
+        ...accountNotice({
+          subject: `Add a personal email to your ${BRAND.name} account`,
+          heading: "Keep your account when you change jobs",
+          intro: `Hello ${m.full_name}, you sign in with your official email address. If you leave your company, you won't be able to open links we send there. Add a personal email address now, and your account, points and history stay with you.`,
+          cta: { label: "Add a personal email", href: `${siteUrl}/account/company#personal` },
+          footnote: "We use it to sign you in and for messages about your account. We don't send offers to it or give it to vendors.",
+        }),
+      });
+      if (!sent.ok) return count; // the email service has a problem, so leave the others for the next run
+      count++;
+    }
   }
   return count;
 }

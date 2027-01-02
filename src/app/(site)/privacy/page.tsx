@@ -30,7 +30,7 @@ We still send messages you need, such as about your account, your inquiry or an 
 
 ## When you change jobs
 
-Your account belongs to you, not to your employer. When you move, your points and history move with you, and your old official address stops opening the account. We keep a list of the addresses and companies you've used here, so that your past events and inquiries stay yours and not those of the next person with that address. From time to time we ask whether you still work at the same company.
+Your account belongs to you, not to your employer. When you move, your points and history move with you, and your old official address stops opening the account. We keep a list of the addresses and companies you've used here, so that your past events and inquiries stay yours and not those of the next person with that address. From time to time we ask whether you still work at the same company, and remind you to add a personal email if you haven't. If you can't open your old inbox any more and have forgotten your password, our team can move your account to your new email address. We check that it is you first, for example by calling the phone number on your account, and we send a notice to the old address.
 
 We compare phone numbers, LinkedIn links and email addresses between accounts to find people who have more than one. A person on our team makes any decision about it.
 

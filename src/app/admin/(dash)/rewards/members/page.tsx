@@ -24,7 +24,7 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
           <select name="gender" defaultValue={f.gender ?? ""} className={filterInput}><option value="">All</option>{GENDERS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}</select>
         </label>
         <label className="text-xs font-semibold text-muted">Status<br />
-          <select name="status" defaultValue={f.status ?? ""} className={filterInput}><option value="">All</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="contactable">Agreed to be contacted</option><option value="unverified">Email not confirmed</option><option value="waiting">Waiting for approval</option><option value="manual">Manually approved</option><option value="check">Asked if they moved, no answer</option><option value="deleted">Deleted</option></select>
+          <select name="status" defaultValue={f.status ?? ""} className={filterInput}><option value="">All</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="contactable">Agreed to be contacted</option><option value="unverified">Email not confirmed</option><option value="waiting">Waiting for approval</option><option value="manual">Manually approved</option><option value="nopersonal">No personal email</option><option value="check">Asked if they moved, no answer</option><option value="deleted">Deleted</option></select>
         </label>
       </FilterBar>
       <Table head={["Member", "Company", "City", "Joined", "Available", "Earned", "May contact", "Verified by", "Status"]} empty={!r.rows.length}>

@@ -6,11 +6,13 @@ import { ActionForm, SubmitButton, TextAreaField, TextField } from "@/components
 import { Pagination } from "@/components/ui/Pagination";
 import { adjustPoints, reverseTransaction, reviewFlag, setMemberStatus, stopContactingMember } from "@/app/admin/actions/rewards";
 import { CopyField } from "@/components/account/CopyField";
+import { MoveAccountForm } from "@/components/admin/MoveAccountForm";
 import { AccessDecision, ChangeDecision, DuplicateNote } from "@/components/admin/MemberReview";
 import { actorNames, companyChanges, confirmedByTeamLink, duplicateMatches } from "@/lib/admin/rewards";
 import { requireAdminPage } from "@/lib/auth";
 import { BRAND } from "@/lib/brand";
 import { confirmLink } from "@/lib/confirm-link";
+import { securityAddress } from "@/lib/membership";
 import { whatsappHref } from "@/lib/whatsapp";
 import { FLAG_KIND, genderLabel, points, signedPoints, TRANSACTION_KIND, verifiedBy } from "@/lib/rewards/config";
 import { createSessionClient } from "@/lib/supabase/server";
@@ -87,7 +89,7 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
         </div>
         <div className="space-y-6">
           {!deleted && <Panel title="Profile">
-            <Facts rows={[["Verified by", m.email_verified_at ? verifiedBy(m, teamLinks.has(id)) : null], ["Personal email", m.personal_email], ["Phone", m.phone], ["Company", m.company], ["Designation", m.designation], ["Role", m.leadership_role], ["Industry", m.industry], ["City", m.city], ["Gender", genderLabel(m.gender)], ["LinkedIn", m.linkedin_url && <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-brand">Open</a>], ["Joined", formatDate(m.created_at)], ["Company last confirmed", m.company_confirmed_at && formatDate(m.company_confirmed_at)], ["Earlier companies", changes.filter((c) => c.status === "done" && c.previous_company && c.previous_company !== c.company).map((c) => `${c.previous_company} (until ${formatDate(c.decided_at)})`).join(", ")], ["Referred by", referredBy?.referrer ? `${referredBy.referrer.full_name} (${referredBy.status})` : null], ["People referred", referrals ? String(referrals) : null]]} />
+            <Facts rows={[["Verified by", m.email_verified_at ? verifiedBy(m, teamLinks.has(id)) : null], ["Personal email", m.personal_email ?? (m.company_confirmed_at && !m.approved_at ? "Not added" : null)], ["Phone", m.phone], ["Company", m.company], ["Designation", m.designation], ["Role", m.leadership_role], ["Industry", m.industry], ["City", m.city], ["Gender", genderLabel(m.gender)], ["LinkedIn", m.linkedin_url && <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-brand">Open</a>], ["Joined", formatDate(m.created_at)], ["Company last confirmed", m.company_confirmed_at && formatDate(m.company_confirmed_at)], ["Earlier companies", changes.filter((c) => c.status === "done" && c.previous_company && c.previous_company !== c.company).map((c) => `${c.previous_company} (until ${formatDate(c.decided_at)})`).join(", ")], ["Referred by", referredBy?.referrer ? `${referredBy.referrer.full_name} (${referredBy.status})` : null], ["People referred", referrals ? String(referrals) : null]]} />
           </Panel>}
           <Panel title="Permission to contact">
             {!deleted && <p className="text-sm">{m.marketing_consent === null ? <><strong>Not asked yet.</strong> They see the question when they next sign in. Don&apos;t contact them about events or offers until they say yes.</> : m.marketing_consent ? <><strong>Yes.</strong> You may contact them about events, community activities, offers and vendor services.{!m.email_verified_at && " Wait until they confirm their email address."}</> : <><strong>No.</strong> Only send messages they need, such as about an event they registered for.</>}</p>}
@@ -102,6 +104,13 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
               </details>
             )}
           </Panel>
+          {m.status === "active" && m.email_verified_at && m.company_confirmed_at && m.id !== admin.id && <Panel title="They can't get into their account">
+            <p className="text-sm leading-6 text-muted">For someone who left their company, can&apos;t open {securityAddress(m)} any more and forgot their password. We email a link to their new address. They choose a password and keep their points and history.</p>
+            <details className="mt-3"><summary className="cursor-pointer text-sm font-semibold text-brand">Move to a new email</summary>
+              <p className="my-4 rounded-lg border border-brand/30 bg-brand-tint px-4 py-3 text-sm leading-6"><strong>First make sure it is really them.</strong> {m.phone ? <>Call {m.phone}, the number on their account.</> : "There is no phone number on their account, so check in another way you trust."} Don&apos;t rely on the message or number that contacted you, because whoever opens the link gets the account.</p>
+              <MoveAccountForm memberId={id} designation={m.designation} personalOnly={Boolean(m.personal_email || m.approved_at)} />
+            </details>
+          </Panel>}
           {!deleted && !waiting && <Panel title="Adjust points">
             <ActionForm action={adjustPoints.bind(null, id, randomUUID())} spamProtection={false} className="space-y-3">
               <TextField name="points" label="Points" required placeholder="500 or -500" inputMode="text" />

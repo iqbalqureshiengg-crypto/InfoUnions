@@ -25,7 +25,30 @@ Only administrators see this, in **Reviews & Disputes** and on each member's pag
 - **Requests to join** and **Changes of company.** Open the LinkedIn profile, compare name, role and company, then approve or decline with a note. If you decline, the person sees the note. A declined request to join can still be approved later.
 - **May be a second account.** The newer account is flagged when it shares a phone number, LinkedIn profile or earlier email address with another. It can't redeem until you decide. Colleagues can share an office number, so look before you choose. If it is one person, keep one account: suspend the other, and use *Adjust points* on the one you keep if points should move. Write the reason in both.
 
-**Members** shows how each person was verified: *Official email*, *Manually approved*, or *Waiting for approval*. There are filters for each, and for people who were asked whether they moved and haven't answered.
+- **They can't get into their account.** See the next section.
+
+**Members** shows how each person was verified: *Official email*, *Manually approved*, or *Waiting for approval*. There are filters for each, for people with *No personal email*, and for people who were asked whether they moved and haven't answered.
+
+## When someone leaves their company without a personal email
+
+| | What happens |
+| --- | --- |
+| They remember the password | Nothing is lost. They sign in with the old email and password as usual, then change their email under **Company & email**. |
+| They forgot the password, but can open the old inbox | "Forgot password" works as usual. |
+| They forgot the password and lost the inbox | The team moves the account for them. |
+
+To move an account, open the person in **Admin → Members** and use **They can't get into their account → Move to a new email**:
+
+1. Make sure it is really them. Call the phone number on the account, not the number that contacted you. Whoever opens the link gets the account.
+2. Enter their new personal or official email, and how you checked.
+3. They get a link at the new address, which works once, for 48 hours. The old addresses get a warning.
+4. When they choose a password, the account moves. Points, badges and history stay, and old devices are signed out.
+
+The log on their page keeps your name and note. With a personal email, the old official address stays on the account as a name to sign in with, but password links no longer go there. It goes away when they update their company.
+
+If they have already joined again with the new address, the form tells you. Ask them to delete that second account (My account → Privacy) and send the link again. Move any points it had with *Adjust points*.
+
+**How members are asked for a personal email.** The sign-up form has an optional field. Anyone without a confirmed one sees the question at the top of their account until they confirm it. They also get a reminder by email 3 days after joining, and at most two more, at least 30 days apart. Emptying the "still work there" setting below also stops these reminders.
 
 ## "Do you still work there?"
 
@@ -33,8 +56,8 @@ After 6 months (Rules & Settings, empty = never) members see the question in the
 
 ## Limits
 
-- A member with no personal email whose old office inbox is still open can lose the account to whoever reads it. Encourage members to add one.
-- Someone who has lost both the inbox and the password can't get back in alone. They can join again with their new address. The new account is flagged, and you can move the points.
+- A member with no personal email whose old office inbox is still open can lose the account to whoever reads it. Use the *No personal email* filter to see who still needs one.
+- Two accounts can't be joined into one. Keep one and delete or suspend the other.
 - Logins that are also used for the team or vendor area can't change address here.
 
 ## For developers
@@ -42,7 +65,8 @@ After 6 months (Rules & Settings, empty = never) members see the question in the
 - `members.email` is the login address. `approved_at` set means it is a personal address and the team approved the person.
 - `member_emails` keeps who had which address and when. A successor who is given the same company address doesn't inherit anything.
 - `src/lib/membership.ts` changes the Supabase login and then calls `members_apply_change`. If the second step fails, the login is put back.
-- `src/instrumentation.ts` starts the company check. `members_claim_company_checks` marks people as it hands them out, so several servers never email twice.
+- A link from the team (`requestEmailChange` with `staff`, read by `teamMove`) opens without signing in. Its hash is made differently from the ordinary confirm link, so one can never be used as the other.
+- `src/instrumentation.ts` starts the company check and the personal email reminders (`sendPersonalEmailReminders`, which uses the activity log to remember who was asked). `members_claim_company_checks` marks people as it hands them out, so several servers never email twice.
 - Tests: `supabase/tests/database/continuity.test.sql`.
 
 ## One way to join
