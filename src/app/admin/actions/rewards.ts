@@ -16,7 +16,7 @@ import { accountNotice } from "@/lib/email/templates";
 import { BRAND, DEMO_LOGINS, type AdminModule } from "@/lib/constants";
 import { AUDIENCE_LEVELS, CAMPAIGN_CATEGORIES, MEETING_STATUS, outcomeText, points, PROFILE_FIELDS, REDEMPTION_STATUS, REWARDS, TIE_BREAKERS } from "@/lib/rewards/config";
 import { decryptBankDetails, type BankDetails } from "@/lib/rewards/crypto";
-import { applyChange, findMemberByEmail, requestEmailChange, sendMoveWarning, usedByTeamOrVendor } from "@/lib/membership";
+import { applyChange, findMemberByEmail, REMINDER, requestEmailChange, sendMoveWarning, sendPersonalEmailReminders, usedByTeamOrVendor } from "@/lib/membership";
 import { getVendorPlan } from "@/lib/vendor-plan";
 import { callRewards, failed, type CreditResult, type RewardsFunction } from "@/lib/rewards/server";
 import { createServiceClient } from "@/lib/supabase/service";
@@ -248,6 +248,17 @@ export async function decideCompanyChange(changeId: string, _: FormState, fd: Fo
     });
     revalidatePath("/admin", "layout");
     return ok(`${approve ? "Approved. The account has moved to the new company." : "Declined."} ${sent.ok ? "They have been emailed." : "The email to them couldn't be sent, so please tell them yourself."}`);
+  });
+}
+
+export async function remindPersonalEmail(_: FormState): Promise<FormState> {
+  void _;
+  return adminAction("rewards", async ({ admin }) => {
+    if (!isEmailConfigured()) return err("The email service isn't set up, so nothing was sent.");
+    const count = await sendPersonalEmailReminders(admin.id);
+    revalidatePath("/admin/rewards", "layout");
+    if (!count) return ok("No emails were sent. Nobody is due for a reminder right now.");
+    return ok(`${count === 1 ? "1 member was" : `${count} members were`} reminded by email.${count >= REMINDER.perRun ? " Press again to remind more." : ""}`);
   });
 }
 

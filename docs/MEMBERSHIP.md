@@ -48,7 +48,7 @@ The log on their page keeps your name and note. With a personal email, the old o
 
 If they have already joined again with the new address, the form tells you. Ask them to delete that second account (My account → Privacy) and send the link again. Move any points it had with *Adjust points*.
 
-**How members are asked for a personal email.** The sign-up form has an optional field. Anyone without a confirmed one sees the question at the top of their account until they confirm it. They also get a reminder by email 3 days after joining, and at most two more, at least 30 days apart. Emptying the "still work there" setting below also stops these reminders.
+**How members are asked for a personal email.** The sign-up form has an optional field. Anyone without a confirmed one sees the question at the top of their account until they confirm it. To email those who haven't, open **Admin → Members**, choose the *No personal email* filter and press **Remind them by email**. Nobody gets it in their first 3 days, more than three times, or twice within 30 days. Nothing is sent unless you press the button.
 
 ## "Do you still work there?"
 
@@ -66,7 +66,7 @@ After 6 months (Rules & Settings, empty = never) members see the question in the
 - `member_emails` keeps who had which address and when. A successor who is given the same company address doesn't inherit anything.
 - `src/lib/membership.ts` changes the Supabase login and then calls `members_apply_change`. If the second step fails, the login is put back.
 - A link from the team (`requestEmailChange` with `staff`, read by `teamMove`) opens without signing in. Its hash is made differently from the ordinary confirm link, so one can never be used as the other.
-- `src/instrumentation.ts` starts the company check and the personal email reminders (`sendPersonalEmailReminders`, which uses the activity log to remember who was asked). `members_claim_company_checks` marks people as it hands them out, so several servers never email twice.
+- `src/instrumentation.ts` starts the company check. `sendPersonalEmailReminders` uses the activity log to remember who was asked, and runs only from the button. Don't start it with the server: pull request previews may run with the live settings. `members_claim_company_checks` marks people as it hands them out, so several servers never email twice.
 - Tests: `supabase/tests/database/continuity.test.sql`.
 
 ## One way to join

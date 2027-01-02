@@ -258,18 +258,17 @@ export async function personalEmailMissing(member: Member): Promise<{ waitingFor
   return others.size ? null : { waitingFor: open.find((c) => c.kind === "personal_email")?.email ?? null };
 }
 
-const REMINDER = { log: "personal_email_reminder", firstAfterDays: 3, againAfterDays: 30, most: 3, perRun: 50 };
+export const REMINDER = { log: "personal_email_reminder", firstAfterDays: 3, againAfterDays: 30, most: 3, perRun: 50 };
 
 /**
  * Asks members who have only an official address to add a personal one, while they
  * can still open that inbox. The activity log remembers who was asked and when.
- * Switched off together with the "do you still work there?" question.
+ * Runs only when an administrator presses the button. Never start it by itself
+ * with the server: a pull request preview may run with the live settings.
  */
-export async function sendPersonalEmailReminders(): Promise<number> {
+export async function sendPersonalEmailReminders(staffId: string): Promise<number> {
   if (!isServiceRoleConfigured() || !isEmailConfigured()) return 0;
   const db = createServiceClient();
-  const { data: settings } = await db.from("reward_settings").select("company_check_months").maybeSingle();
-  if (!settings?.company_check_months) return 0;
   const ago = (days: number) => new Date(Date.now() - days * 86400_000).toISOString();
   let count = 0;
   for (let from = 0; count < REMINDER.perRun; from += 100) {
@@ -285,8 +284,8 @@ export async function sendPersonalEmailReminders(): Promise<number> {
     });
     const skip = due.length ? await usedByTeamOrVendor(due.map((m) => m.id)) : new Set<string>();
     for (const m of due.filter((d) => !skip.has(d.id)).slice(0, REMINDER.perRun - count)) {
-      // Written first, and the log can't be changed: a problem here must never lead to the same email every few hours.
-      const { error } = await db.from("reward_audit_logs").insert({ actor_type: "system", action: REMINDER.log, entity_type: "members", entity_id: m.id, member_id: m.id });
+      // Written first, and the log can't be changed: a problem here must never lead to the same email twice.
+      const { error } = await db.from("reward_audit_logs").insert({ actor_id: staffId, actor_type: "staff", action: REMINDER.log, entity_type: "members", entity_id: m.id, member_id: m.id });
       if (error) return count;
       const sent = await sendEmail({
         to: m.email,
