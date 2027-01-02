@@ -5,9 +5,13 @@ import { DecisionForm, Facts, Figure } from "@/components/admin/RewardsUI";
 import { ActionForm, SubmitButton, TextAreaField, TextField } from "@/components/forms/FormKit";
 import { Pagination } from "@/components/ui/Pagination";
 import { adjustPoints, reverseTransaction, reviewFlag, setMemberStatus, stopContactingMember } from "@/app/admin/actions/rewards";
+import { CopyField } from "@/components/account/CopyField";
 import { AccessDecision, ChangeDecision, DuplicateNote } from "@/components/admin/MemberReview";
-import { actorNames, companyChanges, duplicateMatches } from "@/lib/admin/rewards";
+import { actorNames, companyChanges, confirmedByTeamLink, duplicateMatches } from "@/lib/admin/rewards";
 import { requireAdminPage } from "@/lib/auth";
+import { BRAND } from "@/lib/brand";
+import { confirmLink } from "@/lib/confirm-link";
+import { whatsappHref } from "@/lib/whatsapp";
 import { FLAG_KIND, genderLabel, points, signedPoints, TRANSACTION_KIND, verifiedBy } from "@/lib/rewards/config";
 import { createSessionClient } from "@/lib/supabase/server";
 import { formatDate, formatDateTime, toInt } from "@/lib/utils";
@@ -17,7 +21,7 @@ const SIZE = 25;
 const CONSENT_SOURCE: Record<string, string> = { sign_up: "at sign-up", account: "in their account", unsubscribe_page: "on the unsubscribe page" };
 
 export default async function MemberAdmin({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ page?: string }> }) {
-  await requireAdminPage("rewards");
+  const admin = await requireAdminPage("rewards");
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const page = Math.max(1, toInt((await searchParams).page, 1));
@@ -33,7 +37,7 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
     db.from("consent_records").select("id, granted, source, notice, created_at, recorded_by").eq("member_id", id).eq("purpose", "marketing").order("created_at", { ascending: false }).limit(10),
   ]);
   if (!m) notFound();
-  const [changes, duplicates] = await Promise.all([m.company_confirmed_at ? companyChanges(id) : [], duplicateMatches([id])]);
+  const [changes, duplicates, teamLinks] = await Promise.all([m.company_confirmed_at ? companyChanges(id) : [], duplicateMatches([id]), confirmedByTeamLink([id])]);
   const waiting = m.status === "pending" || m.status === "rejected";
   const rows = tx.data ?? [];
   const { data: reversals } = rows.length ? await db.from("reward_transactions").select("related_transaction_id").eq("kind", "reversal").in("related_transaction_id", rows.map((r) => r.id)) : { data: [] };
@@ -53,6 +57,7 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="min-w-0 space-y-6 xl:col-span-2">
           {waiting && m.email_verified_at && <Panel title="Request to join without an official email"><AccessDecision member={m} matches={duplicates.get(id)} /></Panel>}
+          {!m.email_verified_at && (m.status === "active" || m.status === "pending") && <Panel title="They haven't confirmed their email"><ConfirmInvite member={m} staffId={admin.id} /></Panel>}
           {changes.filter((c) => c.status === "review").map((c) => <Panel key={c.id} title="Change of company to check"><ChangeDecision change={c} /></Panel>)}
           {flags?.filter((f) => f.status === "open").map((f) => (
             <Panel key={f.id} title={`To review: ${FLAG_KIND[f.kind] ?? f.kind}`}>
@@ -82,7 +87,7 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
         </div>
         <div className="space-y-6">
           {!deleted && <Panel title="Profile">
-            <Facts rows={[["Verified by", m.email_verified_at ? verifiedBy(m) : null], ["Personal email", m.personal_email], ["Phone", m.phone], ["Company", m.company], ["Designation", m.designation], ["Role", m.leadership_role], ["Industry", m.industry], ["City", m.city], ["Gender", genderLabel(m.gender)], ["LinkedIn", m.linkedin_url && <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-brand">Open</a>], ["Joined", formatDate(m.created_at)], ["Company last confirmed", m.company_confirmed_at && formatDate(m.company_confirmed_at)], ["Earlier companies", changes.filter((c) => c.status === "done" && c.previous_company && c.previous_company !== c.company).map((c) => `${c.previous_company} (until ${formatDate(c.decided_at)})`).join(", ")], ["Referred by", referredBy?.referrer ? `${referredBy.referrer.full_name} (${referredBy.status})` : null], ["People referred", referrals ? String(referrals) : null]]} />
+            <Facts rows={[["Verified by", m.email_verified_at ? verifiedBy(m, teamLinks.has(id)) : null], ["Personal email", m.personal_email], ["Phone", m.phone], ["Company", m.company], ["Designation", m.designation], ["Role", m.leadership_role], ["Industry", m.industry], ["City", m.city], ["Gender", genderLabel(m.gender)], ["LinkedIn", m.linkedin_url && <a href={m.linkedin_url} target="_blank" rel="noopener noreferrer" className="text-brand">Open</a>], ["Joined", formatDate(m.created_at)], ["Company last confirmed", m.company_confirmed_at && formatDate(m.company_confirmed_at)], ["Earlier companies", changes.filter((c) => c.status === "done" && c.previous_company && c.previous_company !== c.company).map((c) => `${c.previous_company} (until ${formatDate(c.decided_at)})`).join(", ")], ["Referred by", referredBy?.referrer ? `${referredBy.referrer.full_name} (${referredBy.status})` : null], ["People referred", referrals ? String(referrals) : null]]} />
           </Panel>}
           <Panel title="Permission to contact">
             {!deleted && <p className="text-sm">{m.marketing_consent === null ? <><strong>Not asked yet.</strong> They see the question when they next sign in. Don&apos;t contact them about events or offers until they say yes.</> : m.marketing_consent ? <><strong>Yes.</strong> You may contact them about events, community activities, offers and vendor services.{!m.email_verified_at && " Wait until they confirm their email address."}</> : <><strong>No.</strong> Only send messages they need, such as about an event they registered for.</>}</p>}
@@ -115,6 +120,20 @@ export default async function MemberAdmin({ params, searchParams }: { params: Pr
             </ul>
           </Panel>
         </div>
+      </div>
+    </>
+  );
+}
+
+function ConfirmInvite({ member: m, staffId }: { member: { id: string; full_name: string; email: string; phone: string | null; status: string }; staffId: string }) {
+  const link = confirmLink(m, { staffId });
+  const text = `Hello ${m.full_name}, thank you for joining ${BRAND.name}! Our email may not have reached your inbox, so here is your personal link. Open it and choose a password${m.status === "pending" ? " to send your request to our team" : " to start using your account"}: ${link}`;
+  return (
+    <>
+      <p className="text-sm text-muted">If our email didn&apos;t reach them, send the link yourself. They choose a password and the account opens{m.status === "pending" && " once you approve it"}. Only send it if you know this is {m.full_name}&apos;s number, because whoever opens the link gets the account for {m.email}. It works for 7 days, once.</p>
+      <div className="mt-3 grid gap-3 md:grid-cols-[auto_1fr]">
+        {m.phone && <a href={whatsappHref(m.phone, text)} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center justify-center rounded-md bg-brand px-4 text-sm font-semibold text-white">Send on WhatsApp</a>}
+        <CopyField value={link} label={`Confirm link for ${m.full_name}`} />
       </div>
     </>
   );
