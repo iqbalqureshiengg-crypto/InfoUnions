@@ -11,8 +11,8 @@ We collect only what you give us, plus a record of what you do in your member ac
 
 - **Send a business inquiry.** We collect: name, work email, phone, company, designation, your requirement. We use it to review it and, if our team approves it, share it with the solution provider you chose.
 - **Register for an event.** We collect: name, email, phone, company, designation, attendance. We use it to manage your registration and contact you about that event.
-- **Create a member account.** We collect: name, work email, phone, company, designation, city, your gender if you choose to tell us, and any profile details you add, such as your industry and company size. City and gender help our team plan events, and vendors don't receive your gender. We use it to run your account and the rewards programme, and prevent misuse.
-- **Add a personal email to your account (optional).** We use it to let you sign in, to send password links and account notices, and to ask whether you've changed jobs. We don't send offers to it, and vendors don't receive it.
+- **Create a member account.** We collect: name, work email, personal email, phone, company, designation, city, your gender if you choose to tell us, and any profile details you add, such as your industry and company size. City and gender help our team plan events, and vendors don't receive your gender. We use it to run your account and the rewards programme, and prevent misuse.
+- **Your personal email.** We ask for it when you join with a work email, so that you keep your account when you change jobs. We use it to let you sign in, to send password links and account notices, and to ask whether you've changed jobs. We don't send offers to it, and vendors don't receive it.
 - **Ask to join, or change company, without an official email.** We collect: a personal email, your LinkedIn profile link, and your phone, company and designation. Our team opens your LinkedIn profile to confirm who you are and where you work. We don't copy or store anything else from LinkedIn. If you join this way your personal email is your main address, so it is the one we and vendors use in the cases described below.
 - **Earn or redeem points.** We collect: activity in your account; bank or delivery details if you redeem. We use it to verify points and deliver rewards.
 - **Ask for a vendor meeting.** We collect: the details in your profile and what you want to discuss. We use it to pass your request to that vendor.
@@ -30,7 +30,7 @@ We still send messages you need, such as about your account, your inquiry or an 
 
 ## When you change jobs
 
-Your account belongs to you, not to your employer. When you move, your points and history move with you, and your old official address stops opening the account. We keep a list of the addresses and companies you've used here, so that your past events and inquiries stay yours and not those of the next person with that address. From time to time we ask whether you still work at the same company.
+Your account belongs to you, not to your employer. When you move, your points and history move with you, and your old official address stops opening the account. We keep a list of the addresses and companies you've used here, so that your past events and inquiries stay yours and not those of the next person with that address. From time to time we ask whether you still work at the same company, and remind you to add a personal email if you haven't. If you can't open your old inbox any more and have forgotten your password, our team can move your account to your new email address. We check that it is you first, for example by calling the phone number on your account, and we send a notice to the old address.
 
 We compare phone numbers, LinkedIn links and email addresses between accounts to find people who have more than one. A person on our team makes any decision about it.
 

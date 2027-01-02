@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { AdminHeader, FilterBar, filterInput, StatusPill, Table, Td } from "@/components/admin/AdminUI";
+import { ActionForm, SubmitButton } from "@/components/forms/FormKit";
+import { remindPersonalEmail } from "@/app/admin/actions/rewards";
+import { REMINDER } from "@/lib/membership";
 import { Pagination } from "@/components/ui/Pagination";
 import { confirmedByTeamLink, queryMembers } from "@/lib/admin/rewards";
 import { requireAdminPage } from "@/lib/auth";
@@ -24,9 +27,15 @@ export default async function MembersAdmin({ searchParams }: { searchParams: Pro
           <select name="gender" defaultValue={f.gender ?? ""} className={filterInput}><option value="">All</option>{GENDERS.map((g) => <option key={g.value} value={g.value}>{g.label}</option>)}</select>
         </label>
         <label className="text-xs font-semibold text-muted">Status<br />
-          <select name="status" defaultValue={f.status ?? ""} className={filterInput}><option value="">All</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="contactable">Agreed to be contacted</option><option value="unverified">Email not confirmed</option><option value="waiting">Waiting for approval</option><option value="manual">Manually approved</option><option value="check">Asked if they moved, no answer</option><option value="deleted">Deleted</option></select>
+          <select name="status" defaultValue={f.status ?? ""} className={filterInput}><option value="">All</option><option value="active">Active</option><option value="suspended">Suspended</option><option value="contactable">Agreed to be contacted</option><option value="unverified">Email not confirmed</option><option value="waiting">Waiting for approval</option><option value="manual">Manually approved</option><option value="nopersonal">No personal email</option><option value="check">Asked if they moved, no answer</option><option value="deleted">Deleted</option></select>
         </label>
       </FilterBar>
+      {f.status === "nopersonal" && r.total > 0 && (
+        <div className="mb-6 rounded-lg border border-line bg-white p-5">
+          <p className="mb-4 max-w-3xl text-sm leading-6 text-ink-soft">If these members leave their company and forget their password, they can&apos;t get in alone. You can ask all of them by email to add a personal address, whatever the other filters say. Each person gets at most {REMINDER.most} of these emails, at least {REMINDER.againAfterDays} days apart, and none in their first {REMINDER.firstAfterDays} days.</p>
+          <ActionForm action={remindPersonalEmail} spamProtection={false}><SubmitButton variant="dark" pendingLabel="Sending…">Remind them by email</SubmitButton></ActionForm>
+        </div>
+      )}
       <Table head={["Member", "Company", "City", "Joined", "Available", "Earned", "May contact", "Verified by", "Status"]} empty={!r.rows.length}>
         {r.rows.map((m) => {
           const flags = m.flags.filter((x) => x.status === "open").length;

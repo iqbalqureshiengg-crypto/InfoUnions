@@ -19,7 +19,7 @@ import { siteUrl } from "@/lib/env";
 import { isEmailConfigured, sendEmail } from "@/lib/email/send";
 import { accountNotice } from "@/lib/email/templates";
 import { safeNext } from "@/lib/member-auth";
-import { findMemberByEmail, loginEmail, securityAddress, sendSignupPersonalLink, tellTeamAboutAccessRequest } from "@/lib/membership";
+import { applyChange, findMemberByEmail, loginEmail, securityAddress, sendChangeNotice, sendSignupPersonalLink, teamMove, tellTeamAboutAccessRequest } from "@/lib/membership";
 import { continuityReady, REWARDS } from "@/lib/rewards/config";
 import { callRewards, getRewardsConfig } from "@/lib/rewards/server";
 import { looksLikeSpam, rateLimit } from "@/lib/security";
@@ -61,6 +61,11 @@ export async function registerMember(route: "work" | "access", _: FormState, for
   const personalEmail = ready && "personalEmail" in input ? input.personalEmail : null;
   if (!access && config.settings.require_work_email && !isWorkEmail(input.email)) {
     return { status: "error", fieldErrors: { email: "Please use your official work email. If you don't have one, use your personal email instead." } };
+  }
+
+  // Without one, a lost office inbox would lock the person out. The form marks it as required under the same condition.
+  if (!access && ready && config.settings.require_work_email && !personalEmail) {
+    return { status: "error", message: "Please correct the highlighted fields.", fieldErrors: { personalEmail: "Enter a personal email, such as your Gmail. It keeps your account yours when you change jobs." } };
   }
 
   // Where to go once the account is ready, for example the quiz that brought them here.
@@ -226,10 +231,12 @@ export async function setPassword(_: FormState, formData: FormData): Promise<For
   if (!(await rateLimit("set-password", 15, 60 * 60))) return TRY_LATER;
   const type = String(formData.get("type") ?? "");
   const token = String(formData.get("token") ?? "");
-  if (!["confirm", "signup", "recovery", "invite"].includes(type) || !token) return err("This link isn't complete. Please open it again from the email.");
+  if (!["confirm", "signup", "recovery", "invite", "move"].includes(type) || !token) return err("This link isn't complete. Please open it again from the email.");
   const password = newPassword.safeParse(formData.get("password"));
   if (!password.success) return { status: "error", fieldErrors: { password: password.error.issues[0].message } };
   if (password.data !== formData.get("passwordConfirm")) return { status: "error", fieldErrors: { passwordConfirm: "The passwords don't match." } };
+
+  if (type === "move") return finishTeamMove(token, password.data);
 
   const supabase = await createSessionClient();
   const expired = err("This link has expired or was already used. If you've chosen a password before, sign in with it. Otherwise get a new link from “Forgot password”.");
@@ -254,6 +261,26 @@ export async function setPassword(_: FormState, formData: FormData): Promise<For
   const vendor = await openAccount(data.user, "vendor");
   if (type === "invite" || (vendor && type === "recovery")) redirect("/vendor-portal");
   redirect((await openAccount(data.user, "member")) ? safeNext(formData.get("next"), "/account?welcome=1") : "/account/login");
+}
+
+/**
+ * The team moved the account of someone who couldn't open their old inbox. Having
+ * the link proves the new address is theirs, so the account moves and gets the new
+ * password in one go. The new password also ends every session on old devices.
+ */
+async function finishTeamMove(token: string, password: string): Promise<FormState> {
+  const move = await teamMove(token);
+  if (!move) return err("This link has expired or was already used. If you've chosen a new password, sign in with it. Otherwise please contact us for a new link.");
+  const { member, change } = move;
+  const res = await applyChange(member, change, move.staff);
+  if (!res.ok) return err(res.message);
+  if (change.kind === "personal_email") await recordConsent({ purpose: "account", email: change.email!, notice: CONSENT.personalEmail, source: "personal_email", memberId: member.id });
+  await sendChangeNotice(member, change);
+  const { error } = await createServiceClient().auth.admin.updateUserById(member.id, { password });
+  if (error) return err("Your account was moved, but the password couldn't be saved. Use “Forgot password” with this email address to choose one.");
+  const { data, error: signInError } = await (await createSessionClient()).auth.signInWithPassword({ email: res.email, password });
+  if (signInError || !data.user || !(await openAccount(data.user, "member"))) redirect("/account/login");
+  redirect(`/account/company?moved=${change.kind === "personal_email" ? "personal" : "work"}`);
 }
 
 export async function signInAccount(area: "member" | "vendor", _: FormState, formData: FormData): Promise<FormState> {

@@ -3,7 +3,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 import { createSessionClient } from "@/lib/supabase/server";
 import { isGender } from "@/lib/rewards/config";
 import { callRewards } from "@/lib/rewards/server";
-import { sanitizeSearchTerm } from "@/lib/utils";
+import { FREE_EMAIL_DOMAINS, sanitizeSearchTerm } from "@/lib/utils";
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -44,6 +44,7 @@ export async function queryMembers(f: MemberFilters, all = false) {
   if (f.status === "unverified") q = q.is("email_verified_at", null);
   if (f.status === "waiting") q = q.eq("status", "pending").not("email_verified_at", "is", null);
   if (f.status === "manual") q = q.not("approved_at", "is", null);
+  if (f.status === "nopersonal") q = q.eq("status", "active").not("email_verified_at", "is", null).is("personal_email", null).is("approved_at", null).filter("email", "not.match", `@(${[...FREE_EMAIL_DOMAINS].join("|").replace(/\./g, "[.]")})$`);
   if (f.status === "check") q = q.eq("status", "active").not("company_check_sent_at", "is", null);
   q = f.status === "deleted" ? q.eq("status", "deleted") : q.neq("status", "deleted");
   const city = sanitizeSearchTerm(f.city);

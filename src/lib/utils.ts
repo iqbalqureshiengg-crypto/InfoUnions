@@ -97,7 +97,7 @@ export function sanitizeSearchTerm(term: string | undefined | null) {
 }
 
 /** Personal email providers. Inquiries and vendor applications need an official work email. */
-const FREE_EMAIL_DOMAINS = new Set([
+export const FREE_EMAIL_DOMAINS = new Set([
   "gmail.com", "googlemail.com", "yahoo.com", "yahoo.co.in", "yahoo.in", "hotmail.com", "outlook.com",
   "live.com", "msn.com", "aol.com", "icloud.com", "me.com", "mail.com", "gmx.com", "proton.me",
   "protonmail.com", "rediffmail.com", "yandex.com", "zoho.com",

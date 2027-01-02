@@ -16,12 +16,12 @@ import { accountNotice } from "@/lib/email/templates";
 import { BRAND, DEMO_LOGINS, type AdminModule } from "@/lib/constants";
 import { AUDIENCE_LEVELS, CAMPAIGN_CATEGORIES, MEETING_STATUS, outcomeText, points, PROFILE_FIELDS, REDEMPTION_STATUS, REWARDS, TIE_BREAKERS } from "@/lib/rewards/config";
 import { decryptBankDetails, type BankDetails } from "@/lib/rewards/crypto";
-import { applyChange } from "@/lib/membership";
+import { applyChange, findMemberByEmail, REMINDER, requestEmailChange, sendMoveWarning, sendPersonalEmailReminders, usedByTeamOrVendor } from "@/lib/membership";
 import { getVendorPlan } from "@/lib/vendor-plan";
 import { callRewards, failed, type CreditResult, type RewardsFunction } from "@/lib/rewards/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { DEMO_COMPANY } from "@/lib/sample-data";
-import { email as emailSchema, newPassword, url as urlSchema } from "@/lib/validation";
+import { companyByEmailSchema, email as emailSchema, fieldErrors, formToObject, newPassword, personalEmailSchema, url as urlSchema } from "@/lib/validation";
 import type { FormState } from "@/lib/types";
 
 const err = (message: string, fieldErrors?: Record<string, string>): FormState => ({ status: "error", message, fieldErrors });
@@ -248,6 +248,51 @@ export async function decideCompanyChange(changeId: string, _: FormState, fd: Fo
     });
     revalidatePath("/admin", "layout");
     return ok(`${approve ? "Approved. The account has moved to the new company." : "Declined."} ${sent.ok ? "They have been emailed." : "The email to them couldn't be sent, so please tell them yourself."}`);
+  });
+}
+
+export async function remindPersonalEmail(_: FormState): Promise<FormState> {
+  void _;
+  return adminAction("rewards", async ({ admin }) => {
+    if (!isEmailConfigured()) return err("The email service isn't set up, so nothing was sent.");
+    const count = await sendPersonalEmailReminders(admin.id);
+    revalidatePath("/admin/rewards", "layout");
+    if (!count) return ok("No emails were sent. Nobody is due for a reminder right now.");
+    return ok(`${count === 1 ? "1 member was" : `${count} members were`} reminded by email.${count >= REMINDER.perRun ? " Press again to remind more." : ""}`);
+  });
+}
+
+/**
+ * For a member who lost their office inbox and their password. Nothing changes until
+ * the person opens the link at the new address and chooses a password.
+ */
+export async function sendAccountMove(memberId: string, _: FormState, fd: FormData): Promise<FormState> {
+  return adminAction("rewards", async ({ admin }) => {
+    if (!isUuid(memberId)) return err("This member doesn't exist.");
+    const db = createServiceClient();
+    const { data: member } = await db.from("members").select("*").eq("id", memberId).maybeSingle();
+    if (!member?.email_verified_at || member.status !== "active") return err("Only an active account can be moved.");
+    if (member.id === admin.id) return err("You can't move your own account here.");
+    if ((await usedByTeamOrVendor([member.id])).size) return err("This login is also used for the team or vendor area, so its address can't be changed here.");
+    // Password links already go to a personal address, so replacing only the official one wouldn't help.
+    const work = str(fd, "kind") === "work_email" && !member.personal_email && !member.approved_at;
+    const form = formToObject(fd);
+    const parsed = work ? companyByEmailSchema.safeParse(form) : personalEmailSchema(member.approved_at ? null : member.email).safeParse(form);
+    const note = str(fd, "note");
+    const noteError = note.length < 10 ? { note: "Write at least 10 characters." } : null;
+    if (!parsed.success || noteError) return err(FIX, { ...(!parsed.success && fieldErrors(parsed.error)), ...noteError });
+    const { email } = parsed.data;
+    const other = await findMemberByEmail(email);
+    if (other?.id === member.id) return err(FIX, { email: "This address is already on this account." });
+    if (other && (other.email_verified_at || other.email !== email)) return err(FIX, { email: `${other.full_name} already has an account with this address. If it's the same person, ask them to delete that account (My account → Privacy), or use another address of theirs.` });
+    // Logged before the email goes out, so no link can exist without a name next to it.
+    const { error } = await db.from("reward_audit_logs").insert({ actor_id: admin.id, actor_type: "staff", action: "account_move_started", entity_type: "members", entity_id: member.id, member_id: member.id, reason: note });
+    if (error) return err("That couldn't be saved. Please try again.");
+    const res = await requestEmailChange(member, { kind: work ? "work_email" : "personal_email", ...(parsed.data as { email: string; company?: string; designation?: string }) }, { id: admin.id, note });
+    if (!res.ok) return err(res.message);
+    const warned = await sendMoveWarning(member);
+    revalidatePath("/admin/rewards", "layout");
+    return ok(`We've sent a link to ${email}. The account moves when they open it and choose a password. ${warned.every((w) => w.ok) ? "We've also told the old address." : "The notice to the old address couldn't be sent."}`);
   });
 }
 

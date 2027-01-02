@@ -17,7 +17,10 @@ Run `supabase/migrations/20261224000001_consent_and_account_deletion.sql` in Sup
 
 ## Personal email and LinkedIn
 
+- Since January 2027 a personal email is required to join with an official email. The form says what it is for.
 - A member's personal email is used for sign-in, password links, account notices and the "do you still work there?" question. The contact list export has only the main address. For people approved without an official email, the main address is their personal one.
+- Members without one are asked for it in their account and in up to three emails. These are messages about the account, not offers.
+- If a member asks the team to move their account to a new address, the log keeps who did it and how they checked. Don't write the new address, or ID numbers, in the note.
 - People who ask to join, or change company, without an official email agree that the team may look at their LinkedIn profile. Look only. Don't copy it into notes.
 
 ## City and gender

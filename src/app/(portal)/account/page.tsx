@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { ArrowRight, CalendarDays, Check, Clock, Coins, Gift, HelpCircle, Mail } from "lucide-react";
+import { ArrowRight, CalendarDays, Check, Clock, Coins, Gift, HelpCircle } from "lucide-react";
 import { Card, Empty, Stat, Status } from "@/components/account/AccountUI";
 import { BalanceCard } from "@/components/account/BalanceCard";
 import { EarnCards } from "@/components/account/EarnCards";
 import { MarketingForm } from "@/components/account/PrivacyForms";
-import { ConfirmCompanyForm } from "@/components/account/CompanyForms";
+import { ConfirmCompanyForm, PersonalEmailForm, ResendPersonalLink } from "@/components/account/CompanyForms";
 import { TransactionList } from "@/components/account/TransactionList";
 import { buttonClasses } from "@/components/ui/Button";
 import { Notice } from "@/components/ui/EmptyState";
@@ -12,7 +12,7 @@ import { getUpcomingEvents } from "@/lib/data/events";
 import { requireMember } from "@/lib/member-auth";
 import { ENQUIRY_STATUS, MEETING_STATUS, meetingStatus, points, REWARDS } from "@/lib/rewards/config";
 import { getOpenQuizzes, getProfilePercent, getTransactions, getWallet } from "@/lib/rewards/member-data";
-import { companyCheckDue } from "@/lib/membership";
+import { companyCheckDue, personalEmailMissing } from "@/lib/membership";
 import { getRewardsConfig } from "@/lib/rewards/server";
 import { createServiceClient } from "@/lib/supabase/service";
 import { formatDate, formatDateTime } from "@/lib/utils";
@@ -21,8 +21,9 @@ export default async function Overview({ searchParams }: { searchParams: Promise
   const member = await requireMember();
   const { welcome } = await searchParams;
   const db = createServiceClient();
-  const [config, wallet, tx, percent, quizzes, events, { data: enquiries }, { data: meetings }] = await Promise.all([
+  const [config, missing, wallet, tx, percent, quizzes, events, { data: enquiries }, { data: meetings }] = await Promise.all([
     getRewardsConfig(),
+    personalEmailMissing(member),
     getWallet(member.id),
     getTransactions(member.id, 1, 5),
     getProfilePercent(member.id),
@@ -40,16 +41,24 @@ export default async function Overview({ searchParams }: { searchParams: Promise
       {/* Members from before this question existed. undefined = the consent migration hasn't been run yet. */}
       {member.marketing_consent === null && <Card title="One question for you"><MarketingForm answer={null} /></Card>}
 
-      {companyCheckDue(member, config?.settings.company_check_months) ? (
+      {/* Stays until the address is confirmed: without one, a lost office inbox and a forgotten password lock the person out. */}
+      {missing && (missing.waitingFor ? (
+        <Card title="Confirm your personal email">
+          <p className="mb-4 text-sm leading-6 text-ink-soft">Open the link we sent to <strong className="text-ink">{missing.waitingFor}</strong>. Until then, you could lose this account if you leave your company.</p>
+          <div className="flex flex-wrap items-start gap-3"><ResendPersonalLink /><Link href="/account/company#personal" className={buttonClasses("outline")}>Use a different address</Link></div>
+        </Card>
+      ) : (
+        <Card title="Add a personal email">
+          <p className="mb-5 max-w-2xl text-sm leading-6 text-ink-soft">You sign in with <strong className="text-ink">{member.email}</strong>. If you leave your company, you won&apos;t be able to open links we send there. Add a personal email, such as your Gmail, and keep your account and points.</p>
+          <PersonalEmailForm />
+        </Card>
+      ))}
+
+      {companyCheckDue(member, config?.settings.company_check_months) && (
         <Card title={`Do you still work at ${member.company}?`}>
           <p className="mb-4 text-sm leading-6 text-ink-soft">If you&apos;ve moved, update your company. Your points, badges and history stay with you.</p>
           <div className="flex flex-wrap items-start gap-3"><ConfirmCompanyForm /><Link href="/account/company" className={buttonClasses("outline")}>I&apos;ve moved</Link></div>
         </Card>
-      ) : member.company_confirmed_at && !member.personal_email && !member.approved_at && (
-        <Link href="/account/company#personal" className="group flex items-center justify-between gap-4 rounded-2xl border border-line bg-white p-5 transition hover:border-ink sm:p-6">
-          <span className="flex items-start gap-4"><Mail className="mt-0.5 h-6 w-6 shrink-0 text-brand" aria-hidden /><span><span className="block font-display font-bold">Add a personal email</span><span className="mt-1 block text-sm text-muted">Keep your account and points when you change jobs.</span></span></span>
-          <ArrowRight className="h-5 w-5 shrink-0 text-muted transition group-hover:translate-x-1 group-hover:text-brand" aria-hidden />
-        </Link>
       )}
 
       <BalanceCard as="h1" name={member.full_name} available={wallet.available} goal={goal} redemptionsOpen={Boolean(config?.settings.redemptions_open)} />

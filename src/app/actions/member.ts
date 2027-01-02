@@ -10,7 +10,7 @@ import { siteUrl } from "@/lib/env";
 import { adminRecipients, sendEmail } from "@/lib/email/send";
 import { accountNotice, adminGenericAlert } from "@/lib/email/templates";
 import { getCurrentMember, isWaiting } from "@/lib/member-auth";
-import { applyChange, changeForToken, requestEmailChange, sendChangeNotice } from "@/lib/membership";
+import { applyChange, changeForToken, openChanges, requestEmailChange, sendChangeNotice } from "@/lib/membership";
 import { companyHint, points, REWARDS, type Member } from "@/lib/rewards/config";
 import { encryptBankDetails, isEncryptionConfigured } from "@/lib/rewards/crypto";
 import { callRewards, failed, type CreditResult } from "@/lib/rewards/server";
@@ -76,6 +76,19 @@ export async function addPersonalEmail(_: FormState, fd: FormData): Promise<Form
     if (!res.ok) return { status: "error", message: res.message };
     refresh();
     return { status: "success", message: `We've sent a link to ${parsed.data.email}. Open it to confirm the address.` };
+  });
+}
+
+/** Only for the address that is already waiting, so it needs no password. */
+export async function resendPersonalLink(_: FormState): Promise<FormState> {
+  void _;
+  return asMember(["change-email", 10, 3600], async (member) => {
+    const email = (await openChanges(member.id)).find((c) => c.kind === "personal_email")?.email;
+    if (!email) return { status: "error", message: "There is no address waiting to be confirmed. Please reload the page." };
+    const res = await requestEmailChange(member, { kind: "personal_email", email });
+    if (!res.ok) return { status: "error", message: res.message };
+    refresh();
+    return { status: "success", message: `We've sent a new link to ${email}.` };
   });
 }
 

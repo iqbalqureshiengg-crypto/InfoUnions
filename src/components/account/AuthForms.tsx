@@ -22,7 +22,7 @@ export function SignInForm({ area, next }: { area: "member" | "vendor"; next?: s
   );
 }
 
-type RegisterProps = { referralCode?: string; programme: string; next?: string; /** Set for people who can't share an official address. */ access?: boolean; /** Whether the account can hold a second address. */ personalEmail?: boolean; /** Where people without an official address go. */ noWorkEmailHref?: string; /** Answers from an earlier application. Consent is never filled in. */ known?: Invited };
+type RegisterProps = { referralCode?: string; programme: string; next?: string; /** Set for people who can't share an official address. */ access?: boolean; /** Whether the account can hold a second address. */ personalEmail?: boolean; /** Where people without an official address go. Set when a work email is a must, and then the personal one is too. */ noWorkEmailHref?: string; /** Answers from an earlier application. Consent is never filled in. */ known?: Invited };
 export function RegisterForm({ referralCode, programme, next, access, personalEmail, noWorkEmailHref, known }: RegisterProps) {
   return (
     <ActionForm
@@ -40,13 +40,13 @@ export function RegisterForm({ referralCode, programme, next, access, personalEm
         ? <TextField name="email" type="email" label="Personal email" required autoComplete="email" defaultValue={known && !isWorkEmail(known.email) ? known.email : undefined} hint="You'll sign in with this address." />
         : (
           <div>
-            <TextField name="email" type="email" label="Official work email" required autoComplete="email" defaultValue={known?.email} hint="Use the address you register for events with." />
+            <TextField name="email" type="email" label="Official work email" required autoComplete="email" defaultValue={known && (!noWorkEmailHref || isWorkEmail(known.email)) ? known.email : undefined} hint="Use the address you register for events with." />
             {/* Outside the field, because an error takes the place of its hint and that is when this is needed. */}
             {noWorkEmailHref && <p className="mt-1.5 text-sm text-muted">Don&apos;t have a work email? <Link href={noWorkEmailHref} className="font-semibold text-brand hover:underline">Use your personal email instead</Link></p>}
           </div>
         )}
       {personalEmail && !access && (
-        <TextField name="personalEmail" type="email" label="Personal email" autoComplete="off" hint={<>Keeps your account and points when you change jobs. <ConsentText linkClassName="underline">{CONSENT.personalEmail}</ConsentText></>} />
+        <TextField name="personalEmail" type="email" label="Personal email" required={Boolean(noWorkEmailHref)} autoComplete="off" defaultValue={known && !isWorkEmail(known.email) ? known.email : undefined} hint={<>Keeps your account and points when you change jobs. <ConsentText linkClassName="underline">{CONSENT.personalEmail}</ConsentText></>} />
       )}
       <TextField name="phone" type="tel" label="Phone number" required autoComplete="tel" placeholder="+91" defaultValue={known?.phone} />
       <div className="grid gap-5 sm:grid-cols-2">

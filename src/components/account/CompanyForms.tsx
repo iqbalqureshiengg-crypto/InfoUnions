@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { addPersonalEmail, changeCompany, confirmCompany, confirmEmailChange, requestCompanyReview } from "@/app/actions/member";
+import { addPersonalEmail, changeCompany, confirmCompany, confirmEmailChange, requestCompanyReview, resendPersonalLink } from "@/app/actions/member";
 import { ConsentField, ConsentText } from "@/components/forms/ConsentFields";
 import { ActionForm, SubmitButton, TextAreaField, TextField } from "@/components/forms/FormKit";
 import { CONSENT } from "@/lib/consent";
@@ -10,6 +10,10 @@ const Password = () => <TextField name="password" type="password" label="Your pa
 
 export function ConfirmCompanyForm() {
   return <ActionForm action={confirmCompany} spamProtection={false}><SubmitButton pendingLabel="Saving…">Yes, I do</SubmitButton></ActionForm>;
+}
+
+export function ResendPersonalLink() {
+  return <ActionForm action={resendPersonalLink} spamProtection={false}><SubmitButton variant="dark" pendingLabel="Sending…">Send the link again</SubmitButton></ActionForm>;
 }
 
 export function PersonalEmailForm({ replacing }: { replacing?: boolean }) {
